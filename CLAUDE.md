@@ -18,7 +18,7 @@ tests, paquet.
 - Dialogues : de vraies fenêtres (`common.AlertDialog`, `common.DialogWindow`, `Adw.PreferencesWindow`,
   `Adw.AboutWindow`).
 - Chaque fonctionnalité facultative est dans `nausicaa/features.py` (click_pause, play_flash, wheel_volume,
-  minimize_pause, resume, next_episodes, skip_credits, mpris, hwdec, auto_fullscreen, file_titles, library, tmdb) et se consulte au moment de l'usage.
+  minimize_pause, resume, next_episodes, skip_credits, mpris, hwdec, auto_fullscreen, file_titles, library, tmdb, cast) et se consulte au moment de l'usage.
 - Tout texte visible passe par `tr()` / `ntr()`. Après modification : `python3.12 tools/update-pot.py`,
   compléter `data/locale/en.po` et `de.po`, puis `msgfmt -c --statistics` et `msgcmp`.
 - Toute fonction passée à `idle_add` / `timeout_add` renvoie False (sauf répétition voulue).
@@ -189,6 +189,25 @@ tests, paquet.
   « loaded » du contrôleur (file-loaded) ; sinon le passage automatique partait sur la fin de l'épisode d'avant.
   Testé : `passer_le_generique` d'ui_smoke (`media.long_video` : 320 s en 64 × 36 à 1 image / s, chapitres par
   ffmetadata ; copies sans chapitres par `-map_chapters -1`).
+- Caster vers une TV (fonctionnalité `cast`, active par défaut, demande de Tof ; idée de catt, pas dans Ubuntu : rien
+  repris) : `backend/cast.py` sur `python3-pychromecast` (9.4 dans noble, Recommends ; importé à l'usage, absent →
+  bouton caché, `cast.available`). `MediaServer` = ThreadingHTTPServer 0.0.0.0, port au hasard, sert SEULEMENT les
+  fichiers inscrits (`/<jeton>/<nom>`, vidé à chaque élément), Range (206 / 416), CORS (sous-titres) ; adresse vue par
+  la TV = `local_ip_for` (UDP connect). Sous-titres posés à côté (`subtitle_beside`) convertis en WebVTT
+  (`srt_to_vtt`). PAS de conversion (choix de Tof, « solution 1 ») : `risks` (track-list de mpv, piste choisie,
+  pochette ignorée ; vidéo h264 / hevc / vp8 / vp9 / av1, son aac / mp3 / opus / vorbis / flac) → question « La TV
+  risque de ne pas lire cette vidéo » / « Caster quand même ». `CastSession` : `wait`, `play_media(current_time=)`,
+  position extrapolée (la TV ne l'annonce qu'aux changements), statut par le fil de pychromecast. Contrôleur :
+  `start_cast` / `stop_cast` / `cast_name`, mpv GARDE le fichier ouvert en pause (pistes, durée, titre, générique) ;
+  `position()` / `duration()` / `playing` / `paused` du contrôleur (fenêtre et MPRIS n'appellent plus
+  `player.position()`), toggle / seek / volume (curseur = volume de la TV, 0-100 %) délégués, élément suivant recasté
+  (`play_item`), fin annoncée par la TV (IDLE + FINISHED) = fin de vidéo, ERROR = message ; tout appel réseau dans un
+  fil. Arrêt : retour sur le PC à la position de la TV. Pas de pause à la réduction pendant la diffusion.
+  `ui/cast_ui.py` : `CastButton` (barre de commandes après les pistes ; liste des appareils, relue après 60 s,
+  « Rechercher », « Arrêter de caster », classe accent), page « cast » de `PictureArea` (titre + « Lecture sur « X » »).
+  Flux en ligne : refusé (fichiers seulement). Testé : `test_cast` (vrai serveur, fausse TV `tests/fake_cast.py` qui
+  va chercher le fichier et les sous-titres), étape `caster` d'ui_smoke (AC3 → avertissement). PAS de vraie TV ici :
+  essai chez Tof (TCL 50C711, Google TV).
 - Fenêtre fermée maximisée : rouverte maximisée (`window_maximized`, `maximize()` avant l'affichage, comme
   Odysseus / Calypso) ; taille = `get_default_size()` (celle d'avant la maximisation ; `get_width()` perdait
   ~10 px à chaque ouverture sous openbox), aussi pour `_pip_saved`.

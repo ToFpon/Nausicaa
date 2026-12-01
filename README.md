@@ -78,6 +78,14 @@ bin/nausicaa                # try it without installing
 - Double-click or Escape: the full window comes back, centred.
 - Always on top and placement need X11 (GNOME on Wayland doesn't let applications do it).
 
+**Cast to a TV**
+- The **Cast** button of the control bar plays the video on a **Chromecast** or a TV with built-in Chromecast
+  (Google TV, Android TV) on your network. The film carries on there from where it was; pause, seek, volume and the
+  next episode are still controlled from Nausicaa. Subtitles next to the video (.srt, .vtt) go along.
+- Nausicaa serves the file itself, without conversion: if the video holds a format the TV may not play (DTS, AC3
+  or TrueHD sound, DivX…), it says so before casting.
+- Needs the `python3-pychromecast` package (installed with Nausicaa's package).
+
 **Series and films**
 - **Following episodes**: open one episode and the other videos of its folder join the queue, in natural order
   ("Episode 2" before "Episode 10"), starting with the one you opened.
@@ -188,6 +196,14 @@ bin/nausicaa                # pour l'essayer sans l'installer
   retenues**.
 - Double-clic ou Échap : la fenêtre complète revient, au centre de l'écran.
 - « Toujours au-dessus » et le placement demandent X11 (GNOME sous Wayland ne le permet pas aux applications).
+
+**Caster vers une TV**
+- Le bouton **Caster** de la barre de commandes lit la vidéo sur un **Chromecast** ou une TV avec Chromecast intégré
+  (Google TV, Android TV) du réseau. Le film continue là-bas où il en était ; pause, avance, volume et épisode
+  suivant se commandent toujours depuis Nausicaa. Les sous-titres posés à côté de la vidéo (.srt, .vtt) suivent.
+- Nausicaa sert lui-même le fichier, sans conversion : si la vidéo contient un format que la TV risque de ne pas
+  lire (son DTS, AC3 ou TrueHD, DivX…), il le dit avant de caster.
+- Demande le paquet `python3-pychromecast` (installé avec le paquet de Nausicaa).
 
 **Séries et films**
 - **Épisodes suivants** : un épisode ouvert amène les autres vidéos de son dossier dans la file, dans l'ordre des

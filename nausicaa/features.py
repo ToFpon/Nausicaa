@@ -68,6 +68,10 @@ FEATURES = [
                "dans la langue de Nausicaa. Les titres sont envoyés à TMDB ; demande votre propre clé d'API, "
                "gratuite (Préférences → Général → Bibliothèque)"),
             "image-x-generic-symbolic", default=False),
+    Feature("cast", tr("Caster vers une TV"),
+            tr("Bouton pour lire la vidéo sur un Chromecast ou une TV avec Chromecast intégré (Google TV) du réseau "
+               "local ; Nausicaa sert le fichier à la TV, sans conversion. Demande le paquet python3-pychromecast"),
+            "video-display-symbolic"),
     Feature("hwdec", tr("Décodage matériel"),
             tr("La carte graphique décode la vidéo quand elle le peut : moins de travail pour le processeur"),
             "video-display-symbolic"),

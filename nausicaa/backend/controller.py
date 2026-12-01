@@ -2,7 +2,7 @@
 
 Événements envoyés aux écouteurs (cb(event, *args)) : item (élément courant changé), state (lecture /
 pause), position, duration, queue (contenu ou ordre de la file), modes (aléatoire, répétition),
-volume, tracks (pistes audio / sous-titres), chapters, loaded (fichier ouvert), video (taille de l'image, présence d'une image),
+volume, cast (diffusion commencée / finie), tracks (pistes audio / sous-titres), chapters, loaded (fichier ouvert), video (taille de l'image, présence d'une image),
 title, resumed (position de reprise), ended (fin de la file), error (élément, message), loading.
 """
 
@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import os
 import threading
+import time
 from typing import Callable, Optional
 
 from gi.repository import GLib
@@ -49,6 +50,9 @@ class Controller:
         self._open_next = 1
         self._open_replace = 0                 # dernière ouverture qui remplace la file
         self._open_done: dict = {}
+        self.cast = None                       # CastSession : la TV lit, mpv reste chargé et en pause
+        self._cast_tick = 0
+        self._cast_finished_path: Optional[str] = None
         self._apply_volume()
         self._autosave = GLib.timeout_add(SAVE_EVERY_MS, self._periodic_save)
         settings.connect(self._on_setting)
@@ -86,7 +90,25 @@ class Controller:
 
     @property
     def playing(self) -> bool:
+        if self.cast is not None:
+            return self.cast.playing
         return self.player.playing
+
+    @property
+    def paused(self) -> bool:
+        return not self.playing if self.cast is not None else self.player.paused
+
+    def position(self) -> float:
+        if self.cast is not None:
+            return self.cast.position()
+        return self.player.position()
+
+    def duration(self) -> float:
+        # mpv a le fichier ouvert (en pause) même pendant la diffusion : sa durée est la bonne
+        d = self.player.duration()
+        if not d and self.cast is not None:
+            d = self.cast.status.duration
+        return d or 0.0
 
     # -- ouverture --------------------------------------------------------------------------
     def open_paths(self, paths: list[str], replace: bool = True, play: bool = True,
@@ -199,7 +221,11 @@ class Controller:
         if features.enabled("resume") and not from_start:
             start = self.positions.get(item.path)
         self._ended_path = None
-        self.player.load(item.path, play=play, start=start)
+        if self.cast is not None:
+            self.player.load(item.path, play=False, start=start)
+            self._cast_load(item, start, play)
+        else:
+            self.player.load(item.path, play=play, start=start)
         if start:
             self._emit("resumed", start)
 
@@ -214,6 +240,9 @@ class Controller:
             elif len(self.queue):
                 self.play_index(0)
             return
+        if self.cast is not None:
+            self.set_paused(self.playing)
+            return
         self.player.toggle()
 
     def set_paused(self, value: bool):
@@ -221,7 +250,13 @@ class Controller:
             if not value:
                 self.toggle()
             return
-        self.player.set_paused(value)
+        if self.cast is not None:
+            self.cast.pause() if value else self.cast.play()
+            self.cast.status.state = "PAUSED" if value else "PLAYING"     # annoncé par la TV ensuite
+            self.cast.status.at = time.monotonic()
+            self._emit("state")
+        else:
+            self.player.set_paused(value)
         if value:
             self._remember_position(save=True)
 
@@ -230,15 +265,15 @@ class Controller:
         if self.queue.repeat == "one" and len(self.queue) > 1:       # « Suivant » change de vidéo
             i = (self.queue.pos + 1) % len(self.queue)
         if i is not None:
-            self.play_item(self.queue.items[i], play=not self.player.paused or self.player.path is None)
+            self.play_item(self.queue.items[i], play=not self.paused or self.player.path is None)
 
     def previous(self):
-        if self.player.position() > RESTART_AFTER:
+        if self.position() > RESTART_AFTER:
             self.seek_to(0)
             return
         i = self.queue.previous_index()
         if i is not None:
-            self.play_item(self.queue.items[i], play=not self.player.paused or self.player.path is None)
+            self.play_item(self.queue.items[i], play=not self.paused or self.player.path is None)
 
     def restart(self):
         """« Depuis le début » (après une reprise)."""
@@ -249,13 +284,23 @@ class Controller:
     # « seeked » : un saut dans la vidéo, d'où qu'il vienne (clavier, barre, MPRIS) — MPRIS l'annonce
     # (Seeked), sans quoi la barre de progression des clients (KDE, playerctl) dérivait
     def seek(self, seconds: float):
-        self.player.seek(seconds)
-        target = max(0.0, self.player.position() + seconds)
-        duration = self.player.duration()
-        self._emit("seeked", min(target, duration) if duration else target)
+        target = max(0.0, self.position() + seconds)
+        duration = self.duration()
+        if duration:
+            target = min(target, duration)
+        if self.cast is not None:
+            self.cast.seek(target)
+            self._emit("position", target)
+        else:
+            self.player.seek(seconds)
+        self._emit("seeked", target)
 
     def seek_to(self, seconds: float):
-        self.player.seek_to(seconds)
+        if self.cast is not None:
+            self.cast.seek(max(0.0, seconds))
+            self._emit("position", max(0.0, seconds))
+        else:
+            self.player.seek_to(seconds)
         self._emit("seeked", max(0.0, seconds))
 
     def remove(self, items: list[Item]):
@@ -264,7 +309,7 @@ class Controller:
         if was_current is not None and was_current in items:
             self._remember_position(save=True, item=was_current)
             if self.queue.current is not None:
-                self.play_item(self.queue.current, play=not self.player.paused)
+                self.play_item(self.queue.current, play=not self.paused)
             else:
                 self.stop()
         self.save_soon()
@@ -277,6 +322,8 @@ class Controller:
 
     def stop(self):
         self._remember_position(save=True)
+        if self.cast is not None:
+            self.stop_cast(resume=False)
         if self.player.path is not None:
             self.player.stop()
         self._emit("state")
@@ -304,10 +351,108 @@ class Controller:
     def set_muted(self, muted: bool):
         settings["muted"] = muted
 
+    # -- diffusion (Chromecast, TV) ---------------------------------------------------------
+    def start_cast(self, session):
+        """`session` : CastSession déjà reliée (faite dans un fil). La vidéo continue sur la TV là où elle en
+        était ; mpv garde le fichier ouvert, en pause (pistes, titre, durée, générique restent connus)."""
+        if self.cast is not None:
+            self.stop_cast(resume=False)
+        pos = self.player.position()
+        if self.player.path is not None:
+            self.player.set_paused(True)
+        self.cast = session
+        session.on_status = lambda st: GLib.idle_add(self._on_cast_status, session, st)
+        item = self.item
+        if item is not None and self.player.path is not None:
+            self._cast_load(item, pos, play=True)
+        if not self._cast_tick:
+            self._cast_tick = GLib.timeout_add(1000, self._cast_ticking)
+        self._emit("cast")
+        self._emit("state")
+
+    def stop_cast(self, resume: bool = True):
+        """Fin de la diffusion : la lecture revient sur le PC, à la position de la TV."""
+        session = self.cast
+        if session is None:
+            return
+        pos, was_playing = session.position(), session.playing
+        self.cast = None
+        if self._cast_tick:
+            GLib.source_remove(self._cast_tick)
+            self._cast_tick = 0
+        threading.Thread(target=session.stop, daemon=True).start()     # réseau : jamais dans la boucle
+        if self.player.path is not None:
+            self.player.seek_to(pos)
+            if resume and was_playing:
+                self.player.set_paused(False)
+        self._emit("cast")
+        self._emit("state")
+        self._emit("position", pos)
+
+    @property
+    def cast_name(self) -> str:
+        return self.cast.device.name if self.cast is not None else ""
+
+    def _cast_load(self, item: Item, start: float, play: bool = True):
+        from . import cast as cast_mod
+        session = self.cast
+        sub = None if item.stream else cast_mod.subtitle_beside(item.path)
+        self._cast_finished_path = None
+
+        def work():
+            try:
+                session.load(item.path, item.display_title, start, sub)
+                if not play:
+                    session.pause()
+            except Exception as e:           # noqa: BLE001 — TV injoignable, refus
+                GLib.idle_add(self._cast_failed, session, str(e))
+        threading.Thread(target=work, daemon=True).start()
+
+    def _cast_failed(self, session, message: str):
+        if session is self.cast:
+            self.stop_cast(resume=False)
+            self._emit("error", self.item, tr("La diffusion a échoué : {0}").format(message))
+        return False
+
+    def _cast_ticking(self):
+        if self.cast is not None and self.cast.playing:
+            self._emit("position", self.position())
+        return True
+
+    def _on_cast_status(self, session, st):
+        if session is not self.cast:
+            return False
+        if st.duration and self.item is not None and not self.item.duration:
+            self.item.duration = st.duration
+        self._emit("state")
+        self._emit("position", self.position())
+        item = self.item
+        if st.state == "IDLE" and item is not None and self._cast_finished_path != item.path:
+            if st.idle_reason == "FINISHED":
+                self._cast_finished_path = item.path
+                self._ended_path = item.path
+                self.positions.finished(item.path, self.duration())
+                self.positions.save()
+                i = self.queue.next_index()
+                if self.queue.repeat == "one":
+                    i = self.queue.pos
+                if i is None:
+                    self._emit("ended")
+                else:
+                    self.play_item(self.queue.items[i])
+            elif st.idle_reason == "ERROR":
+                self._cast_finished_path = item.path
+                self._emit("error", item, tr("La TV ne peut pas lire ce fichier."))
+        return False
+
     # -- réactions --------------------------------------------------------------------------
     def _apply_volume(self):
         vol = min(settings["volume"], settings["volume_max"])
         self.player.set_volume(vol, settings["muted"])
+        session = self.cast
+        if session is not None:                     # le curseur règle alors le volume de la TV
+            frac = 0.0 if settings["muted"] else min(vol, 100) / 100
+            threading.Thread(target=session.set_volume, args=(frac,), daemon=True).start()
 
     def _on_setting(self, key, value):
         if key == "volume_max" and settings["volume"] > value:
@@ -338,7 +483,8 @@ class Controller:
         if name == "pause":
             self._emit("state")
         elif name == "time-pos":
-            self._emit("position", float(value or 0.0))
+            if self.cast is None:                    # pendant la diffusion, la position est celle de la TV
+                self._emit("position", float(value or 0.0))
         elif name == "duration":
             if value and self.item is not None:
                 self.item.duration = float(value)
@@ -424,7 +570,7 @@ class Controller:
             return
         if not features.enabled("resume"):
             return
-        changed = self.positions.remember(item.path, self.player.position(), self.player.duration())
+        changed = self.positions.remember(item.path, self.position(), self.duration())
         if save and changed:
             self.positions.save()
 
@@ -432,7 +578,7 @@ class Controller:
         if self._save_timer:
             GLib.source_remove(self._save_timer)
             self._save_timer = 0
-        args = (self.player.position(),) + ((self.queue_file,) if self.queue_file else ())
+        args = (self.position(),) + ((self.queue_file,) if self.queue_file else ())
         self.queue.save(*args)
 
     def save_soon(self):
@@ -445,7 +591,7 @@ class Controller:
         return False
 
     def _periodic_save(self):
-        if self.player.playing:
+        if self.playing:
             self._remember_position(save=True)
             self.save()
         return True
@@ -456,6 +602,12 @@ class Controller:
             self._remember_position(save=True)
             self.save()
         finally:
+            if self.cast is not None:               # la TV s'arrête avec Nausicaa
+                session, self.cast = self.cast, None
+                try:
+                    session.stop()
+                except Exception:                    # noqa: BLE001
+                    pass
             # quoi qu'il arrive à l'enregistrement, mpv est arrêté (sinon il survivait à la fermeture)
             if self._autosave:
                 GLib.source_remove(self._autosave)

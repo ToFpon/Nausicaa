@@ -26,7 +26,7 @@ import gi  # noqa: E402
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Gdk, GLib, Gtk  # noqa: E402
+from gi.repository import Adw, Gdk, GLib, Gtk  # noqa: E402
 
 errors = []
 
@@ -532,6 +532,63 @@ def revenir_a_l_accueil(win):
     check(len(c().queue) > 0 and c().player.path is None, "file gardée, lecture arrêtée")
     data = c().saved_queue(c().queue_file)
     check(bool(data and data.get("current")), "file enregistrée : « Reprendre » sur l'accueil")
+
+
+@step
+def caster(win):
+    """Caster vers une TV (fausse TV de fake_cast.py, vrai serveur HTTP) : bouton, liste, page « Lecture sur »,
+    commandes envoyées à la TV, avertissement d'un son AC3, retour sur le PC."""
+    import subprocess
+
+    import fake_cast
+    from nausicaa.backend import cast as cast_mod
+    from nausicaa.ui import cast_ui
+    tv = fake_cast.FakeTV("TV du salon", duration=90)
+    cast_ui.discover = lambda: [fake_cast.device(tv)]
+    cast_ui.make_session = lambda dev, cb: cast_mod.CastSession(dev, cb, cast_mod.MediaServer(bind="127.0.0.1"))
+    cast_mod.available = lambda: True
+    win.cast_button.sync()
+    check(win.cast_button.get_visible(), "bouton « Caster vers une TV » dans la barre")
+    win.open_paths([LIB["film"]])
+    yield Wait(10, until=lambda: basename() == "Long film.mkv" and c().player.duration() > 0)
+    win.cast_button.popup()
+    yield Wait(3, until=lambda: win.cast_button.devices)
+    rows = _all(win.cast_button.list, Adw.ActionRow)
+    check([r.get_title() for r in rows] == ["TV du salon"], "appareil trouvé dans la liste")
+    win.cast_button.list.emit("row-activated", rows[0])
+    yield Wait(5, until=lambda: c().cast is not None and c().playing)
+    check(c().cast is not None and c().player.paused, "diffusion : la TV joue, le PC est en pause")
+    check(win.picture.get_visible_child_name() == "cast"
+          and "TV du salon" in win.cast_page.get_description(), "page « Lecture sur « TV du salon » »")
+    check(win.cast_button.has_css_class("accent"), "bouton mis en avant pendant la diffusion")
+    win.activate_action("win.toggle", None)
+    yield Wait(3, until=lambda: not c().playing)
+    check(("pause",) in tv.media_controller.calls, "Espace / bouton : pause envoyée à la TV")
+    c().seek_to(30)
+    check(("seek", 30) in tv.media_controller.calls, "avance envoyée à la TV")
+    win.cast_button.stop_button.emit("clicked")
+    yield Wait(3, until=lambda: c().cast is None and win.picture.get_visible_child_name() == "video")
+    check(c().cast is None and abs(c().player.position() - 30) < 2, "arrêt : retour sur le PC à la position de la TV")
+
+    # son AC3 : avertissement avant d'envoyer
+    ac3 = os.path.join(TMP, "lib", "Films", "Son AC3.mkv")
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=160x90:duration=5",
+                    "-f", "lavfi", "-i", "sine=duration=5", "-c:v", "libx264", "-preset", "ultrafast",
+                    "-pix_fmt", "yuv420p", "-c:a", "ac3", ac3], check=True)
+    win.open_paths([ac3])
+    yield Wait(10, until=lambda: basename() == "Son AC3.mkv" and c().player.tracks("audio"))
+    calls = len(tv.media_controller.calls)
+    win.cast_button.cast_to(fake_cast.device(tv))
+    yield pump(0.5)
+    dialogs = [w for w in Gtk.Window.list_toplevels() if isinstance(w, Adw.MessageDialog) and w.get_visible()]
+    check(len(dialogs) == 1 and "AC3" in dialogs[0].get_body(), "AC3 : avertissement avant de caster")
+    check(len(tv.media_controller.calls) == calls, "rien envoyé avant la réponse")
+    if dialogs:
+        dialogs[0].response("cast")
+    yield Wait(5, until=lambda: c().cast is not None)
+    check(c().cast is not None, "« Caster quand même » : envoyé")
+    c().stop_cast(resume=False)
+    yield pump(0.3)
 
 
 @step

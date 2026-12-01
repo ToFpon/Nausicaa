@@ -38,6 +38,8 @@ if [ -n "$missing" ]; then
     echo "Dépendances manquantes. Debian/Ubuntu/Zorin : sudo apt install$missing"
     exit 1
 fi
+python3 -c "import pychromecast" 2>/dev/null \
+    || echo "Facultatif, pour caster vers une TV (Chromecast, Google TV) : sudo apt install python3-pychromecast"
 
 mkdir -p "$APPDIR" "$PREFIX/bin" "$SHARE/applications" "$SHARE/icons/hicolor/scalable/apps" \
     "$SHARE/icons/hicolor/symbolic/apps" "$SHARE/dbus-1/services"

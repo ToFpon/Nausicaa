@@ -1,0 +1,340 @@
+"""Caster vers un Chromecast ou une TV avec Chromecast intégré (Google TV de Tof : TCL 50C711), demande de Tof, idée
+venue de catt (skorokithakis/catt, pas dans les dépôts d'Ubuntu) : même principe, intégré à Nausicaa.
+
+- Découverte et commande par `python3-pychromecast` (Ubuntu 24.04 universe, 9.4), importé seulement à l'usage :
+  absent, la fonctionnalité est grisée.
+- La TV lit le fichier sur NOTRE petit serveur HTTP (`MediaServer`) : une adresse au hasard par fichier (jeton),
+  rien d'autre n'est servi ; « Range » géré (la TV saute dans la vidéo) ; arrêté avec la diffusion.
+- Sous-titres : un .srt / .vtt posé à côté de la vidéo, converti en WebVTT (le seul format du Chromecast).
+- Formats : la TV ne lit pas tout (son DTS / AC3 / TrueHD, vieux codecs vidéo) ; `risks` le dit AVANT d'envoyer,
+  d'après les pistes que mpv connaît déjà (pas de conversion : choix de Tof, solution simple).
+"""
+
+from __future__ import annotations
+
+import http.server
+import mimetypes
+import os
+import re
+import secrets
+import socket
+import threading
+import time
+import urllib.parse
+from dataclasses import dataclass
+from typing import Any, Callable, Optional
+
+VIDEO_OK = {"h264", "hevc", "h265", "vp8", "vp9", "av1"}
+AUDIO_OK = {"aac", "mp3", "opus", "vorbis", "flac", "pcm_s16le"}
+CONTAINER_MIME = {".mp4": "video/mp4", ".m4v": "video/mp4", ".mov": "video/mp4", ".mkv": "video/x-matroska",
+                  ".webm": "video/webm", ".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".aac": "audio/aac",
+                  ".ogg": "audio/ogg", ".opus": "audio/ogg", ".flac": "audio/flac", ".wav": "audio/wav"}
+
+
+def available() -> bool:
+    import importlib.util
+    return importlib.util.find_spec("pychromecast") is not None
+
+
+def mime_of(path: str) -> str:
+    ext = os.path.splitext(path)[1].lower()
+    return CONTAINER_MIME.get(ext) or mimetypes.guess_type(path)[0] or "video/mp4"
+
+
+def risks(tracks: list[dict]) -> list[tuple[str, str]]:
+    """Pistes que la TV risque de ne pas lire : [("video" | "audio", codec)] (pistes de track-list de mpv ; la
+    piste CHOISIE si mpv en a choisi une, sinon la première)."""
+    out = []
+    for kind, ok in (("video", VIDEO_OK), ("audio", AUDIO_OK)):
+        lst = [t for t in tracks if t.get("type") == kind and not t.get("albumart")]
+        if not lst:
+            continue
+        chosen = next((t for t in lst if t.get("selected")), lst[0])
+        codec = str(chosen.get("codec") or "").lower()
+        if codec and codec not in ok:
+            out.append((kind, codec))
+    return out
+
+
+def subtitle_beside(path: str) -> Optional[str]:
+    """Sous-titres posés à côté de la vidéo (« Film.srt », « Film.fr.srt », « Film.vtt »)."""
+    base = os.path.splitext(path)[0]
+    folder = os.path.dirname(path) or "."
+    stem = os.path.basename(base)
+    try:
+        names = sorted(os.listdir(folder))
+    except OSError:
+        return None
+    for ext in (".vtt", ".srt"):
+        for n in names:
+            if n.lower().endswith(ext) and (n[:-len(ext)] == stem or n.startswith(stem + ".")):
+                return os.path.join(folder, n)
+    return None
+
+
+TIME_RE = re.compile(r"(\d+:\d{2}:\d{2}),(\d{3})")
+
+
+def srt_to_vtt(text: str) -> str:
+    """SubRip → WebVTT : en-tête, virgules des temps en points, numéros de blocs gardés (permis)."""
+    text = text.lstrip("﻿").replace("\r\n", "\n").replace("\r", "\n")
+    if text.startswith("WEBVTT"):
+        return text
+    return "WEBVTT\n\n" + TIME_RE.sub(r"\1.\2", text)
+
+
+def read_text(path: str) -> str:
+    with open(path, "rb") as f:
+        raw = f.read(8 * 1024 * 1024)
+    for enc in ("utf-8-sig", "cp1252"):
+        try:
+            return raw.decode(enc)
+        except UnicodeDecodeError:
+            continue
+    return raw.decode("utf-8", "replace")
+
+
+def local_ip_for(host: str) -> str:
+    """Adresse de CE PC vue par la TV (celle de l'interface qui mène à elle)."""
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect((host, 9))
+        return s.getsockname()[0]
+    except OSError:
+        return "127.0.0.1"
+    finally:
+        s.close()
+
+
+# ------------------------------------------------ serveur des fichiers
+class MediaServer:
+    """Sert UNIQUEMENT les fichiers inscrits (/<jeton>/<nom>), avec « Range » ; textes (sous-titres) en mémoire."""
+
+    def __init__(self, bind: str = "0.0.0.0"):
+        self.files: dict[str, tuple[str, str]] = {}        # jeton → (chemin, type)
+        self.texts: dict[str, tuple[bytes, str]] = {}      # jeton → (contenu, type)
+        server = self
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_HEAD(self):
+                self._serve(head=True)
+
+            def do_GET(self):
+                self._serve(head=False)
+
+            def do_OPTIONS(self):
+                self.send_response(204)
+                self._cors()
+                self.end_headers()
+
+            def _cors(self):
+                # le Chromecast lit les sous-titres par une requête « cross-origin »
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.send_header("Access-Control-Allow-Headers", "Range, Content-Type")
+
+            def _serve(self, head: bool):
+                token = urllib.parse.urlparse(self.path).path.strip("/").split("/")[0]
+                if token in server.texts:
+                    data, mime = server.texts[token]
+                    self.send_response(200)
+                    self._cors()
+                    self.send_header("Content-Type", mime)
+                    self.send_header("Content-Length", str(len(data)))
+                    self.end_headers()
+                    if not head:
+                        self.wfile.write(data)
+                    return
+                entry = server.files.get(token)
+                if entry is None:
+                    self.send_error(404)
+                    return
+                path, mime = entry
+                try:
+                    f = open(path, "rb")
+                except OSError:
+                    self.send_error(404)
+                    return
+                with f:
+                    size = os.fstat(f.fileno()).st_size
+                    start, end = 0, size - 1
+                    m = re.match(r"bytes=(\d*)-(\d*)$", self.headers.get("Range", "").strip())
+                    partial = m is not None and (m.group(1) or m.group(2))
+                    if partial:
+                        if m.group(1):
+                            start = int(m.group(1))
+                            end = int(m.group(2)) if m.group(2) else size - 1
+                        else:                                   # « bytes=-500 » : les 500 derniers
+                            start = max(0, size - int(m.group(2)))
+                        end = min(end, size - 1)
+                        if start >= size or start > end:
+                            self.send_response(416)
+                            self.send_header("Content-Range", f"bytes */{size}")
+                            self.end_headers()
+                            return
+                        self.send_response(206)
+                        self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+                    else:
+                        self.send_response(200)
+                    self._cors()
+                    self.send_header("Content-Type", mime)
+                    self.send_header("Accept-Ranges", "bytes")
+                    self.send_header("Content-Length", str(end - start + 1))
+                    self.end_headers()
+                    if head:
+                        return
+                    f.seek(start)
+                    left = end - start + 1
+                    try:
+                        while left > 0:
+                            chunk = f.read(min(256 * 1024, left))
+                            if not chunk:
+                                break
+                            self.wfile.write(chunk)
+                            left -= len(chunk)
+                    except (BrokenPipeError, ConnectionResetError):
+                        pass                                    # la TV coupe et redemande ailleurs : normal
+
+        self.httpd = http.server.ThreadingHTTPServer((bind, 0), Handler)
+        self.httpd.daemon_threads = True
+        self.port = self.httpd.server_address[1]
+        threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
+
+    def add_file(self, path: str, mime: str = "") -> str:
+        token = secrets.token_urlsafe(16)
+        self.files[token] = (path, mime or mime_of(path))
+        return f"{token}/{urllib.parse.quote(os.path.basename(path))}"
+
+    def add_text(self, data: str, mime: str, name: str) -> str:
+        token = secrets.token_urlsafe(16)
+        self.texts[token] = (data.encode("utf-8"), mime)
+        return f"{token}/{urllib.parse.quote(name)}"
+
+    def clear(self):
+        self.files.clear()
+        self.texts.clear()
+
+    def close(self):
+        self.httpd.shutdown()
+        self.httpd.server_close()
+
+
+# ------------------------------------------------ appareils et diffusion
+@dataclass
+class CastDevice:
+    name: str
+    model: str
+    host: str
+    obj: Any                         # pychromecast.Chromecast (ou faux appareil des tests)
+
+
+def discover(timeout: float = 6.0) -> list[CastDevice]:
+    """Chromecast et TV du réseau (zeroconf), triés par nom. Dans un FIL : bloque jusqu'à `timeout`."""
+    import pychromecast
+    casts, browser = pychromecast.get_chromecasts(timeout=timeout)
+    try:
+        browser.stop_discovery()
+    except Exception:            # noqa: BLE001 — anciennes versions
+        pass
+    out = []
+    for c in casts:
+        host = c.uri.rsplit(":", 1)[0] if getattr(c, "uri", "") else ""
+        out.append(CastDevice(str(c.name), str(getattr(c, "model_name", "") or ""), host, c))
+    return sorted(out, key=lambda d: d.name.casefold())
+
+
+@dataclass
+class CastState:
+    state: str = "IDLE"              # PLAYING, PAUSED, BUFFERING, IDLE
+    position: float = 0.0
+    duration: float = 0.0
+    idle_reason: str = ""            # FINISHED, ERROR, CANCELLED, INTERRUPTED
+    at: float = 0.0                  # time.monotonic() de la dernière nouvelle
+
+
+class CastSession:
+    """Une diffusion vers un appareil : charger, lecture / pause, avance, volume, arrêt. `on_status(CastState)` est
+    appelé depuis le fil de pychromecast (l'appelant repasse dans la boucle GLib)."""
+
+    def __init__(self, device: CastDevice, on_status: Callable[[CastState], None],
+                 server: Optional[MediaServer] = None):
+        self.device = device
+        self.on_status = on_status
+        self.server = server or MediaServer()
+        self.own_server = server is None
+        self.status = CastState()
+        self.base = ""
+        cast = device.obj
+        cast.wait(timeout=15)
+        self.mc = cast.media_controller
+        self.mc.register_status_listener(self)
+        host = device.host or cast.uri.rsplit(":", 1)[0]
+        self.base = f"http://{local_ip_for(host)}:{self.server.port}/"
+
+    # écouteur de pychromecast
+    def new_media_status(self, s):
+        st = CastState(str(getattr(s, "player_state", "") or "IDLE"),
+                       float(getattr(s, "current_time", 0) or 0.0), float(getattr(s, "duration", 0) or 0.0),
+                       str(getattr(s, "idle_reason", "") or ""), time.monotonic())
+        if not st.duration and self.status.duration:
+            st.duration = self.status.duration
+        self.status = st
+        self.on_status(st)
+
+    def position(self) -> float:
+        """Position estimée : la TV ne l'annonce qu'aux changements d'état."""
+        st = self.status
+        if st.state == "PLAYING" and st.at:
+            pos = st.position + (time.monotonic() - st.at)
+            return min(pos, st.duration) if st.duration else pos
+        return st.position
+
+    @property
+    def playing(self) -> bool:
+        return self.status.state in ("PLAYING", "BUFFERING")
+
+    def load(self, path: str, title: str = "", start: float = 0.0, subtitles: Optional[str] = None):
+        self.server.clear()
+        url = self.base + self.server.add_file(path)
+        sub_url = None
+        if subtitles:
+            try:
+                vtt = srt_to_vtt(read_text(subtitles))
+                sub_url = self.base + self.server.add_text(vtt, "text/vtt", "sous-titres.vtt")
+            except OSError:
+                sub_url = None
+        self.status = CastState("BUFFERING", start, 0.0, "", time.monotonic())
+        kwargs = {"title": title or os.path.basename(path), "current_time": start or None}
+        if sub_url:
+            kwargs.update(subtitles=sub_url, subtitles_lang="fr-FR", subtitles_mime="text/vtt")
+        self.mc.play_media(url, mime_of(path), **kwargs)
+
+    def play(self):
+        self.mc.play()
+
+    def pause(self):
+        self.mc.pause()
+
+    def seek(self, seconds: float):
+        self.status = CastState(self.status.state, max(0.0, seconds), self.status.duration, "", time.monotonic())
+        self.mc.seek(max(0.0, seconds))
+
+    def set_volume(self, fraction: float):
+        try:
+            self.device.obj.set_volume(max(0.0, min(1.0, fraction)))
+        except Exception:        # noqa: BLE001 — TV qui refuse : le volume reste celui de la TV
+            pass
+
+    def stop(self):
+        try:
+            self.mc.stop()
+        except Exception:        # noqa: BLE001 — TV déjà éteinte
+            pass
+        try:
+            self.device.obj.disconnect()
+        except Exception:        # noqa: BLE001
+            pass
+        if self.own_server:
+            self.server.close()

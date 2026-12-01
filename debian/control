@@ -13,6 +13,7 @@ Package: nausicaa
 Architecture: all
 Depends: ${misc:Depends}, ${python3:Depends}, python3 (>= 3.10), python3-gi, gir1.2-gtk-4.0 (>= 4.14),
  gir1.2-adw-1 (>= 1.5), gir1.2-glib-2.0, python3-mpv, libmpv2 | libmpv1, libegl1
+Recommends: python3-pychromecast
 Description: small video player for GNOME, built on mpv
  Nausicaa plays your videos, and nothing else. It is a simple window around
  the mpv engine, with the mouse habits of VLC:

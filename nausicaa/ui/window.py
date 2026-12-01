@@ -30,6 +30,7 @@ from ..backend import credits as credits_mod  # noqa: E402
 from ..i18n import decimal, ntr, tr  # noqa: E402
 from ..settings import settings  # noqa: E402
 from .common import alert, choose_files, choose_folder, popup_menu, shown, toast  # noqa: E402
+from .cast_ui import CastButton  # noqa: E402
 from .controls import Controls, volume_icon  # noqa: E402
 from .osd import Osd, PlayFlash  # noqa: E402
 from .playlist_panel import PlaylistPanel  # noqa: E402
@@ -126,7 +127,11 @@ class MainWindow(Adw.ApplicationWindow):
         self.welcome = self._build_welcome()
         self.audio_page = Adw.StatusPage(icon_name="audio-x-generic-symbolic")
         self.audio_page.add_css_class("audio-only")
-        self.picture = PictureArea(self.video, {"welcome": self.welcome, "audio": self.audio_page})
+        # diffusion vers une TV : la vidéo est là-bas, ici le titre et l'appareil (fond du thème)
+        self.cast_page = Adw.StatusPage(icon_name="video-display-symbolic")
+        self.cast_page.add_css_class("audio-only")
+        self.picture = PictureArea(self.video, {"welcome": self.welcome, "audio": self.audio_page,
+                                                "cast": self.cast_page})
         self.osd = Osd()
         overlay = Gtk.Overlay()
         overlay.set_child(self.picture)
@@ -162,6 +167,8 @@ class MainWindow(Adw.ApplicationWindow):
         self.header.pack_end(self.main_menu_button)
         self.controls = Controls(self.c)
         self.controls.tracks.set_menu_model(Gio.Menu())
+        self.cast_button = CastButton(self)
+        self.controls.insert_child_after(self.cast_button, self.controls.tracks)
         self.toolbar = Adw.ToolbarView(top_bar_style=Adw.ToolbarStyle.FLAT, bottom_bar_style=Adw.ToolbarStyle.RAISED)
         self.toolbar.add_top_bar(self.header)
         self.toolbar.add_bottom_bar(self.controls)
@@ -273,9 +280,9 @@ class MainWindow(Adw.ApplicationWindow):
         # juste après un changement d'élément, mpv a encore l'ANCIEN fichier (sa position, sa durée) : le
         # bouton, ou le passage automatique, partait sur des valeurs périmées — on attend « loaded »
         if path is not None and self._credits_loaded and features.enabled("skip_credits"):
-            self._credits = credits_mod.find(path, self.c.player.duration(), self.c.player.get("chapter-list"),
+            self._credits = credits_mod.find(path, self.c.duration(), self.c.player.get("chapter-list"),
                                              self.credits_store)
-        self._sync_credits(self.c.player.position())
+        self._sync_credits(self.c.position())
 
     def _credits_target(self) -> str:
         """« seek » (scène après le générique), « next » (épisode suivant), "" (rien à proposer)."""
@@ -292,7 +299,7 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _sync_credits(self, pos: float):
         cr, target = self._credits, self._credits_target()
-        dur = self.c.player.duration()
+        dur = self.c.duration()
         show = (cr is not None and bool(target) and not self.pip and self._credits_done is not self._credits_path
                 and cr.start <= pos < (dur or 0) - 0.5)
         if show and settings["credits_auto"]:
@@ -323,7 +330,7 @@ class MainWindow(Adw.ApplicationWindow):
         if item is None or item.stream:
             return
         before = self.credits_store.get(item.path)
-        left = self.credits_store.learn(item.path, self.c.player.position(), self.c.player.duration())
+        left = self.credits_store.learn(item.path, self.c.position(), self.c.duration())
         if left is None:
             toast(self, tr("Placez-vous au début du générique de fin, dans la seconde moitié de l'épisode"))
             return
@@ -860,11 +867,11 @@ class MainWindow(Adw.ApplicationWindow):
         if self.c.player.path is None:
             return
         self.c.seek(seconds)
-        target = max(0.0, self.c.player.position() + seconds)
-        if self.c.player.duration():
-            target = min(target, self.c.player.duration())
+        target = max(0.0, self.c.position() + seconds)
+        if self.c.duration():
+            target = min(target, self.c.duration())
         icon = "media-seek-forward-symbolic" if seconds > 0 else "media-seek-backward-symbolic"
-        dur = self.c.player.duration()
+        dur = self.c.duration()
         self.osd.show(icon, f"{fmt(target)} / {fmt(dur)}" if dur else fmt(target),
                       target / dur if dur else None)
 
@@ -898,7 +905,7 @@ class MainWindow(Adw.ApplicationWindow):
         folder = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_PICTURES) or os.path.expanduser("~")
         os.makedirs(folder, exist_ok=True)
         stem = item.display_title.replace("/", "-")[:120]
-        pos = fmt(self.c.player.position()).replace(":", ".")
+        pos = fmt(self.c.position()).replace(":", ".")
         path = os.path.join(folder, f"{stem} {pos}.png")
         n = 2
         while os.path.lexists(path):
@@ -1185,12 +1192,12 @@ class MainWindow(Adw.ApplicationWindow):
 
     def set_minimized_state(self, hidden: bool):
         if hidden:
-            if features.enabled("minimize_pause") and self.c.playing:
+            if features.enabled("minimize_pause") and self.c.playing and self.c.cast is None:
                 self.c.set_paused(True)
                 self._paused_by_minimize = True
         elif self._paused_by_minimize:
             self._paused_by_minimize = False
-            if self.c.player.path is not None and self.c.player.paused:
+            if self.c.player.path is not None and self.c.paused:
                 self.c.set_paused(False)
 
     # -- pistes ------------------------------------------------------------------------------
@@ -1294,7 +1301,7 @@ class MainWindow(Adw.ApplicationWindow):
         elif event == "queue":
             self._sync_buttons()
             self._sync_page()
-            self._sync_credits(self.c.player.position())
+            self._sync_credits(self.c.position())
         elif event == "resumed":
             toast(self, tr("Reprise à {0}").format(fmt(args[0])), tr("Depuis le début"), self.c.restart, timeout=6)
         elif event == "error":
@@ -1303,6 +1310,11 @@ class MainWindow(Adw.ApplicationWindow):
             toast(self, tr("« {0} » : {1}").format(name, message) if name else message)
         elif event == "ended":
             self._sync_state()
+        elif event == "cast":
+            self.cast_button.sync()
+            self._sync_item()
+            if self.c.cast is not None:
+                toast(self, tr("Lecture sur « {0} »").format(self.c.cast_name))
 
     def _sync_all(self):
         self._sync_item()
@@ -1310,13 +1322,15 @@ class MainWindow(Adw.ApplicationWindow):
         self._sync_page()
         self._sync_buttons()
         self.controls.sync_volume()
-        self.controls.set_duration(self.c.player.duration())
+        self.controls.set_duration(self.c.duration())
         self._sync_resume_button()
         self._find_credits()
 
     def _sync_page(self):
         if self.c.player.path is None:
             name = "video" if self._opening else "welcome"
+        elif self.c.cast is not None:
+            name = "cast"
         elif self.c.player.get("vid") in (False, None) and self.c.player.tracks("audio") \
                 and not self.c.player.tracks("video"):
             name = "audio"
@@ -1371,6 +1385,8 @@ class MainWindow(Adw.ApplicationWindow):
         self.title_widget.set_subtitle(f"{self.c.queue.pos + 1} / {n}" if n > 1 and self.c.queue.pos >= 0 else "")
         if item is not None:
             self.audio_page.set_title(shown(item.display_title))
+            self.cast_page.set_title(shown(item.display_title))
+        self.cast_page.set_description(GLib.markup_escape_text(tr("Lecture sur « {0} »").format(self.c.cast_name)))
         self._sync_buttons()
         self._sync_page()
 
@@ -1433,6 +1449,7 @@ class MainWindow(Adw.ApplicationWindow):
             self._sync_welcome()                                          # bibliothèque activée / coupée
             self._sync_tmdb()
             self._find_credits()                                          # « Passer le générique »
+            self.cast_button.sync()                                       # « Caster vers une TV »
         elif key == "tmdb_key":
             from ..backend import tmdb
             tmdb.forget_cache()                                           # « pas trouvé » d'une autre clé

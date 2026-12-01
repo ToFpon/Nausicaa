@@ -133,7 +133,7 @@ class Mpris:
         md = {"mpris:trackid": GLib.Variant("o", self._track_id()),
               "xesam:title": GLib.Variant("s", _text(title)),
               "xesam:url": GLib.Variant("s", _text(url))}
-        duration = self.c.player.duration()
+        duration = self.c.duration()
         if duration > 0:
             md["mpris:length"] = GLib.Variant("x", int(duration * 1_000_000))
         return md
@@ -157,14 +157,14 @@ class Mpris:
                 "CanGoNext": GLib.Variant("b", has and q.next_index() is not None and len(q) > 1),
                 "CanGoPrevious": GLib.Variant("b", has),
                 "CanPlay": GLib.Variant("b", has), "CanPause": GLib.Variant("b", has),
-                "CanSeek": GLib.Variant("b", self.c.player.path is not None and self.c.player.duration() > 0),
+                "CanSeek": GLib.Variant("b", self.c.player.path is not None and self.c.duration() > 0),
                 "CanControl": GLib.Variant("b", True)}
 
     def _on_get(self, _conn, _sender, _path, iface, prop):
         if iface == ROOT:
             return self._root_props().get(prop)
         if prop == "Position":
-            return GLib.Variant("x", int(self.c.player.position() * 1_000_000))
+            return GLib.Variant("x", int(self.c.position() * 1_000_000))
         return self._player_props().get(prop)
 
     def _on_set(self, _conn, _sender, _path, _iface, prop, value):
@@ -202,8 +202,8 @@ class Mpris:
         elif method == "Previous":
             self.c.previous()
         elif method == "Seek":
-            pos = self.c.player.position() + args[0] / 1_000_000
-            duration = self.c.player.duration()
+            pos = self.c.position() + args[0] / 1_000_000
+            duration = self.c.duration()
             if duration and pos > duration:
                 self.c.next()
             else:
@@ -211,7 +211,7 @@ class Mpris:
         elif method == "SetPosition":
             # la norme : position hors de [0, durée] ignorée (avant : saut à la vidéo suivante)
             pos = args[1] / 1_000_000
-            duration = self.c.player.duration()
+            duration = self.c.duration()
             if self.c.item is not None and args[0] == self._track_id() and pos >= 0 \
                     and (not duration or pos <= duration):
                 self.c.seek_to(pos)
@@ -232,7 +232,7 @@ class Mpris:
             self._seeked(args[0])
             return
         if event == "resumed":                       # reprise : la vidéo démarre ailleurs qu'au début
-            self._seeked(float(args[0]) if args else self.c.player.position())
+            self._seeked(float(args[0]) if args else self.c.position())
         props = self._player_props()
         changed = {k: v for k, v in props.items() if self._last.get(k) != v}
         self._last = props
