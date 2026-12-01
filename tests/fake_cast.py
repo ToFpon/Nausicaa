@@ -73,6 +73,7 @@ class FakeTV:
         self.subtitles = []
         self.volume = None
         self.disconnected = False
+        self.quit = False
         self.media_controller = FakeMedia(self)
 
     def wait(self, timeout=None):
@@ -80,6 +81,9 @@ class FakeTV:
 
     def set_volume(self, v):
         self.volume = v
+
+    def quit_app(self):
+        self.quit = True
 
     def disconnect(self):
         self.disconnected = True

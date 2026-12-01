@@ -438,6 +438,13 @@ class CastSession:
             self.mc.stop()
         except Exception:        # noqa: BLE001 — TV déjà éteinte
             pass
+        # vu chez Tof : la vidéo arrêtée, le lecteur restait ouvert (écran sombre, icône du cast au milieu) ;
+        # on le ferme, la TV revient à ce qu'elle montrait avant (comme les applications de Google)
+        try:
+            self.device.obj.quit_app()
+            time.sleep(0.3)          # le message part avant la déconnexion (appelé dans un fil)
+        except Exception:        # noqa: BLE001
+            pass
         try:
             self.device.obj.disconnect()
         except Exception:        # noqa: BLE001

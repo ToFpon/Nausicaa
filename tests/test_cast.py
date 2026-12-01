@@ -215,6 +215,7 @@ class ControllerCastTest(unittest.TestCase):
         self.c.stop_cast()
         self.assertIsNone(self.c.cast)
         self.assertTrue(tb.run_until(lambda: ("stop",) in mc.calls and self.tv.disconnected))
+        self.assertTrue(self.tv.quit)                                     # lecteur de la TV fermé
         self.assertTrue(tb.run_until(lambda: self.c.player.playing and self.c.player.position() >= 1.9))
 
     def test_finished_plays_next_on_tv(self):

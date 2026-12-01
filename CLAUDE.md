@@ -215,6 +215,9 @@ tests, paquet.
   chaque `play_media`) : lance le lecteur, redemande l'état toutes les 1,5 s, et au bout de 3 s ajoute le canal
   nous-mêmes (`_force_media_ns`, GARDÉ à chaque nouvel état par un `new_cast_status` d'instance) ; 20 s sans
   lecteur → erreur. Testé : `GoogleTvNamespaceTest`.
+  Arrêt : `quit_app` après `stop` (vu chez Tof : sinon écran sombre avec l'icône du cast). VALIDÉ chez Tof
+  (MP4 H.264 + AAC avec pochette mjpeg, image et son). `NAUSICAA_DEBUG=1` : requêtes HTTP de la TV, états, LOAD.
+  Freebox Player Pop de Tof : absente d'`avahi-browse -rt _googlecast._tcp` (ne s'annonce pas, pas Nausicaa).
   Flux en ligne : refusé (fichiers seulement). Testé : `test_cast` (vrai serveur, fausse TV `tests/fake_cast.py` qui
   va chercher le fichier et les sous-titres), étape `caster` d'ui_smoke (AC3 → avertissement). PAS de vraie TV ici :
   essai chez Tof (TCL 50C711, Google TV).
