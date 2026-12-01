@@ -50,6 +50,12 @@ msgstr ""
 "Ein kleiner Videoplayer für GNOME, der Ihre Videos abspielt, und sonst "
 "nichts."
 
+#: nausicaa/backend/cast.py:299
+msgid "« {0} » ne répond pas (TV éteinte, autre réseau ou pare-feu)"
+msgstr ""
+"„{0}“ antwortet nicht (Fernseher ausgeschaltet, anderes Netzwerk oder "
+"Firewall)"
+
 #: nausicaa/backend/controller.py:551
 msgid "Ce fichier ne peut pas être lu."
 msgstr "Diese Datei kann nicht abgespielt werden."
@@ -229,7 +235,11 @@ msgid ""
 "Bouton pour lire la vidéo sur un Chromecast ou une TV avec Chromecast "
 "intégré (Google TV) du réseau local ; Nausicaa sert le fichier à la TV, sans "
 "conversion. Demande le paquet python3-pychromecast"
-msgstr "Schaltfläche, um das Video auf einem Chromecast oder einem Fernseher mit integriertem Chromecast (Google TV) im lokalen Netzwerk abzuspielen; Nausicaa stellt dem Fernseher die Datei ohne Umwandlung bereit. Benötigt das Paket python3-pychromecast"
+msgstr ""
+"Schaltfläche, um das Video auf einem Chromecast oder einem Fernseher mit "
+"integriertem Chromecast (Google TV) im lokalen Netzwerk abzuspielen; "
+"Nausicaa stellt dem Fernseher die Datei ohne Umwandlung bereit. Benötigt das "
+"Paket python3-pychromecast"
 
 #: nausicaa/features.py:75
 msgid "Décodage matériel"
@@ -296,7 +306,9 @@ msgstr "Wiedergabe auf „{0}“"
 
 #: nausicaa/ui/cast_ui.py:147
 msgid "Aucun appareil trouvé. La TV doit être allumée et sur le même réseau."
-msgstr "Kein Gerät gefunden. Der Fernseher muss eingeschaltet und im selben Netzwerk sein."
+msgstr ""
+"Kein Gerät gefunden. Der Fernseher muss eingeschaltet und im selben Netzwerk "
+"sein."
 
 #: nausicaa/ui/cast_ui.py:177
 msgid ""
@@ -305,7 +317,12 @@ msgid ""
 "{0}\n"
 "\n"
 "Vous aurez peut-être une image sans son, ou rien du tout."
-msgstr "Chromecast und Google TV spielen nicht alle Formate ab. Dieses Video enthält:\n{0}\n\nMöglicherweise erhalten Sie ein Bild ohne Ton oder gar nichts."
+msgstr ""
+"Chromecast und Google TV spielen nicht alle Formate ab. Dieses Video "
+"enthält:\n"
+"{0}\n"
+"\n"
+"Möglicherweise erhalten Sie ein Bild ohne Ton oder gar nichts."
 
 #: nausicaa/ui/cast_ui.py:197
 msgid "Connexion impossible : {0}"

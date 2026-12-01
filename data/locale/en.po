@@ -49,6 +49,10 @@ msgid "Un petit lecteur vidéo pour GNOME, qui lit vos vidéos et rien d'autre."
 msgstr ""
 "A small video player for GNOME that plays your videos, and nothing else."
 
+#: nausicaa/backend/cast.py:299
+msgid "« {0} » ne répond pas (TV éteinte, autre réseau ou pare-feu)"
+msgstr "“{0}” does not answer (TV switched off, another network or a firewall)"
+
 #: nausicaa/backend/controller.py:551
 msgid "Ce fichier ne peut pas être lu."
 msgstr "This file cannot be played."
@@ -222,7 +226,10 @@ msgid ""
 "Bouton pour lire la vidéo sur un Chromecast ou une TV avec Chromecast "
 "intégré (Google TV) du réseau local ; Nausicaa sert le fichier à la TV, sans "
 "conversion. Demande le paquet python3-pychromecast"
-msgstr "Button to play the video on a Chromecast or a TV with built-in Chromecast (Google TV) on the local network; Nausicaa serves the file to the TV, without conversion. Requires the python3-pychromecast package"
+msgstr ""
+"Button to play the video on a Chromecast or a TV with built-in Chromecast "
+"(Google TV) on the local network; Nausicaa serves the file to the TV, "
+"without conversion. Requires the python3-pychromecast package"
 
 #: nausicaa/features.py:75
 msgid "Décodage matériel"
@@ -297,7 +304,11 @@ msgid ""
 "{0}\n"
 "\n"
 "Vous aurez peut-être une image sans son, ou rien du tout."
-msgstr "Chromecasts and Google TVs do not play every format. This video contains:\n{0}\n\nYou may get a picture without sound, or nothing at all."
+msgstr ""
+"Chromecasts and Google TVs do not play every format. This video contains:\n"
+"{0}\n"
+"\n"
+"You may get a picture without sound, or nothing at all."
 
 #: nausicaa/ui/cast_ui.py:197
 msgid "Connexion impossible : {0}"

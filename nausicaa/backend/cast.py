@@ -24,6 +24,8 @@ import urllib.parse
 from dataclasses import dataclass
 from typing import Any, Callable, Optional
 
+from ..i18n import tr
+
 VIDEO_OK = {"h264", "hevc", "h265", "vp8", "vp9", "av1"}
 AUDIO_OK = {"aac", "mp3", "opus", "vorbis", "flac", "pcm_s16le"}
 CONTAINER_MIME = {".mp4": "video/mp4", ".m4v": "video/mp4", ".mov": "video/mp4", ".mkv": "video/x-matroska",
@@ -227,22 +229,43 @@ class CastDevice:
     name: str
     model: str
     host: str
-    obj: Any                         # pychromecast.Chromecast (ou faux appareil des tests)
+    obj: Any                         # (hôte, port, uuid, modèle, nom) ; pychromecast.Chromecast une fois relié
 
 
 def discover(timeout: float = 6.0) -> list[CastDevice]:
-    """Chromecast et TV du réseau (zeroconf), triés par nom. Dans un FIL : bloque jusqu'à `timeout`."""
-    import pychromecast
-    casts, browser = pychromecast.get_chromecasts(timeout=timeout)
+    """Chromecast et TV du réseau (zeroconf), triés par nom. Dans un FIL : bloque `timeout` secondes.
+
+    PIÈGE (vu chez Tof) : un pychromecast.Chromecast fait par la découverte retrouve son adresse PAR zeroconf au
+    moment de se relier ; la recherche arrêtée, `AssertionError` (zc.loop) dans le fil de pychromecast. On ne garde
+    donc que l'adresse (CastInfo : hôte, port, uuid…) et `connect` relie par l'adresse, sans zeroconf."""
+    import zeroconf
+    from pychromecast import discovery
+    zconf = zeroconf.Zeroconf()
     try:
-        browser.stop_discovery()
-    except Exception:            # noqa: BLE001 — anciennes versions
-        pass
+        infos, browser = discovery.discover_chromecasts(timeout=timeout, zeroconf_instance=zconf)
+        try:
+            browser.stop_discovery()
+        except Exception:        # noqa: BLE001
+            pass
+    finally:
+        zconf.close()
     out = []
-    for c in casts:
-        host = c.uri.rsplit(":", 1)[0] if getattr(c, "uri", "") else ""
-        out.append(CastDevice(str(c.name), str(getattr(c, "model_name", "") or ""), host, c))
+    for info in infos:
+        if not info.host:
+            continue
+        out.append(CastDevice(str(info.friendly_name or info.host), str(info.model_name or ""), str(info.host),
+                              (info.host, info.port or 8009, info.uuid, info.model_name or "", info.friendly_name or "")))
     return sorted(out, key=lambda d: d.name.casefold())
+
+
+def connect(device: CastDevice):
+    """pychromecast.Chromecast relié par l'adresse (déjà fait pour les faux appareils des tests)."""
+    if not isinstance(device.obj, tuple):
+        return device.obj
+    import pychromecast
+    cast = pychromecast.get_chromecast_from_host(device.obj, tries=2, retry_wait=2, timeout=10)
+    device.obj = cast
+    return cast
 
 
 @dataclass
@@ -266,11 +289,17 @@ class CastSession:
         self.own_server = server is None
         self.status = CastState()
         self.base = ""
-        cast = device.obj
+        cast = connect(device)
         cast.wait(timeout=15)
+        if getattr(cast, "status", True) is None:            # pas de réponse : TV éteinte, autre réseau, pare-feu
+            try:
+                cast.disconnect(timeout=1, blocking=False)
+            except Exception:    # noqa: BLE001
+                pass
+            raise OSError(tr("« {0} » ne répond pas (TV éteinte, autre réseau ou pare-feu)").format(device.name))
         self.mc = cast.media_controller
         self.mc.register_status_listener(self)
-        host = device.host or cast.uri.rsplit(":", 1)[0]
+        host = device.host or str(getattr(cast, "uri", "")).rsplit(":", 1)[0]
         self.base = f"http://{local_ip_for(host)}:{self.server.port}/"
 
     # écouteur de pychromecast

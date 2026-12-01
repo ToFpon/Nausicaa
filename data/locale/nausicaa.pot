@@ -43,6 +43,10 @@ msgstr ""
 msgid "Un petit lecteur vidéo pour GNOME, qui lit vos vidéos et rien d'autre."
 msgstr ""
 
+#: nausicaa/backend/cast.py:299
+msgid "« {0} » ne répond pas (TV éteinte, autre réseau ou pare-feu)"
+msgstr ""
+
 #: nausicaa/backend/controller.py:551
 msgid "Ce fichier ne peut pas être lu."
 msgstr ""

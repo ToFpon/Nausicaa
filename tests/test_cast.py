@@ -92,6 +92,28 @@ class FormatTest(unittest.TestCase):
         self.assertEqual(cast.mime_of("a.mp4"), "video/mp4")
 
 
+class DiscoverTest(unittest.TestCase):
+    """Vu chez Tof : un Chromecast tiré de la découverte cherchait son adresse par zeroconf APRÈS l'arrêt de la
+    recherche (AssertionError zc.loop). On garde l'adresse, on relie par elle."""
+
+    def test_address_kept_and_connect_by_host(self):
+        from unittest import mock
+
+        import pychromecast
+        from pychromecast import discovery
+        info = discovery.CastInfo(set(), "uuid-1", "50C711", "TCL", "192.168.1.20", 8009)
+        sans = discovery.CastInfo(set(), "uuid-2", "x", "Pas résolue", None, None)
+        browser = mock.Mock()
+        with mock.patch.object(discovery, "discover_chromecasts", return_value=([sans, info], browser)):
+            found = cast.discover(0.1)
+        browser.stop_discovery.assert_called_once()
+        self.assertEqual([(d.name, d.host) for d in found], [("TCL", "192.168.1.20")])
+        made = mock.Mock()
+        with mock.patch.object(pychromecast, "get_chromecast_from_host", return_value=made) as get:
+            self.assertIs(cast.connect(found[0]), made)
+        self.assertEqual(get.call_args[0][0], ("192.168.1.20", 8009, "uuid-1", "50C711", "TCL"))
+
+
 class ControllerCastTest(unittest.TestCase):
     def setUp(self):
         self.c = Controller(Player(video=False, audio_output="null"), os.path.join(TMP, f"q-cast-{id(self)}.json"),

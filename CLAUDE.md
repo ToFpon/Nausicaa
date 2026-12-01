@@ -205,6 +205,10 @@ tests, paquet.
   fil. Arrêt : retour sur le PC à la position de la TV. Pas de pause à la réduction pendant la diffusion.
   `ui/cast_ui.py` : `CastButton` (barre de commandes après les pistes ; liste des appareils, relue après 60 s,
   « Rechercher », « Arrêter de caster », classe accent), page « cast » de `PictureArea` (titre + « Lecture sur « X » »).
+  PIÈGE vu chez Tof (1er essai) : un Chromecast tiré de `get_chromecasts` retrouve son adresse PAR zeroconf en se
+  reliant ; recherche arrêtée → `AssertionError` (zc.loop) dans le fil de pychromecast, « STOP command requested
+  but no session is active ». `discover` ne garde que l'adresse (CastInfo de `discovery.discover_chromecasts`),
+  `connect` relie par `get_chromecast_from_host` ; pas de réponse (`status` None après `wait`) → erreur claire.
   Flux en ligne : refusé (fichiers seulement). Testé : `test_cast` (vrai serveur, fausse TV `tests/fake_cast.py` qui
   va chercher le fichier et les sous-titres), étape `caster` d'ui_smoke (AC3 → avertissement). PAS de vraie TV ici :
   essai chez Tof (TCL 50C711, Google TV).
