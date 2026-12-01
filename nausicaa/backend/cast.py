@@ -26,6 +26,14 @@ from typing import Any, Callable, Optional
 
 from ..i18n import tr
 
+DEBUG = bool(os.environ.get("NAUSICAA_DEBUG"))
+
+
+def debug(*args):
+    import sys
+    print("[cast]", *args, file=sys.stderr, flush=True)
+
+
 MEDIA_APP = "CC1AD845"                     # Default Media Receiver de Google
 MEDIA_NS = "urn:x-cast:com.google.cast.media"
 VIDEO_OK = {"h264", "hevc", "h265", "vp8", "vp9", "av1"}
@@ -120,8 +128,10 @@ class MediaServer:
         server = self
 
         class Handler(http.server.BaseHTTPRequestHandler):
-            def log_message(self, *args):
-                pass
+            def log_message(self, fmt, *args):
+                if DEBUG:                       # NAUSICAA_DEBUG=1 : ce que la TV demande (Range compris)
+                    debug("HTTP", self.command, self.path.split("/")[-1], self.headers.get("Range", "-"),
+                          fmt % args)
 
             def do_HEAD(self):
                 self._serve(head=True)
@@ -306,6 +316,10 @@ class CastSession:
 
     # écouteur de pychromecast
     def new_media_status(self, s):
+        if DEBUG:
+            debug("TV", getattr(s, "player_state", None), getattr(s, "idle_reason", None),
+                  getattr(s, "current_time", None), getattr(s, "duration", None),
+                  getattr(s, "content_type", None), getattr(s, "media_custom_data", None))
         st = CastState(str(getattr(s, "player_state", "") or "IDLE"),
                        float(getattr(s, "current_time", 0) or 0.0), float(getattr(s, "duration", 0) or 0.0),
                        str(getattr(s, "idle_reason", "") or ""), time.monotonic())
@@ -341,6 +355,8 @@ class CastSession:
         if sub_url:
             kwargs.update(subtitles=sub_url, subtitles_lang="fr-FR", subtitles_mime="text/vtt")
         self.ready_media_app()
+        if DEBUG:
+            debug("LOAD", url, mime_of(path), kwargs)
         self.mc.play_media(url, mime_of(path), **kwargs)
 
     def ready_media_app(self, timeout: float = 20.0, force_after: float = 3.0):
@@ -365,6 +381,8 @@ class CastSession:
             if running and MEDIA_NS in sc.app_namespaces:
                 return
             if running and time.monotonic() - start > force_after:
+                if DEBUG:
+                    debug("canal media forcé ; canaux annoncés :", sc.app_namespaces)
                 self._force_media_ns(sc)
                 return
             if time.monotonic() - asked > 1.5:
