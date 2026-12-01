@@ -217,7 +217,8 @@ tests, paquet.
   lecteur → erreur. Testé : `GoogleTvNamespaceTest`.
   Arrêt : `quit_app` après `stop` (vu chez Tof : sinon écran sombre avec l'icône du cast). VALIDÉ chez Tof
   (MP4 H.264 + AAC avec pochette mjpeg, image et son). `NAUSICAA_DEBUG=1` : requêtes HTTP de la TV, états, LOAD.
-  Freebox Player Pop de Tof : absente d'`avahi-browse -rt _googlecast._tcp` (ne s'annonce pas, pas Nausicaa).
+  Freebox Player Pop de Tof : d'abord absente d'`avahi-browse -rt _googlecast._tcp` (ne s'annonçait pas), puis
+  apparue d'elle-même ; arrêt (`quit_app`) VALIDÉ chez Tof : la TV revient à son écran d'avant.
   Flux en ligne : refusé (fichiers seulement). Testé : `test_cast` (vrai serveur, fausse TV `tests/fake_cast.py` qui
   va chercher le fichier et les sous-titres), étape `caster` d'ui_smoke (AC3 → avertissement). PAS de vraie TV ici :
   essai chez Tof (TCL 50C711, Google TV).
