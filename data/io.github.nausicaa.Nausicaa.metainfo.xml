@@ -73,6 +73,13 @@
   </requires>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.3.1" date="2026-12-01">
+      <description>
+        <ul>
+          <li>Cast: the format warning has a “Don't warn again” box, remembered for that TV only (a recent Android TV plays far more than a Chromecast); Preferences → Playback turns the warnings back on</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.3.0" date="2026-12-01">
       <description>
         <ul>
