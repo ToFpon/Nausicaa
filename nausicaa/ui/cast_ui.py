@@ -15,6 +15,7 @@ from gi.repository import Adw, GLib, Gtk  # noqa: E402
 from .. import features  # noqa: E402
 from ..backend import cast as cast_mod  # noqa: E402
 from ..i18n import tr  # noqa: E402
+from ..settings import settings  # noqa: E402
 from .common import alert, shown, toast  # noqa: E402
 
 # remplaçables par les tests (faux appareils)
@@ -33,6 +34,10 @@ def risk_text(risks: list[tuple[str, str]]) -> str:
         name = CODEC_NAMES.get(codec, codec.upper())
         lines.append(tr("Son {0}").format(name) if kind == "audio" else tr("Image {0}").format(name))
     return "\n".join("• " + line for line in lines)
+
+
+def trusted() -> list[str]:
+    return [k for k in settings["cast_trusted"] if isinstance(k, str)]
 
 
 class CastButton(Gtk.MenuButton):
@@ -172,13 +177,23 @@ class CastButton(Gtk.MenuButton):
             toast(self.window, tr("Un flux en ligne ne peut pas être casté, seulement un fichier."))
             return
         risks = cast_mod.risks(c.player.values.get("track-list") or [])
-        if risks and not confirmed:
+        # « Ne plus prévenir pour cette TV » (demande de Tof : sa Freebox Player Pop lit tout, sa TCL non ;
+        # on ne l'apprend PAS tout seul — la TV annonce « en lecture » même quand elle n'affiche qu'une image verte)
+        if risks and not confirmed and dev.key not in trusted():
+            check = Gtk.CheckButton(label=tr("Ne plus prévenir pour « {0} »").format(dev.name), halign=Gtk.Align.CENTER)
+            self.trust_check = check
+
+            def answer(r):
+                if r != "cast":
+                    return
+                if check.get_active():
+                    settings["cast_trusted"] = trusted() + [dev.key]
+                self.cast_to(dev, confirmed=True)
             alert(self.window, tr("La TV risque de ne pas lire cette vidéo"),
                   tr("Les Chromecast et les Google TV ne lisent pas tous les formats. Cette vidéo contient :\n"
                      "{0}\n\nVous aurez peut-être une image sans son, ou rien du tout.").format(risk_text(risks)),
                   responses=(("cancel", tr("Annuler")), ("cast", tr("Caster quand même"))),
-                  default="cast", suggested="cast",
-                  callback=lambda r: r == "cast" and self.cast_to(dev, confirmed=True))
+                  default="cast", suggested="cast", callback=answer, extra=check)
             return
         self._connecting = True
         self._fill()

@@ -43,11 +43,11 @@ msgstr ""
 msgid "Un petit lecteur vidéo pour GNOME, qui lit vos vidéos et rien d'autre."
 msgstr ""
 
-#: nausicaa/backend/cast.py:377
+#: nausicaa/backend/cast.py:401
 msgid "La TV n'a pas ouvert son lecteur vidéo."
 msgstr ""
 
-#: nausicaa/backend/cast.py:301
+#: nausicaa/backend/cast.py:317
 msgid "« {0} » ne répond pas (TV éteinte, autre réseau ou pare-feu)"
 msgstr ""
 
@@ -155,7 +155,7 @@ msgstr ""
 msgid "L'accueil montre vos vidéos : à reprendre, séries (une affiche par série, ses saisons et ses épisodes vus) et films. Dossiers choisis dans Préférences → Général ; affiches trouvées à côté des vidéos ou tirées des vidéos elles-mêmes, sans Internet"
 msgstr ""
 
-#: nausicaa/features.py:66 nausicaa/ui/preferences.py:117
+#: nausicaa/features.py:66 nausicaa/ui/preferences.py:136
 msgid "Affiches de TMDB"
 msgstr ""
 
@@ -163,7 +163,7 @@ msgstr ""
 msgid "Bibliothèque : pour les séries et les films sans image posée à côté, l'affiche de themoviedb.org, dans la langue de Nausicaa. Les titres sont envoyés à TMDB ; demande votre propre clé d'API, gratuite (Préférences → Général → Bibliothèque)"
 msgstr ""
 
-#: nausicaa/features.py:71 nausicaa/ui/cast_ui.py:40 nausicaa/ui/cast_ui.py:91
+#: nausicaa/features.py:71 nausicaa/ui/cast_ui.py:45 nausicaa/ui/cast_ui.py:96
 msgid "Caster vers une TV"
 msgstr ""
 
@@ -185,71 +185,75 @@ msgid_plural "{0} minutes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: nausicaa/ui/cast_ui.py:141
+#: nausicaa/ui/cast_ui.py:146
 msgid "Connexion…"
 msgstr ""
 
-#: nausicaa/ui/cast_ui.py:52
+#: nausicaa/ui/cast_ui.py:57
 msgid "Caster vers"
 msgstr ""
 
-#: nausicaa/ui/cast_ui.py:67
+#: nausicaa/ui/cast_ui.py:72
 msgid "Rechercher"
 msgstr ""
 
-#: nausicaa/ui/cast_ui.py:70
+#: nausicaa/ui/cast_ui.py:75
 msgid "Arrêter de caster"
 msgstr ""
 
-#: nausicaa/ui/cast_ui.py:143
+#: nausicaa/ui/cast_ui.py:148
 msgid "Recherche des appareils…"
 msgstr ""
 
-#: nausicaa/ui/cast_ui.py:169
+#: nausicaa/ui/cast_ui.py:174
 msgid "Ouvrez d'abord une vidéo."
 msgstr ""
 
-#: nausicaa/ui/cast_ui.py:172
+#: nausicaa/ui/cast_ui.py:177
 msgid "Un flux en ligne ne peut pas être casté, seulement un fichier."
 msgstr ""
 
-#: nausicaa/ui/cast_ui.py:176
+#: nausicaa/ui/cast_ui.py:192
 msgid "La TV risque de ne pas lire cette vidéo"
 msgstr ""
 
-#: nausicaa/ui/cast_ui.py:34
+#: nausicaa/ui/cast_ui.py:35
 msgid "Son {0}"
 msgstr ""
 
-#: nausicaa/ui/cast_ui.py:34
+#: nausicaa/ui/cast_ui.py:35
 msgid "Image {0}"
 msgstr ""
 
-#: nausicaa/ui/cast_ui.py:88 nausicaa/ui/window.py:1389 nausicaa/ui/window.py:1317
+#: nausicaa/ui/cast_ui.py:93 nausicaa/ui/window.py:1389 nausicaa/ui/window.py:1317
 msgid "Lecture sur « {0} »"
 msgstr ""
 
-#: nausicaa/ui/cast_ui.py:147
+#: nausicaa/ui/cast_ui.py:152
 msgid "Aucun appareil trouvé. La TV doit être allumée et sur le même réseau."
 msgstr ""
 
-#: nausicaa/ui/cast_ui.py:177
+#: nausicaa/ui/cast_ui.py:193
 msgid "Les Chromecast et les Google TV ne lisent pas tous les formats. Cette vidéo contient :\n{0}\n\nVous aurez peut-être une image sans son, ou rien du tout."
 msgstr ""
 
-#: nausicaa/ui/cast_ui.py:197
+#: nausicaa/ui/cast_ui.py:212
 msgid "Connexion impossible : {0}"
 msgstr ""
 
-#: nausicaa/ui/cast_ui.py:145
+#: nausicaa/ui/cast_ui.py:150
 msgid "Recherche impossible : {0}"
 msgstr ""
 
-#: nausicaa/ui/cast_ui.py:179 nausicaa/ui/library.py:353 nausicaa/ui/window.py:345 nausicaa/ui/window.py:360
+#: nausicaa/ui/cast_ui.py:183
+msgid "Ne plus prévenir pour « {0} »"
+msgstr ""
+
+#: nausicaa/ui/cast_ui.py:195 nausicaa/ui/library.py:353 nausicaa/ui/window.py:345 nausicaa/ui/window.py:360
 msgid "Annuler"
 msgstr ""
 
-#: nausicaa/ui/cast_ui.py:179
+#: nausicaa/ui/cast_ui.py:195
 msgid "Caster quand même"
 msgstr ""
 
@@ -313,7 +317,7 @@ msgstr ""
 msgid "reste {0}"
 msgstr ""
 
-#: nausicaa/ui/library.py:154 nausicaa/ui/preferences.py:100
+#: nausicaa/ui/library.py:154 nausicaa/ui/preferences.py:119
 msgid "Bibliothèque"
 msgstr ""
 
@@ -499,7 +503,7 @@ msgstr[1] ""
 msgid "Style"
 msgstr ""
 
-#: nausicaa/ui/preferences.py:157
+#: nausicaa/ui/preferences.py:176
 msgid "Ajouter un dossier à la bibliothèque"
 msgstr ""
 
@@ -580,46 +584,54 @@ msgid "Fonctionnalité « Passer le générique »"
 msgstr ""
 
 #: nausicaa/ui/preferences.py:85
-msgid "Langues préférées"
+msgid "Avertissements de format pour les TV"
 msgstr ""
 
 #: nausicaa/ui/preferences.py:86
+msgid "Réactiver"
+msgstr ""
+
+#: nausicaa/ui/preferences.py:94
+msgid "Langues préférées"
+msgstr ""
+
+#: nausicaa/ui/preferences.py:95
 msgid "Codes de langue séparés par des virgules, dans l'ordre de préférence (par exemple « fr,fre,fra,en »). Vide : le choix du fichier."
 msgstr ""
 
-#: nausicaa/ui/preferences.py:89 nausicaa/ui/window.py:1225
+#: nausicaa/ui/preferences.py:98 nausicaa/ui/window.py:1225
 msgid "Piste audio"
 msgstr ""
 
-#: nausicaa/ui/preferences.py:89 nausicaa/ui/window.py:1233 nausicaa/ui/window.py:674
+#: nausicaa/ui/preferences.py:98 nausicaa/ui/window.py:1233 nausicaa/ui/window.py:674
 msgid "Sous-titres"
 msgstr ""
 
-#: nausicaa/ui/preferences.py:101
+#: nausicaa/ui/preferences.py:120
 msgid "Dossiers montrés sur l'accueil quand la fonctionnalité « Bibliothèque sur l'accueil » est active. Séries : un dossier par saison (« Série saison 1 »…) ou par série."
 msgstr ""
 
-#: nausicaa/ui/preferences.py:104
+#: nausicaa/ui/preferences.py:123
 msgid "Ajouter un dossier…"
 msgstr ""
 
-#: nausicaa/ui/preferences.py:118
+#: nausicaa/ui/preferences.py:137
 msgid "Avec la fonctionnalité « Affiches de TMDB » : créez un compte gratuit sur themoviedb.org, puis copiez ici votre clé d'API (ou votre jeton de lecture). Ce produit utilise l'API de TMDB mais n'est ni approuvé ni certifié par TMDB."
 msgstr ""
 
-#: nausicaa/ui/preferences.py:121
+#: nausicaa/ui/preferences.py:140
 msgid "Obtenir une clé"
 msgstr ""
 
-#: nausicaa/ui/preferences.py:123
+#: nausicaa/ui/preferences.py:142
 msgid "Clé d'API TMDB"
 msgstr ""
 
-#: nausicaa/ui/preferences.py:164
+#: nausicaa/ui/preferences.py:183
 msgid "Fonctionnalités"
 msgstr ""
 
-#: nausicaa/ui/preferences.py:166
+#: nausicaa/ui/preferences.py:185
 msgid "Chaque fonctionnalité s'active ou se coupe tout de suite, sans redémarrer Nausicaa"
 msgstr ""
 
@@ -639,7 +651,13 @@ msgstr ""
 msgid "Passer tout seul"
 msgstr ""
 
-#: nausicaa/ui/preferences.py:144
+#: nausicaa/ui/preferences.py:114
+msgid "Coupés pour {0} TV (« Ne plus prévenir »)"
+msgid_plural "Coupés pour {0} TV (« Ne plus prévenir »)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: nausicaa/ui/preferences.py:163
 msgid "Par défaut"
 msgstr ""
 
@@ -647,7 +665,7 @@ msgstr ""
 msgid "{0} n'est pas installé (lancé depuis les sources)"
 msgstr ""
 
-#: nausicaa/ui/preferences.py:139
+#: nausicaa/ui/preferences.py:158
 msgid "Retirer de la bibliothèque"
 msgstr ""
 

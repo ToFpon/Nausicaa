@@ -584,10 +584,34 @@ def caster(win):
     check(len(dialogs) == 1 and "AC3" in dialogs[0].get_body(), "AC3 : avertissement avant de caster")
     check(len(tv.media_controller.calls) == calls, "rien envoyé avant la réponse")
     if dialogs:
+        win.cast_button.trust_check.set_active(True)              # « Ne plus prévenir pour « TV du salon » »
         dialogs[0].response("cast")
+        dialogs[0].close()                    # response() appelé à la main : la boîte ne se ferme pas d'elle-même
     yield Wait(5, until=lambda: c().cast is not None)
     check(c().cast is not None, "« Caster quand même » : envoyé")
+    from nausicaa.settings import settings as st
+    check(st["cast_trusted"] == ["TV du salon"], "case cochée : TV retenue")
     c().stop_cast(resume=False)
+    yield Wait(3, until=lambda: c().cast is None)
+    win.cast_button.cast_to(fake_cast.device(tv))
+    yield Wait(5, until=lambda: c().cast is not None)
+    dialogs = [w for w in Gtk.Window.list_toplevels() if isinstance(w, Adw.MessageDialog) and w.get_visible()]
+    check(not dialogs and c().cast is not None, "TV retenue : plus d'avertissement, casté directement")
+    c().stop_cast(resume=False)
+    yield pump(0.3)
+    other = fake_cast.FakeTV("Autre TV")
+    win.cast_button.cast_to(fake_cast.device(other))
+    yield pump(0.5)
+    dialogs = [w for w in Gtk.Window.list_toplevels() if isinstance(w, Adw.MessageDialog) and w.get_visible()]
+    check(len(dialogs) == 1, "une autre TV : avertissement toujours là")
+    for d in dialogs:
+        d.response("cancel")
+    from nausicaa.ui.preferences import PreferencesWindow
+    prefs = PreferencesWindow()
+    check(prefs.trust_row.get_visible(), "Préférences : ligne « Réactiver » visible")
+    prefs.trust_button.emit("clicked")
+    check(st["cast_trusted"] == [] and not prefs.trust_row.get_visible(), "« Réactiver » : avertissements revenus")
+    prefs.close()
     yield pump(0.3)
 
 

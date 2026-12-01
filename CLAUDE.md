@@ -219,6 +219,10 @@ tests, paquet.
   (MP4 H.264 + AAC avec pochette mjpeg, image et son). `NAUSICAA_DEBUG=1` : requêtes HTTP de la TV, états, LOAD.
   Freebox Player Pop de Tof : d'abord absente d'`avahi-browse -rt _googlecast._tcp` (ne s'annonçait pas), puis
   apparue d'elle-même ; arrêt (`quit_app`) VALIDÉ chez Tof : la TV revient à son écran d'avant.
+  « Ne plus prévenir pour « X » » (case de l'avertissement, demande de Tof : sa Freebox Player Pop lit MKV / HEVC
+  10 bits / AC3, sa TCL non — image verte) : réglage `cast_trusted` (uuid annoncé, `CastDevice.key`), PAS appris
+  tout seul (la TCL annonçait PLAYING avec une image verte) ; Préférences → Lecture → « Avertissements de format
+  pour les TV » / « Réactiver » (visible s'il y en a). Testé dans l'étape `caster` d'ui_smoke.
   Flux en ligne : refusé (fichiers seulement). Testé : `test_cast` (vrai serveur, fausse TV `tests/fake_cast.py` qui
   va chercher le fichier et les sous-titres), étape `caster` d'ui_smoke (AC3 → avertissement). PAS de vraie TV ici :
   essai chez Tof (TCL 50C711, Google TV).

@@ -81,6 +81,15 @@ class PreferencesWindow(Adw.PreferencesWindow):
         play.add(_choice(tr("Générique de fin"), "credits_auto",
                          [tr("Proposer « Épisode suivant »"), tr("Passer tout seul")], [False, True],
                          tr("Fonctionnalité « Passer le générique »")))
+        # TV pour lesquelles on a coché « Ne plus prévenir » (formats à risque) : de quoi revenir en arrière
+        self.trust_row = Adw.ActionRow(title=tr("Avertissements de format pour les TV"))
+        self.trust_button = Gtk.Button(label=tr("Réactiver"), valign=Gtk.Align.CENTER)
+        self.trust_button.connect("clicked", lambda *_: settings.__setitem__("cast_trusted", []))
+        self.trust_row.add_suffix(self.trust_button)
+        play.add(self.trust_row)
+        self._sync_trust()
+        settings.connect(self._on_trust_setting)
+        self.connect("close-request", lambda *_: settings.disconnect(self._on_trust_setting) or False)
         page.add(play)
         langs = Adw.PreferencesGroup(title=tr("Langues préférées"),
                                      description=tr("Codes de langue séparés par des virgules, dans l'ordre de "
@@ -94,6 +103,16 @@ class PreferencesWindow(Adw.PreferencesWindow):
         page.add(self._library_group())
         page.add(self._tmdb_group())
         return page
+
+    def _on_trust_setting(self, key, _value):
+        if key == "cast_trusted":
+            self._sync_trust()
+
+    def _sync_trust(self):
+        n = len([k for k in settings["cast_trusted"] if isinstance(k, str)])
+        self.trust_row.set_visible(n > 0)
+        self.trust_row.set_subtitle(ntr("Coupés pour {0} TV (« Ne plus prévenir »)",
+                                        "Coupés pour {0} TV (« Ne plus prévenir »)", n).format(n))
 
     def _library_group(self) -> Adw.PreferencesGroup:
         """Dossiers de la bibliothèque de l'accueil (fonctionnalité « library ») ; aucun choisi : Vidéos."""

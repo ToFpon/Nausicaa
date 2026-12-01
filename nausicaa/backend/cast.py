@@ -242,6 +242,11 @@ class CastDevice:
     model: str
     host: str
     obj: Any                         # (hôte, port, uuid, modèle, nom) ; pychromecast.Chromecast une fois relié
+    uid: str = ""                    # uuid annoncé (garde la case « Ne plus prévenir » même si l'adresse change)
+
+    @property
+    def key(self) -> str:
+        return self.uid or self.name
 
 
 def discover(timeout: float = 6.0) -> list[CastDevice]:
@@ -266,7 +271,8 @@ def discover(timeout: float = 6.0) -> list[CastDevice]:
         if not info.host:
             continue
         out.append(CastDevice(str(info.friendly_name or info.host), str(info.model_name or ""), str(info.host),
-                              (info.host, info.port or 8009, info.uuid, info.model_name or "", info.friendly_name or "")))
+                              (info.host, info.port or 8009, info.uuid, info.model_name or "", info.friendly_name or ""),
+                              str(info.uuid or "")))
     return sorted(out, key=lambda d: d.name.casefold())
 
 

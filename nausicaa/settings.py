@@ -35,6 +35,7 @@ DEFAULTS: dict[str, Any] = {
     "playlist_visible": False,
     "playlist_side": "end",          # file de lecture à droite (end) ou à gauche (start) — gauchers / droitiers
     "show_remaining": False,
+    "cast_trusted": [],             # appareils pour lesquels on ne prévient plus des formats à risque (clé : uuid)
     # image dans l'image : taille (px logiques) et position (px de l'écran X11) retenues ; 0 / -1 : aucune
     "pip_width": 0,
     "pip_height": 0,
