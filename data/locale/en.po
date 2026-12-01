@@ -49,7 +49,11 @@ msgid "Un petit lecteur vidéo pour GNOME, qui lit vos vidéos et rien d'autre."
 msgstr ""
 "A small video player for GNOME that plays your videos, and nothing else."
 
-#: nausicaa/backend/cast.py:299
+#: nausicaa/backend/cast.py:377
+msgid "La TV n'a pas ouvert son lecteur vidéo."
+msgstr "The TV did not open its video player."
+
+#: nausicaa/backend/cast.py:301
 msgid "« {0} » ne répond pas (TV éteinte, autre réseau ou pare-feu)"
 msgstr "“{0}” does not answer (TV switched off, another network or a firewall)"
 

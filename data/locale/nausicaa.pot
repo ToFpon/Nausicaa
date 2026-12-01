@@ -43,7 +43,11 @@ msgstr ""
 msgid "Un petit lecteur vidéo pour GNOME, qui lit vos vidéos et rien d'autre."
 msgstr ""
 
-#: nausicaa/backend/cast.py:299
+#: nausicaa/backend/cast.py:377
+msgid "La TV n'a pas ouvert son lecteur vidéo."
+msgstr ""
+
+#: nausicaa/backend/cast.py:301
 msgid "« {0} » ne répond pas (TV éteinte, autre réseau ou pare-feu)"
 msgstr ""
 

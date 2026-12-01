@@ -26,6 +26,8 @@ from typing import Any, Callable, Optional
 
 from ..i18n import tr
 
+MEDIA_APP = "CC1AD845"                     # Default Media Receiver de Google
+MEDIA_NS = "urn:x-cast:com.google.cast.media"
 VIDEO_OK = {"h264", "hevc", "h265", "vp8", "vp9", "av1"}
 AUDIO_OK = {"aac", "mp3", "opus", "vorbis", "flac", "pcm_s16le"}
 CONTAINER_MIME = {".mp4": "video/mp4", ".m4v": "video/mp4", ".mov": "video/mp4", ".mkv": "video/x-matroska",
@@ -338,7 +340,64 @@ class CastSession:
         kwargs = {"title": title or os.path.basename(path), "current_time": start or None}
         if sub_url:
             kwargs.update(subtitles=sub_url, subtitles_lang="fr-FR", subtitles_mime="text/vtt")
+        self.ready_media_app()
         self.mc.play_media(url, mime_of(path), **kwargs)
+
+    def ready_media_app(self, timeout: float = 20.0, force_after: float = 3.0):
+        """Lecteur de la TV (Default Media Receiver) lancé ET prêt AVANT d'envoyer la vidéo.
+
+        PIÈGE vu chez Tof (TCL 50C711, Google TV) : pychromecast 9.4 envoie la vidéo dès le PREMIER état où le
+        lecteur apparaît ; la Google TV l'annonce d'abord sans son canal « media » → UnsupportedNamespace, rien ne
+        démarre. On lance le lecteur, on redemande l'état jusqu'à voir ce canal ; s'il n'est toujours pas annoncé
+        après `force_after` s, on l'ajoute nous-mêmes (le lecteur le comprend, il ne le dit simplement pas)."""
+        cast = self.device.obj
+        sc = getattr(cast, "socket_client", None)
+        if sc is None:                                         # faux appareil des tests
+            return
+        if MEDIA_NS in sc.app_namespaces and getattr(sc.receiver_controller, "app_id", None) == MEDIA_APP:
+            return
+        rc = sc.receiver_controller
+        rc.launch_app(MEDIA_APP)
+        start = time.monotonic()
+        asked = 0.0
+        while time.monotonic() - start < timeout:
+            running = getattr(rc, "app_id", None) == MEDIA_APP
+            if running and MEDIA_NS in sc.app_namespaces:
+                return
+            if running and time.monotonic() - start > force_after:
+                self._force_media_ns(sc)
+                return
+            if time.monotonic() - asked > 1.5:
+                asked = time.monotonic()
+                try:
+                    rc.update_status()
+                except Exception:    # noqa: BLE001 — réponse plus tard
+                    pass
+            time.sleep(0.25)
+        raise OSError(tr("La TV n'a pas ouvert son lecteur vidéo."))
+
+    def _force_media_ns(self, sc):
+        """Canal « media » ajouté par nous, et GARDÉ : chaque nouvel état de la TV remplace la liste des canaux
+        (pause, avance, volume échouaient ensuite de la même façon)."""
+        def add():
+            if MEDIA_NS in sc.app_namespaces or getattr(sc.receiver_controller, "app_id", None) != MEDIA_APP:
+                return
+            sc.app_namespaces = list(sc.app_namespaces) + [MEDIA_NS]
+            dest = sc.destination_id
+            fresh = dest not in getattr(sc, "_open_channels", [])
+            sc._ensure_channel_connected(dest)                    # noqa: SLF001 — rien de public en 9.4
+            handler = sc._handlers.get(MEDIA_NS)                   # noqa: SLF001
+            if fresh and handler is not None:
+                handler.channel_connected()
+        if not getattr(sc, "_nausicaa_ns", False):
+            original = sc.new_cast_status
+
+            def new_cast_status(status):
+                original(status)
+                add()
+            sc.new_cast_status = new_cast_status
+            sc._nausicaa_ns = True        # écouteur = le socket_client lui-même : l'attribut d'instance passe devant
+        add()
 
     def play(self):
         self.mc.play()

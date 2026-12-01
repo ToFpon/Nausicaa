@@ -114,6 +114,63 @@ class DiscoverTest(unittest.TestCase):
         self.assertEqual(get.call_args[0][0], ("192.168.1.20", 8009, "uuid-1", "50C711", "TCL"))
 
 
+class GoogleTvNamespaceTest(unittest.TestCase):
+    """Vu chez Tof (TCL 50C711) : le lecteur de la Google TV ne s'annonce pas avec le canal « media » →
+    UnsupportedNamespace de pychromecast 9.4. On attend, puis on l'ajoute et on le GARDE aux états suivants."""
+
+    def make(self, announces_media):
+        from types import SimpleNamespace
+
+        class SC:
+            def __init__(self):
+                self.app_namespaces = ["urn:x-cast:com.google.cast.debugoverlay"]
+                self.destination_id = "t1"
+                self._open_channels = []
+                self.connected_handlers = 0
+                self._handlers = {cast.MEDIA_NS: SimpleNamespace(channel_connected=self._count)}
+                self.receiver_controller = SimpleNamespace(app_id=None, launch_app=self._launch,
+                                                           update_status=self._status)
+
+            def _count(self):
+                self.connected_handlers += 1
+
+            def _launch(self, app):
+                self.receiver_controller.app_id = app
+
+            def _status(self):
+                if announces_media:
+                    self.app_namespaces = self.app_namespaces + [cast.MEDIA_NS]
+
+            def _ensure_channel_connected(self, dest):
+                if dest not in self._open_channels:
+                    self._open_channels.append(dest)
+
+            def new_cast_status(self, status):
+                self.app_namespaces = list(status.namespaces)
+                self.destination_id = status.transport_id
+
+        sc = SC()
+        session = cast.CastSession.__new__(cast.CastSession)
+        session.device = cast.CastDevice("TCL", "", "127.0.0.1", SimpleNamespace(socket_client=sc))
+        return session, sc
+
+    def test_announced_later(self):
+        session, sc = self.make(announces_media=True)
+        session.ready_media_app(timeout=5, force_after=3)
+        self.assertIn(cast.MEDIA_NS, sc.app_namespaces)
+        self.assertFalse(getattr(sc, "_nausicaa_ns", False))           # rien forcé
+
+    def test_never_announced_forced_and_kept(self):
+        from types import SimpleNamespace
+        session, sc = self.make(announces_media=False)
+        session.ready_media_app(timeout=5, force_after=0.3)
+        self.assertIn(cast.MEDIA_NS, sc.app_namespaces)
+        self.assertEqual((sc._open_channels, sc.connected_handlers), (["t1"], 1))
+        sc.new_cast_status(SimpleNamespace(namespaces=["urn:x-cast:com.google.cast.cac"], transport_id="t1"))
+        self.assertIn(cast.MEDIA_NS, sc.app_namespaces)                 # gardé à l'état suivant
+        self.assertEqual(sc.connected_handlers, 1)
+
+
 class ControllerCastTest(unittest.TestCase):
     def setUp(self):
         self.c = Controller(Player(video=False, audio_output="null"), os.path.join(TMP, f"q-cast-{id(self)}.json"),

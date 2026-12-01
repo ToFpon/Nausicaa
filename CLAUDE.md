@@ -209,6 +209,12 @@ tests, paquet.
   reliant ; recherche arrêtée → `AssertionError` (zc.loop) dans le fil de pychromecast, « STOP command requested
   but no session is active ». `discover` ne garde que l'adresse (CastInfo de `discovery.discover_chromecasts`),
   `connect` relie par `get_chromecast_from_host` ; pas de réponse (`status` None après `wait`) → erreur claire.
+  PIÈGE vu chez Tof (2e essai, TCL 50C711 Google TV) : pychromecast 9.4 envoie la vidéo au PREMIER état où le
+  Default Media Receiver apparaît ; la Google TV l'annonce sans le canal `urn:x-cast:com.google.cast.media` →
+  UnsupportedNamespace (dans le fil de pychromecast : rien ne remontait). `CastSession.ready_media_app` (avant
+  chaque `play_media`) : lance le lecteur, redemande l'état toutes les 1,5 s, et au bout de 3 s ajoute le canal
+  nous-mêmes (`_force_media_ns`, GARDÉ à chaque nouvel état par un `new_cast_status` d'instance) ; 20 s sans
+  lecteur → erreur. Testé : `GoogleTvNamespaceTest`.
   Flux en ligne : refusé (fichiers seulement). Testé : `test_cast` (vrai serveur, fausse TV `tests/fake_cast.py` qui
   va chercher le fichier et les sous-titres), étape `caster` d'ui_smoke (AC3 → avertissement). PAS de vraie TV ici :
   essai chez Tof (TCL 50C711, Google TV).
