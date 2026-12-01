@@ -73,6 +73,14 @@
   </requires>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.3.0" date="2026-12-01">
+      <description>
+        <ul>
+          <li>Cast to a TV: a button plays the video on a Chromecast or a TV with built-in Chromecast (Google TV) on your network; pause, seek, volume and the next episode are still controlled from Nausicaa, subtitles next to the video go along</li>
+          <li>No conversion: if the video holds a format the TV may not play (DTS, AC3 or TrueHD sound, DivX…), Nausicaa says so before casting</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.2.3" date="2026-11-26">
       <description>
         <ul>
