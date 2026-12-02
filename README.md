@@ -83,7 +83,8 @@ bin/nausicaa                # try it without installing
   (Google TV, Android TV) on your network. The film carries on there from where it was; pause, seek, volume and the
   next episode are still controlled from Nausicaa. Subtitles next to the video (.srt, .vtt) go along.
 - Nausicaa serves the file itself, without conversion: if the video holds a format the TV may not play (DTS, AC3
-  or TrueHD sound, DivX…), it says so before casting.
+  or TrueHD sound, DivX…), it says so before casting. “Don't warn again for this TV” silences it for a TV that
+  plays everything; Preferences → Playback brings the warnings back.
 - Needs the `python3-pychromecast` package (installed with Nausicaa's package).
 
 **Series and films**
@@ -110,6 +111,7 @@ bin/nausicaa                # try it without installing
   (double-tap to pause, earbuds taken off = pause).
 - **Pause when minimised**, resume when the window comes back (only if it was playing).
 - No screen saver while a video plays.
+- **Default video player** (Preferences → General): one switch; turned off, your previous player comes back.
 - English, French and German.
 
 Every feature can be turned off in **Preferences → Features**, without restarting.
@@ -202,7 +204,8 @@ bin/nausicaa                # pour l'essayer sans l'installer
   (Google TV, Android TV) du réseau. Le film continue là-bas où il en était ; pause, avance, volume et épisode
   suivant se commandent toujours depuis Nausicaa. Les sous-titres posés à côté de la vidéo (.srt, .vtt) suivent.
 - Nausicaa sert lui-même le fichier, sans conversion : si la vidéo contient un format que la TV risque de ne pas
-  lire (son DTS, AC3 ou TrueHD, DivX…), il le dit avant de caster.
+  lire (son DTS, AC3 ou TrueHD, DivX…), il le dit avant de caster. « Ne plus prévenir pour cette TV » le fait taire
+  pour une TV qui lit tout ; Préférences → Lecture remet les avertissements.
 - Demande le paquet `python3-pychromecast` (installé avec le paquet de Nausicaa).
 
 **Séries et films**
@@ -230,6 +233,7 @@ bin/nausicaa                # pour l'essayer sans l'installer
   d'un **casque Bluetooth** (double tape pour la pause, écouteurs retirés = pause).
 - **Pause quand la fenêtre est réduite**, reprise quand elle revient (seulement si la vidéo jouait).
 - Pas d'économiseur d'écran pendant la lecture.
+- **Lecteur vidéo par défaut** (Préférences → Général) : un interrupteur ; coupé, votre ancien lecteur revient.
 - Français, anglais et allemand.
 
 Chaque fonctionnalité se coupe dans **Préférences → Fonctionnalités**, sans redémarrer.
