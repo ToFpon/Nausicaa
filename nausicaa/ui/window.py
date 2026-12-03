@@ -16,6 +16,7 @@ Souris sur l'image (comme VLC, en mieux) :
 
 from __future__ import annotations
 
+import math
 import os
 
 import gi
@@ -120,6 +121,8 @@ class MainWindow(Adw.ApplicationWindow):
         self._credits_path = None
         self._credits_loaded = False             # le fichier de l'élément courant est-il ouvert par mpv ?
         self._credits_done = None                # vidéo dont le générique a été passé / refusé (une fois)
+        self._countdown = None                   # secondes restantes avant l'épisode suivant (None : pas lancé)
+        self._countdown_id = 0
 
         # -- image -----------------------------------------------------------------------
         self.video = VideoView(self.c.player.mpv)
@@ -247,7 +250,13 @@ class MainWindow(Adw.ApplicationWindow):
         # discret (demande de Tof) : bouton plat dans la capsule translucide du panneau du plein écran, pas un
         # bouton bleu plein ; icône « suivant » + texte
         self.credits_content = Adw.ButtonContent(icon_name="media-skip-forward-symbolic", label=tr("Épisode suivant"))
-        self.credits_button = Gtk.Button(child=self.credits_content)
+        # compte à rebours (demande de Tof) : fine barre qui se vide sous le texte, « Épisode suivant dans N s »
+        self.credits_bar = Gtk.ProgressBar(fraction=1.0, visible=False)
+        self.credits_bar.add_css_class("credits-countdown")
+        inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
+        inner.append(self.credits_content)
+        inner.append(self.credits_bar)
+        self.credits_button = Gtk.Button(child=inner)
         self.credits_button.add_css_class("flat")
         self.credits_button.connect("clicked", lambda *_: self.skip_credits())
         close = Gtk.Button(icon_name="window-close-symbolic", tooltip_text=tr("Continuer à regarder"),
@@ -305,13 +314,64 @@ class MainWindow(Adw.ApplicationWindow):
         if show and settings["credits_auto"]:
             self.skip_credits()
             return
+        wait = int(settings["credits_countdown"]) if show and target == "next" else 0
+        if wait > 0 and self._countdown is None:
+            self._start_countdown(wait)
+        elif wait <= 0:
+            self._stop_countdown()
         if show:
-            self.credits_content.set_label(tr("Passer le générique") if target == "seek" else tr("Épisode suivant"))
             self.credits_revealer.set_margin_bottom(110 if self.is_fullscreen() else 24)
+            self._credits_label()
         if self.credits_revealer.get_reveal_child() != show:
             self.credits_revealer.set_reveal_child(show)
 
+    # compte à rebours avant l'épisode suivant (réglage credits_countdown, 5 à 10 s ; demande de Tof)
+    def _credits_label(self):
+        if self._credits_target() == "seek":
+            text = tr("Passer le générique")
+        elif self._countdown is not None:
+            text = tr("Épisode suivant dans {n} s").format(n=max(1, math.ceil(self._countdown)))
+        else:
+            text = tr("Épisode suivant")
+        if self.credits_content.get_label() != text:
+            self.credits_content.set_label(text)
+
+    def _start_countdown(self, seconds: int):
+        self._countdown = float(seconds)
+        self._countdown_total = float(seconds)
+        self.credits_bar.set_fraction(1.0)
+        self.credits_bar.set_visible(True)
+        if not self._countdown_id:
+            self._countdown_id = GLib.timeout_add(100, self._countdown_tick)
+
+    def _stop_countdown(self):
+        if self._countdown_id:
+            GLib.source_remove(self._countdown_id)
+            self._countdown_id = 0
+        self._countdown = None
+        self.credits_bar.set_visible(False)
+
+    def countdown_left(self):
+        return self._countdown
+
+    def _countdown_tick(self):
+        if self._countdown is None:
+            self._countdown_id = 0
+            return False
+        if self.c.playing and not self.c.paused:         # en pause : le compte à rebours attend aussi
+            self._countdown -= 0.1
+        self.credits_bar.set_fraction(max(0.0, self._countdown / self._countdown_total))
+        self._credits_label()
+        if self._countdown <= 0:
+            self._countdown_id = 0
+            self._countdown = None
+            self.credits_bar.set_visible(False)
+            self.skip_credits()
+            return False
+        return True
+
     def skip_credits(self):
+        self._stop_countdown()
         target = self._credits_target()
         self._credits_done = self._credits_path
         self.credits_revealer.set_reveal_child(False)
@@ -321,6 +381,7 @@ class MainWindow(Adw.ApplicationWindow):
             self.c.next()
 
     def _dismiss_credits(self):
+        self._stop_countdown()
         self._credits_done = self._credits_path
         self.credits_revealer.set_reveal_child(False)
 

@@ -631,6 +631,7 @@ def passer_le_generique(win):
                         "-c", "copy", out], check=True)
         plain.append(out)
     e2, s2e1, s2e2 = plain
+    settings["credits_countdown"] = 0                    # d'abord sans compte à rebours (essayé plus bas)
     win.open_paths([e1])                                 # « Épisodes suivants » : E02 vient avec
     yield Wait(10, until=lambda: basename() == "Show S01E01.mkv" and win._credits is not None)
     found = win._credits
@@ -683,6 +684,38 @@ def passer_le_generique(win):
     yield Wait(8, until=lambda: basename() == "Show S02E02.mkv")
     check(basename() == "Show S02E02.mkv", "« Passer tout seul » : épisode suivant sans clic")
     settings["credits_auto"] = False
+
+    # compte à rebours (demande de Tof) : « Épisode suivant dans N s », pause = attente, croix = annulé, à 0 = suivant
+    settings["credits_countdown"] = 5
+    win.open_paths([s2e1, s2e2])
+    yield Wait(10, until=lambda: basename() == "Show S02E01.mkv" and c().player.duration() > 0
+               and win._credits is not None)
+    c().seek_to(306)
+    yield Wait(4, until=win.credits_showing)
+    yield pump(0.5)
+    label = win.credits_content.get_label()
+    check(win.countdown_left() is not None
+          and label in (tr("Épisode suivant dans {n} s").format(n=n) for n in (4, 5)),
+          f"compte à rebours affiché : « {label} »")
+    c().set_paused(True)
+    yield pump(0.2)
+    left = win.countdown_left()
+    yield pump(1.2)
+    check(left is not None and abs(win.countdown_left() - left) < 0.15, "en pause : le compte à rebours attend")
+    c().set_paused(False)
+    win._dismiss_credits()
+    yield pump(0.3)
+    check(win.countdown_left() is None and not win.credits_showing(), "croix : compte à rebours annulé")
+    yield pump(5.5)
+    check(basename() == "Show S02E01.mkv", "annulé : on reste sur l'épisode")
+    before = c().item
+    win.open_paths([s2e1, s2e2])
+    yield Wait(10, until=lambda: c().item is not before and c().player.duration() > 0 and win._credits is not None)
+    c().seek_to(306)
+    yield Wait(4, until=win.credits_showing)
+    yield Wait(9, until=lambda: basename() == "Show S02E02.mkv")
+    check(basename() == "Show S02E02.mkv" and not win.credits_showing(), "à 0 : épisode suivant tout seul")
+    settings["credits_countdown"] = 0
 
     win.activate_action("win.credits-forget", None)
     check(win.credits_store.get(s2e2) is None, "« Oublier le générique de cette série »")

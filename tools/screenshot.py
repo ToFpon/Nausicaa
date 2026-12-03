@@ -5,6 +5,7 @@
 
 Options : --dark --size=LxH --delay=ms --welcome (page d'accueil) --playlist (file affichée)
           --volume (volume affiché sur l'image) --fullscreen (plein écran, barres affichées)
+          --countdown[=N] (pastille « Épisode suivant dans N s », générique simulé)
           --pip (image dans l'image, écran réel)
           --source=FILM [--episode=N] (six extraits d'une vraie vidéo au lieu des fractales ; pour le site :
           Big Buck Bunny, voir BBB_CUTS)
@@ -223,6 +224,17 @@ def on_ready(win):
     if "pip" in opts:
         GLib.timeout_add(1800, lambda: (win.enter_pip(), False)[1])
         GLib.timeout_add(delay - 700, lambda: (win._reveal_bars(True), False)[1])     # commandes au survol
+    if "countdown" in opts:                     # pastille « Épisode suivant dans N s » (générique simulé)
+        def countdown():
+            from nausicaa.backend import credits as credits_mod
+            settings["credits_countdown"] = int(opts["countdown"] or 8)
+            win._credits = credits_mod.Credits(0.0)
+            win._credits_done = None
+            win._sync_credits(9.0)
+            if win._countdown is not None:
+                win._countdown -= 1.6                  # barre entamée
+            return False
+        GLib.timeout_add(delay - 900, countdown)
     if "volume" in opts:
         GLib.timeout_add(delay - 600, lambda: (settings.__setitem__("volume", 70), win.show_volume(), False)[2])
     if "prefs" in opts:

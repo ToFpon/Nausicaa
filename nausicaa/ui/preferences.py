@@ -81,6 +81,10 @@ class PreferencesWindow(Adw.PreferencesWindow):
         play.add(_choice(tr("Générique de fin"), "credits_auto",
                          [tr("Proposer « Épisode suivant »"), tr("Passer tout seul")], [False, True],
                          tr("Fonctionnalité « Passer le générique »")))
+        play.add(_choice(tr("Compte à rebours avant l'épisode suivant"), "credits_countdown",
+                         [tr("Désactivé")] + [ntr("{0} seconde", "{0} secondes", n).format(n) for n in range(5, 11)],
+                         [0] + list(range(5, 11)),
+                         tr("Le bouton « Épisode suivant » enchaîne tout seul au bout de ce temps ; la croix l'annule")))
         # TV pour lesquelles on a coché « Ne plus prévenir » (formats à risque) : de quoi revenir en arrière
         self.trust_row = Adw.ActionRow(title=tr("Avertissements de format pour les TV"))
         self.trust_button = Gtk.Button(label=tr("Réactiver"), valign=Gtk.Align.CENTER)

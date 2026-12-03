@@ -182,7 +182,11 @@ tests, paquet.
   capsule `credits_revealer` en bas à droite de l'image (`.credits-skip`, au-dessus de la barre flottante en plein
   écran ; couleurs translucides du panneau du plein écran, bouton PLAT icône + texte `credits_content` — demande de
   Tof, le bouton bleu plein tranchait trop), bouton « Épisode suivant » (s'il y a une suivante, pas en « Répéter la vidéo ») + croix « Continuer à
-  regarder » ; passé / refusé = une fois par ÉLÉMENT de la file (`_credits_done is _credits_path`, objets Item :
+  regarder » ; COMPTE À REBOURS (demande de Tof ; réglage `credits_countdown`, 0 = désactivé ou 5 à 10 s, 10 par
+  défaut, Préférences → Lecture) : « Épisode suivant dans N s » + fine barre qui se vide (`credits_bar`,
+  `.credits-countdown`), puis épisode suivant tout seul ; seulement pour « Épisode suivant » (pas pour « Passer le
+  générique » vers une scène), attend pendant la pause, la croix l'annule (`_start_countdown` / `_stop_countdown`,
+  minuteur 100 ms ; testé dans `passer_le_generique`, capture `--countdown[=N]`) ; passé / refusé = une fois par ÉLÉMENT de la file (`_credits_done is _credits_path`, objets Item :
   la même vidéo rouverte repropose). Réglage `credits_auto` (Préférences → Lecture → Générique de fin : proposer /
   passer tout seul). « Oublier le générique de cette série » (clic droit), toasts « Annuler ». PIÈGE vu au test :
   au changement d'élément, mpv a encore l'ANCIEN fichier (position, durée) → rien n'est calculé avant l'événement
