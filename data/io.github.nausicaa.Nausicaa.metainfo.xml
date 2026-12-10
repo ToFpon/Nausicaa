@@ -73,6 +73,14 @@
   </requires>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.4.1" date="2026-12-10">
+      <description>
+        <ul>
+          <li>Following episodes: only for series; a film stored with other films opens alone, an episode brings the other episodes of the same series</li>
+          <li>No more queue counter under the title once back on the home page</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.4.0" date="2026-12-03">
       <description>
         <ul>

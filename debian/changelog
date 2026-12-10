@@ -1,3 +1,12 @@
+nausicaa (1.4.1~noble1) noble; urgency=medium
+
+  * Épisodes suivants : seulement pour les séries ; un film rangé avec
+    d'autres films est ouvert seul, les épisodes d'une série amènent ceux
+    de la même série.
+  * Plus de compteur sous le titre en revenant sur l'accueil.
+
+ -- Tof <nourpon@gmail.com>  Thu, 10 Dec 2026 20:02:57 +0000
+
 nausicaa (1.4.0~noble1) noble; urgency=medium
 
   * Générique de fin : compte à rebours avant l'épisode suivant
