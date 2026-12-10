@@ -53,6 +53,26 @@ class MediaTest(unittest.TestCase):
         found = media.siblings(LIB["e2"])
         self.assertEqual([os.path.basename(p) for p in found], ["Épisode 1.mp4", "Épisode 2.mp4", "Épisode 10.mp4"])
 
+    def test_siblings_only_for_episodes(self):
+        """« 14 / 14 » pour un film rangé avec d'autres films (vu chez Tof) : un film est ouvert SEUL ; des épisodes
+        nommés « S01E02 » amènent ceux de LA MÊME série, pas ceux d'une autre série du même dossier."""
+        root = os.path.join(TMP, "voisins")
+        films = os.path.join(root, "Films")
+        mixed = os.path.join(root, "Téléchargements")
+        os.makedirs(films, exist_ok=True)
+        os.makedirs(mixed, exist_ok=True)
+        names = {films: ["Tombé du ciel (2026) GL0P.mkv", "Blade Runner 2049 (2017).mkv", "Dune (2021).mkv"],
+                 mixed: ["Dark.S01E01.mkv", "Dark.S01E02.mkv", "Elsbeth.S01E01.mkv", "Elsbeth.S01E02.mkv",
+                         "dark s02e01.mkv", "Film (2019).mkv"]}
+        for folder, files in names.items():
+            for n in files:
+                open(os.path.join(folder, n), "wb").close()
+        film = os.path.join(films, "Tombé du ciel (2026) GL0P.mkv")
+        self.assertEqual(media.siblings(film), [film])
+        got = [os.path.basename(p) for p in media.siblings(os.path.join(mixed, "Dark.S01E02.mkv"))]
+        self.assertEqual(got, ["Dark.S01E01.mkv", "Dark.S01E02.mkv", "dark s02e01.mkv"])
+        self.assertEqual(media.siblings(os.path.join(mixed, "Film (2019).mkv")), [os.path.join(mixed, "Film (2019).mkv")])
+
     def test_expand_folder(self):
         found = media.expand([LIB["root"]])
         names = [os.path.basename(p) for p in found]

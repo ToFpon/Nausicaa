@@ -147,6 +147,32 @@ def _split_episodes(videos: list, folder_name: str = "") -> tuple[list, dict]:
     return films, eps
 
 
+def same_show(path: str, videos: list) -> list:
+    """« Épisodes suivants » d'une vidéo ouverte seule (demande de Tof : « 14 / 14 » pour un film rangé avec ses
+    13 voisins) : vidéo nommée comme un épisode (« Série S01E02 », « Série 1x02 ») → les épisodes de LA MÊME série du
+    dossier (casse et ponctuation ignorées : `name_key`, saisons comprises) ; sinon dossier d'épisodes (« Épisode 1 »,
+    « 01 », « E02 »… : `_looks_like_episodes`) → tout le dossier ; sinon c'est un film → lui seul. `videos` : les
+    vidéos du dossier en ordre naturel, `path` comprise."""
+    me = os.path.abspath(path)
+    stem = os.path.splitext(os.path.basename(me))[0]
+    m = _SHOW_EPISODE.match(stem)
+    show = _tidy(_JUNK.sub("", m.group("name"))) if m else ""
+    def show_of(v):
+        vm = _SHOW_EPISODE.match(os.path.splitext(os.path.basename(v))[0])
+        return name_key(_tidy(_JUNK.sub("", vm.group("name")))) if vm else ""
+
+    key = name_key(show) if show else ""
+    if key:
+        mine = [v for v in videos if show_of(v) == key]
+        return mine if me in mine else [me]
+    # pas de nom de série : seulement avec les autres vidéos SANS nom de série (« Épisode 1 », « 01 »…), et si elles
+    # ont l'air d'épisodes — un film posé au milieu d'épisodes « Série S01E02 » reste seul
+    unnamed = [v for v in videos if not show_of(v)]
+    if me in unnamed and _looks_like_episodes(unnamed):
+        return unnamed
+    return [me]
+
+
 def _episode_order(path: str):
     """Ordre de deux épisodes nommés différemment (« Toto 02 » et « Toto.S01E09 ») : leur numéro d'abord."""
     stem = os.path.splitext(os.path.basename(path))[0]

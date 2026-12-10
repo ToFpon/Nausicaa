@@ -112,7 +112,7 @@ msgid "Épisodes suivants"
 msgstr ""
 
 #: nausicaa/features.py:42
-msgid "Ouvrir une seule vidéo ajoute à la file les autres vidéos de son dossier, dans l'ordre des noms (« Épisode 2 » avant « Épisode 10 »)"
+msgid "Ouvrir un épisode ajoute à la file les autres épisodes de la série qui sont dans son dossier, dans l'ordre des noms (« Épisode 2 » avant « Épisode 10 ») ; un film est ouvert seul"
 msgstr ""
 
 #: nausicaa/features.py:45 nausicaa/ui/window.py:331
@@ -225,7 +225,7 @@ msgstr ""
 msgid "Image {0}"
 msgstr ""
 
-#: nausicaa/ui/cast_ui.py:93 nausicaa/ui/window.py:1450 nausicaa/ui/window.py:1378
+#: nausicaa/ui/cast_ui.py:93 nausicaa/ui/window.py:1452 nausicaa/ui/window.py:1378
 msgid "Lecture sur « {0} »"
 msgstr ""
 
@@ -297,7 +297,7 @@ msgstr ""
 msgid "File de lecture"
 msgstr ""
 
-#: nausicaa/ui/controls.py:175 nausicaa/ui/window.py:1082 nausicaa/ui/window.py:1482
+#: nausicaa/ui/controls.py:175 nausicaa/ui/window.py:1082 nausicaa/ui/window.py:1484
 msgid "Pause"
 msgstr ""
 

@@ -39,8 +39,8 @@ FEATURES = [
             tr("Une vidéo rouverte repart de l'endroit où on l'avait quittée"),
             "document-open-recent-symbolic"),
     Feature("next_episodes", tr("Épisodes suivants"),
-            tr("Ouvrir une seule vidéo ajoute à la file les autres vidéos de son dossier, dans l'ordre "
-               "des noms (« Épisode 2 » avant « Épisode 10 »)"),
+            tr("Ouvrir un épisode ajoute à la file les autres épisodes de la série qui sont dans son dossier, "
+               "dans l'ordre des noms (« Épisode 2 » avant « Épisode 10 ») ; un film est ouvert seul"),
             "view-list-symbolic"),
     Feature("skip_credits", tr("Passer le générique"),
             tr("Pendant le générique de fin d'un épisode, un bouton « Épisode suivant ». Le générique est trouvé "

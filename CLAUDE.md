@@ -63,7 +63,11 @@ tests, paquet.
   (150 avec « Volume maximal »). `NAUSICAA_AO=null` : sortie son factice (tests).
 - `backend/positions.py` : reprise par chemin réel + taille ; rien avant 15 s, rien pour < 60 s, fin
   (5 %, 20 s au moins) = vue. `backend/media.py` : extensions, ordre naturel (`name_key`, ctypes, en
-  octets, repris d'Odysseus), `expand`, `siblings` (épisodes suivants). `playlists.py` / `playqueue.py` :
+  octets, repris d'Odysseus), `expand`, `siblings` (épisodes suivants : seulement des ÉPISODES, `library.same_show` —
+  vu chez Tof : un film rangé avec 13 autres films ouvrait une file « 14 / 14 » ; nom « Série S01E02 » → les épisodes de
+  la MÊME série du dossier, sans nom de série → les autres vidéos sans nom de série si elles ont l'air d'épisodes, sinon
+  la vidéo seule ; testé `test_siblings_only_for_episodes`). Compteur « 2 / 3 » sous le titre : seulement pendant une
+  lecture (retour à l'accueil : plus de « 1 / 8 » sous « Nausicaa »). `playlists.py` / `playqueue.py` :
   repris d'Ithaca.
 - `ui/window.py` : ToolbarView (en-tête, commandes en bas) dans un OverlaySplitView (file à droite).
   Fenêtré : barres toujours visibles ; plein écran : image jusqu'aux bords, barres + pointeur effacés

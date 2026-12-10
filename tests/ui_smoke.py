@@ -532,6 +532,20 @@ def revenir_a_l_accueil(win):
     check(len(c().queue) > 0 and c().player.path is None, "file gardée, lecture arrêtée")
     data = c().saved_queue(c().queue_file)
     check(bool(data and data.get("current")), "file enregistrée : « Reprendre » sur l'accueil")
+    # compteur « 2 / 3 » sous le titre pendant la lecture d'une série, plus rien sur l'accueil (vu chez Tof : « 1 / 8 »
+    # sous « Nausicaa ») ; un film seul : pas de compteur
+    win.open_paths([LIB["e2"]])
+    yield Wait(10, until=lambda: basename() == "Épisode 2.mp4" and c().player.duration() > 0)
+    check(win.title_widget.get_subtitle() == "2 / 3", f"série : compteur ({win.title_widget.get_subtitle()})")
+    win.activate_action("win.home", None)
+    yield Wait(3, until=lambda: win.picture.get_visible_child_name() == "welcome")
+    yield pump(0.3)
+    check(win.title_widget.get_subtitle() == "" and win.title_widget.get_title() == "Nausicaa",
+          f"accueil : plus de compteur ({win.title_widget.get_subtitle()!r})")
+    win.open_paths([LIB["film"]])
+    yield Wait(10, until=lambda: basename() == "Long film.mkv" and c().player.duration() > 0)
+    check(len(c().queue) == 1 and win.title_widget.get_subtitle() == "",
+          f"film rangé avec un autre fichier vidéo : ouvert seul, sans compteur ({len(c().queue)})")
 
 
 @step

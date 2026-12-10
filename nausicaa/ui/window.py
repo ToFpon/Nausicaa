@@ -1443,7 +1443,9 @@ class MainWindow(Adw.ApplicationWindow):
         self.title_widget.set_title(title)
         self.set_title(title if title == APP_NAME else f"{title} — {APP_NAME}")
         n = len(self.c.queue)
-        self.title_widget.set_subtitle(f"{self.c.queue.pos + 1} / {n}" if n > 1 and self.c.queue.pos >= 0 else "")
+        # compteur seulement pendant une lecture (retour à l'accueil : plus de « 1 / 8 » sous « Nausicaa », vu chez Tof)
+        self.title_widget.set_subtitle(f"{self.c.queue.pos + 1} / {n}"
+                                       if loaded and n > 1 and self.c.queue.pos >= 0 else "")
         if item is not None:
             self.audio_page.set_title(shown(item.display_title))
             self.cast_page.set_title(shown(item.display_title))

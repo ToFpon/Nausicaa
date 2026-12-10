@@ -138,11 +138,13 @@ msgstr "Nächste Folgen"
 
 #: nausicaa/features.py:42
 msgid ""
-"Ouvrir une seule vidéo ajoute à la file les autres vidéos de son dossier, "
-"dans l'ordre des noms (« Épisode 2 » avant « Épisode 10 »)"
+"Ouvrir un épisode ajoute à la file les autres épisodes de la série qui sont "
+"dans son dossier, dans l'ordre des noms (« Épisode 2 » avant « Épisode 10 "
+"») ; un film est ouvert seul"
 msgstr ""
-"Beim Öffnen eines einzelnen Videos kommen die anderen Videos seines Ordners "
-"in die Wiedergabeliste, nach Namen geordnet („Folge 2“ vor „Folge 10“)"
+"Beim Öffnen einer Folge kommen die anderen Folgen derselben Serie aus ihrem "
+"Ordner in die Wiedergabeliste, nach Namen geordnet („Folge 2“ vor „Folge "
+"10“); ein Film wird allein geöffnet"
 
 #: nausicaa/features.py:45 nausicaa/ui/window.py:331
 msgid "Passer le générique"
@@ -303,7 +305,7 @@ msgstr "Ton {0}"
 msgid "Image {0}"
 msgstr "Bild {0}"
 
-#: nausicaa/ui/cast_ui.py:93 nausicaa/ui/window.py:1450
+#: nausicaa/ui/cast_ui.py:93 nausicaa/ui/window.py:1452
 #: nausicaa/ui/window.py:1378
 msgid "Lecture sur « {0} »"
 msgstr "Wiedergabe auf „{0}“"
@@ -394,7 +396,7 @@ msgid "File de lecture"
 msgstr "Wiedergabeliste"
 
 #: nausicaa/ui/controls.py:175 nausicaa/ui/window.py:1082
-#: nausicaa/ui/window.py:1482
+#: nausicaa/ui/window.py:1484
 msgid "Pause"
 msgstr "Pause"
 
@@ -702,7 +704,9 @@ msgstr "Countdown vor der nächsten Folge"
 msgid ""
 "Le bouton « Épisode suivant » enchaîne tout seul au bout de ce temps ; la "
 "croix l'annule"
-msgstr "Die Schaltfläche „Nächste Folge“ wechselt nach dieser Zeit von selbst; das Kreuz bricht ab"
+msgstr ""
+"Die Schaltfläche „Nächste Folge“ wechselt nach dieser Zeit von selbst; das "
+"Kreuz bricht ab"
 
 #: nausicaa/ui/preferences.py:89
 msgid "Avertissements de format pour les TV"

@@ -88,8 +88,9 @@ bin/nausicaa                # try it without installing
 - Needs the `python3-pychromecast` package (installed with Nausicaa's package).
 
 **Series and films**
-- **Following episodes**: open one episode and the other videos of its folder join the queue, in natural order
-  ("Episode 2" before "Episode 10"), starting with the one you opened.
+- **Following episodes**: open one episode and the other episodes of the same series in its folder join the queue,
+  in natural order ("Episode 2" before "Episode 10"), starting with the one you opened; a film is opened alone, even
+  in a folder full of films.
 - **Skip credits**: during an episode's end credits, a "Next episode" button with a countdown (5 to 10 s, or off), or skip
   automatically. The credits
   are found in the video's chapters, otherwise learned: press G (or right-click → "The credits start here") once
@@ -210,8 +211,9 @@ bin/nausicaa                # pour l'essayer sans l'installer
 - Demande le paquet `python3-pychromecast` (installé avec le paquet de Nausicaa).
 
 **Séries et films**
-- **Épisodes suivants** : un épisode ouvert amène les autres vidéos de son dossier dans la file, dans l'ordre des
-  noms (« Épisode 2 » avant « Épisode 10 »), en commençant par celui qu'on a ouvert.
+- **Épisodes suivants** : un épisode ouvert amène les autres épisodes de la même série de son dossier dans la file,
+  dans l'ordre des noms (« Épisode 2 » avant « Épisode 10 »), en commençant par celui qu'on a ouvert ; un film est
+  ouvert seul, même dans un dossier plein de films.
 - **Passer le générique** : pendant le générique de fin d'un épisode, un bouton « Épisode suivant » avec compte à
   rebours (5 à 10 s, ou désactivé), ou passage automatique. Le générique est trouvé dans les chapitres de la vidéo, sinon appris : G (ou clic droit → « Le
   générique commence ici ») une fois, et Nausicaa le retient pour toute la série, saisons comprises. Sans Internet,

@@ -171,12 +171,19 @@ def expand(paths: list[str], titles: Optional[dict] = None) -> list[str]:
 
 def siblings(path: str) -> list[str]:
     """« Épisodes suivants » : les vidéos du dossier d'une vidéo ouverte seule, en ordre naturel
-    (elle comprise, à sa place). Un son ouvert seul amène les sons du dossier."""
+    (elle comprise, à sa place) — seulement s'il s'agit d'épisodes (`library.same_show` : un film rangé avec
+    d'autres films est ouvert seul, les épisodes d'une série amènent ceux de LA MÊME série). Un son ouvert seul
+    amène les sons du dossier."""
     folder = os.path.dirname(os.path.abspath(path))
     video = is_video(path)
     found = [p for p in folder_media(folder) if is_video(p) == video]
     me = os.path.abspath(path)
-    return found if me in found else [me]
+    if me not in found:
+        return [me]
+    if video:
+        from .library import same_show
+        return same_show(me, found)
+    return found
 
 
 def external_subtitles(path: str) -> list[str]:
