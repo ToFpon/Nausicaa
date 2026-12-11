@@ -213,6 +213,24 @@ class ControllerTest(unittest.TestCase):
         self.assertTrue(run_until(lambda: os.path.basename(self.c.player.path or "") == "Épisode 10.mp4", 12))
         self.assertTrue(run_until(lambda: ("ended", ()) in self.events, 12))
 
+    def test_enqueue_keeps_playing_video(self):
+        """« Ajouter à la file de Nausicaa » (Odysseus, `nausicaa --enqueue`) : pendant la lecture, au bout de la
+        file sans couper la vidéo en cours ; en pause : la lecture démarre sur le premier ajouté."""
+        self.c.open_paths([LIB["e2"]])
+        self.assertTrue(run_until(lambda: self.c.item is not None and self.c.playing))
+        playing = self.c.item
+        self.c.open_paths([LIB["film"]], replace=False, enqueue=True)
+        self.assertTrue(run_until(lambda: any(i.path == LIB["film"] for i in self.c.queue.items)))
+        run_until(lambda: False, 0.5)
+        self.assertIs(self.c.item, playing, "la vidéo en cours continue")
+        self.assertTrue(self.c.playing)
+        self.assertEqual(self.c.queue.items[-1].path, LIB["film"])
+        self.c.set_paused(True)
+        self.assertTrue(run_until(lambda: not self.c.playing))
+        self.c.open_paths([LIB["son"]], replace=False, enqueue=True)
+        self.assertTrue(run_until(lambda: self.c.item is not None and self.c.item.path == LIB["son"]))
+        self.assertTrue(run_until(lambda: self.c.playing), "en pause : la lecture démarre sur l'ajout")
+
     def test_next_episodes_off(self):
         features.set_enabled("next_episodes", False)
         try:

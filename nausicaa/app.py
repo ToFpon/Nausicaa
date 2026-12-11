@@ -138,8 +138,17 @@ class NausicaaApp(Adw.Application):
         for a in cmd.get_arguments()[1:]:
             f = Gio.File.new_for_commandline_arg_and_cwd(a, cwd)
             paths.append(f.get_path() or f.get_uri())
+        if opts.get("enqueue"):
+            # « Ajouter à la file de Nausicaa » (Odysseus) : au bout de la file, sans couper la vidéo en cours ; la
+            # fenêtre n'est montrée que si Nausicaa vient de démarrer (une vidéo en plein écran reste devant)
+            fresh = self.window is None
+            if paths:
+                self._main_window().open_paths(paths, replace=False, enqueue=True)
+            if fresh:
+                self.present()
+            return 0
         if paths:
-            self._main_window().open_paths(paths, replace=not opts.get("enqueue"))
+            self._main_window().open_paths(paths)
         self.present()
         return 0
 

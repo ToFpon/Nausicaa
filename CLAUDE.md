@@ -281,7 +281,10 @@ tests, paquet.
   sur deux pages, les boutons « 1 / 2 » de GTK 4.14 écrivent « GtkLabel reported min width -4 » (vu chez Tof).
 - « À propos » : remerciements à Ponce De Leon (https://forum.zorin.com/u/Ponce-De-Leon, testeur de Tof, comme Odysseus) et
   TMDB (section « Affiches », plus la mention légale exigée par TMDB).
-- `app.py` : instance unique, HANDLES_OPEN + ligne de commande (`--enqueue`), fermer = quitter,
+- `app.py` : instance unique, HANDLES_OPEN + ligne de commande (`--enqueue` = « Ajouter à la file de Nausicaa »
+  d'Odysseus, demande de Tof : au bout de la file SANS couper la vidéo en cours — avant, la vidéo ajoutée démarrait
+  tout de suite —, rien ne joue → lecture du premier ajouté (`Controller.open_paths(enqueue=)`), fenêtre montrée
+  seulement si Nausicaa vient de démarrer ; testé `test_enqueue_keeps_playing_video`), fermer = quitter,
   inhibition IDLE | SUSPEND pendant la lecture.
 - Audit de novembre 2026 (3 agents, corrigé, tests dans test_backend / test_mpris) :
   - Lecture : « Répéter la vidéo » ne bouclait qu'une fois (`_ended_path` remis à None quand eof-reached

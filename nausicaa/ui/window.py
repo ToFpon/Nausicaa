@@ -639,7 +639,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.picture_overlay.add_controller(target)
 
     # -- ouverture --------------------------------------------------------------------------
-    def open_paths(self, paths: list[str], replace: bool = True, start=None):
+    def open_paths(self, paths: list[str], replace: bool = True, start=None, enqueue: bool = False):
         # en attendant la vidéo (contexte de rendu, lecture du dossier dans un fil) : image noire plutôt que
         # l'accueil — ouverte de l'extérieur (Odysseus, « Ouvrir avec »), l'accueil passait une fraction de
         # seconde avant (vu chez Tof, comme dans Argos) ; rien de lisible : retour à l'accueil
@@ -656,7 +656,7 @@ class MainWindow(Adw.ApplicationWindow):
             if self._gl_failed():
                 done(1)                          # message déjà donné par _gl_failed
             else:
-                self.c.open_paths(paths, replace=replace, on_done=done, start=start)
+                self.c.open_paths(paths, replace=replace, on_done=done, start=start, enqueue=enqueue)
         if replace:
             self._want_fullscreen()
         self.video.when_ready(start_open)

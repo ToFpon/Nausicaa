@@ -112,13 +112,15 @@ class Controller:
 
     # -- ouverture --------------------------------------------------------------------------
     def open_paths(self, paths: list[str], replace: bool = True, play: bool = True,
-                   on_done: Optional[Callable] = None, start: Optional[str] = None):
+                   on_done: Optional[Callable] = None, start: Optional[str] = None, enqueue: bool = False):
         """Ouvre fichiers, dossiers, listes de lecture, adresses (lus dans un fil).
 
         replace : la file est remplacée (ouvrir) ; sinon ajout à la fin (« Ajouter à la file »).
         Une seule vidéo ouverte, « Épisodes suivants » actif : les vidéos de son dossier viennent
         avec elle, la lecture commence par elle. start (bibliothèque) : la file est exactement `paths`
-        et la lecture commence par `start` (un film seul, ou une série à partir d'un épisode)."""
+        et la lecture commence par `start` (un film seul, ou une série à partir d'un épisode).
+        enqueue (`nausicaa --enqueue`, « Ajouter à la file de Nausicaa » d'Odysseus, demande de Tof) : au bout de la
+        file sans couper la vidéo en cours ; rien ne joue (en pause, arrêté, accueil) → lecture du premier ajouté."""
         siblings = (start is None and replace and len(paths) == 1 and os.path.isfile(paths[0]) and media.is_media(paths[0])
                     and features.enabled("next_episodes"))
         self.loading += 1
@@ -186,8 +188,9 @@ class Controller:
                 self._errors = 0                   # compte des illisibles : celui de la nouvelle file
             new = self.queue.add(items)
             start = next((i for i in new if i.path == first), new[0] if new else None)
-            if start is not None and (play or self.queue.current is None):
-                self.play_item(start, play=play)
+            go = (not self.playing) if enqueue else play     # enqueue : pendant une lecture, rien n'est coupé
+            if start is not None and (go or self.queue.current is None):
+                self.play_item(start, play=go)
             self._emit("loading")
             self.save_soon()
             if on_done:
