@@ -1,3 +1,11 @@
+nausicaa (1.4.2~noble1) noble; urgency=medium
+
+  * --enqueue : la vidéo ajoutée ne coupe plus celle en cours ; rien ne
+    joue, la lecture démarre sur la première ajoutée (« Ajouter à la file
+    de Nausicaa » d'Odysseus).
+
+ -- Tof <nourpon@gmail.com>  Fri, 11 Dec 2026 10:40:51 +0000
+
 nausicaa (1.4.1~noble1) noble; urgency=medium
 
   * Épisodes suivants : seulement pour les séries ; un film rangé avec

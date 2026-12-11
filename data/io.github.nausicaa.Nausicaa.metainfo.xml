@@ -73,6 +73,13 @@
   </requires>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.4.2" date="2026-12-11">
+      <description>
+        <ul>
+          <li>--enqueue no longer interrupts the video being played; when nothing is playing, playback starts with the first video added (used by “Add to Nausicaa's playlist” in Odysseus)</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.4.1" date="2026-12-10">
       <description>
         <ul>
