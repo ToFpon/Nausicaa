@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.nausicaa.Nausicaa</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Nausicaa</name>
+  <summary>Play your videos, and nothing else</summary>
+  <summary xml:lang="fr">Regarder vos vidéos, et rien d'autre</summary>
+  <summary xml:lang="de">Ihre Videos abspielen, und sonst nichts</summary>
+  <developer id="io.github.nausicaa">
+    <name>Tof</name>
+  </developer>
+  <description>
+    <p>
+      Nausicaa is a small video player for GNOME, built on the mpv engine. A simple window, the mouse
+      habits of VLC, and a play queue that remembers where you stopped. It follows the desktop theme.
+    </p>
+    <p xml:lang="fr">
+      Nausicaa est un petit lecteur vidéo pour GNOME, sur le moteur mpv. Une fenêtre simple, les gestes
+      de souris de VLC, et une file de lecture qui se souvient où l'on s'était arrêté. Il suit le thème
+      du bureau.
+    </p>
+    <p xml:lang="de">
+      Nausicaa ist ein kleiner Videoplayer für GNOME auf Basis von mpv. Ein schlichtes Fenster, die
+      Mausgesten von VLC und eine Wiedergabeliste, die sich merkt, wo man aufgehört hat. Es folgt dem Thema
+      der Arbeitsumgebung.
+    </p>
+    <ul>
+      <li>Click to pause, double-click for full screen without pausing, mouse wheel for the volume with an on-screen display</li>
+      <li>Pause when the window is minimised, resume when it comes back</li>
+      <li>Each video resumes where you left it</li>
+      <li>Open one episode: the following ones are queued, in natural order</li>
+      <li>Play queue with shuffle, repeat and drag to reorder, saved as a playlist</li>
+      <li>Audio tracks, subtitles, speed, frame by frame, picture capture</li>
+    </ul>
+    <ul xml:lang="fr">
+      <li>Clic pour la pause, double-clic pour le plein écran sans pause, molette pour le volume affiché sur l'image</li>
+      <li>Pause quand la fenêtre est réduite, reprise quand elle revient</li>
+      <li>Chaque vidéo reprend où on l'avait laissée</li>
+      <li>Un épisode ouvert : les suivants rejoignent la file, dans l'ordre des noms</li>
+      <li>File de lecture : aléatoire, répétition, glisser pour réordonner, enregistrée en liste de lecture</li>
+      <li>Pistes audio, sous-titres, vitesse, image par image, capture de l'image</li>
+    </ul>
+    <ul xml:lang="de">
+      <li>Klick pausiert, Doppelklick schaltet ohne Pause in den Vollbildmodus, Mausrad regelt die Lautstärke mit Einblendung</li>
+      <li>Pause beim Minimieren, weiter, wenn das Fenster zurückkommt</li>
+      <li>Jedes Video wird dort fortgesetzt, wo man aufgehört hat</li>
+      <li>Eine Folge öffnen: die nächsten kommen in die Wiedergabeliste, in natürlicher Reihenfolge</li>
+      <li>Wiedergabeliste mit Zufall, Wiederholung und Umsortieren per Ziehen, als Datei speicherbar</li>
+      <li>Tonspuren, Untertitel, Geschwindigkeit, Einzelbilder, Bildschirmfoto</li>
+    </ul>
+  </description>
+  <url type="homepage">https://github.com/ToFpon/Nausicaa</url>
+  <url type="vcs-browser">https://github.com/ToFpon/Nausicaa</url>
+  <url type="bugtracker">https://github.com/ToFpon/Nausicaa/issues</url>
+  <launchable type="desktop-id">io.github.nausicaa.Nausicaa.desktop</launchable>
+  <categories>
+    <category>AudioVideo</category>
+    <category>Video</category>
+    <category>Player</category>
+  </categories>
+  <keywords>
+    <keyword>video</keyword>
+    <keyword>movie</keyword>
+    <keyword>player</keyword>
+    <keyword>subtitles</keyword>
+  </keywords>
+  <provides>
+    <binary>nausicaa</binary>
+  </provides>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.4.4" date="2026-12-11">
+      <description>
+        <ul>
+          <li>Right-click menu on the picture: the keyboard works again right after choosing an audio track, subtitles or a speed</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.4.3" date="2026-12-11">
+      <description>
+        <ul>
+          <li>Series page: the button offers the series' next episode, no longer a film started elsewhere</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.4.2" date="2026-12-11">
+      <description>
+        <ul>
+          <li>--enqueue no longer interrupts the video being played; when nothing is playing, playback starts with the first video added (used by “Add to Nausicaa's playlist” in Odysseus)</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.4.1" date="2026-12-10">
+      <description>
+        <ul>
+          <li>Following episodes: only for series; a film stored with other films opens alone, an episode brings the other episodes of the same series</li>
+          <li>No more queue counter under the title once back on the home page</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.4.0" date="2026-12-03">
+      <description>
+        <ul>
+          <li>Next episode countdown: during the end credits, “Next episode in 10 s” with a bar that empties, then the next episode starts by itself; 5 to 10 seconds or off, in the preferences; paused with the video, cancelled by the cross</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.3.1" date="2026-12-01">
+      <description>
+        <ul>
+          <li>Cast: the format warning has a “Don't warn again” box, remembered for that TV only (a recent Android TV plays far more than a Chromecast); Preferences → Playback turns the warnings back on</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.3.0" date="2026-12-01">
+      <description>
+        <ul>
+          <li>Cast to a TV: a button plays the video on a Chromecast or a TV with built-in Chromecast (Google TV) on your network; pause, seek, volume and the next episode are still controlled from Nausicaa, subtitles next to the video go along</li>
+          <li>No conversion: if the video holds a format the TV may not play (DTS, AC3 or TrueHD sound, DivX…), Nausicaa says so before casting</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.2.3" date="2026-11-26">
+      <description>
+        <ul>
+          <li>A ⏸ or ▶ sign briefly appears in the middle of the picture when you pause or resume (can be turned off in Preferences → Features)</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.2.2" date="2026-11-24">
+      <description>
+        <ul>
+          <li>Library: “Resume” now shows your series, one card per series — the episode you stopped in, or the next one (“Up next”) once an episode is finished</li>
+          <li>A series page offers the same episode as the home page</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.2.1" date="2026-11-24">
+      <description>
+        <ul>
+          <li>A back arrow (and Alt+Home) returns to the home page during playback; the position is kept for “Resume”</li>
+          <li>Library: episodes named “Series S01E02” lying at the root of a folder, or alone in a folder, now join their series instead of being listed as films</li>
+          <li>The “Next episode” button shown during the end credits is more discreet, in the colours of the fullscreen controls</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.2.0" date="2026-11-23">
+      <description>
+        <ul>
+          <li>Skip credits: during an episode's end credits, a “Next episode” button, or skip automatically (Preferences → Playback)</li>
+          <li>The credits are found in the video's chapters; otherwise press G (or right-click → “The credits start here”) once and Nausicaa remembers it for the whole series, seasons included</li>
+          <li>No Internet, no database; can be turned off in Preferences → Features</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.1.2" date="2026-11-22">
+      <description>
+        <ul>
+          <li>Opened from Odysseus or “Open With”, the video shows directly: the welcome page no longer flashes for a split second first</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.1.1" date="2026-11-17">
+      <description>
+        <ul>
+          <li>Library: remove a video from “Continue Watching” with the small cross on its poster or by right-clicking (its position is kept)</li>
+          <li>Library: the right-click menu of a poster is no longer cut off</li>
+          <li>About: thanks to Ponce De Leon and to TMDB</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.1.0" date="2026-11-17">
+      <description>
+        <ul>
+          <li>New optional library on the start page: Continue Watching, TV shows (one poster per show, seasons stored as “Show season 1”, “Show season 2”… grouped together, watched episodes) and movies</li>
+          <li>Posters without the Internet: an image next to the videos, the GNOME thumbnail or a picture taken from the video; right-click to choose another one or mark a video as watched</li>
+          <li>Optional TMDB posters (themoviedb.org) in your language, with your own free API key</li>
+          <li>Finished videos are now remembered as watched</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.0.9" date="2026-11-16">
+      <description>
+        <ul>
+          <li>New switch in Preferences → General: “Default video player” (videos only, music stays with Ithaca); when turned off, the previous application comes back</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.0.8" date="2026-11-15">
+      <description>
+        <ul>
+          <li>The next episode no longer sometimes stays paused: it starts playing on its own, as it should</li>
+          <li>New option “Title stored in the file” (on by default): the title a video carries (“Series - S02E04 - Title”) is shown instead of the file name, when it makes sense</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.0.7" date="2026-11-15">
+      <description>
+        <ul>
+          <li>New option “Full screen when opening” (Preferences → Features, off by default): a video you open goes straight to full screen, like VLC; not an audio file, nor a video added to the queue</li>
+          <li>A window closed while maximized now reopens maximized, and no longer shrinks by a few pixels each time it is opened</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.0.6" date="2026-11-14">
+      <description>
+        <ul>
+          <li>“Repeat video” now loops endlessly (it stopped after one loop)</li>
+          <li>Dropping a subtitle file on the window adds it to the video playing, instead of replacing the queue; opening a folder without videos keeps the current queue</li>
+          <li>File names that are not valid UTF-8 (old USB sticks, old network shares) now play, and the queue is saved again</li>
+          <li>Fullscreen: the main menu no longer closes by itself; the seek bar stays still while held; arrow keys move in the queue</li>
+          <li>When two things are opened in quick succession, the latest wins; playlists from Windows (UTF-16) and names starting with “#” are handled</li>
+          <li>MPRIS: every seek is announced, out-of-range positions are ignored, fullscreen from picture-in-picture works</li>
+          <li>A single clear message when OpenGL is not available</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.0.5" date="2026-11-14">
+      <description>
+        <ul>
+          <li>German: the play queue is now called “Wiedergabeliste”, like in VLC and Celluloid (suggested by a user)</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.0.4" date="2026-11-12">
+      <description>
+        <ul>
+          <li>The keyboard shortcuts window fits on a single page (no more GTK warnings in the terminal)</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.0.3" date="2026-11-12">
+      <description>
+        <ul>
+          <li>The keyboard shortcuts window now lists its own shortcut (F1 or Ctrl+?)</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.0.2" date="2026-11-10">
+      <description>
+        <ul>
+          <li>The play queue can open on the left or on the right of the window (Preferences → Appearance)</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.0.1" date="2026-11-10">
+      <description>
+        <ul>
+          <li>Keyboard shortcuts window: F1 (shown in the menu) and Ctrl+? now work whatever the keyboard layout (German QWERTZ reported)</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.0.0" date="2026-11-10">
+      <description>
+        <p>First stable release.</p>
+        <ul>
+          <li>Picture in picture (Ctrl+P): a borderless 16:9 window, always on top, in the bottom-right corner of the screen (X11); controls and a way back appear when the mouse passes over it; drag it to move it, drag its edges to resize it; its size and place are remembered</li>
+          <li>The choice between total length and time left is remembered</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.1.7" date="2026-11-09">
+      <description>
+        <ul>
+          <li>Welcome page and audio-only page show your theme's window background (translucent themes included), like Ithaca</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.1.6" date="2026-11-09">
+      <description>
+        <ul>
+          <li>Sound: Nausicaa's volume is now the only one that counts — its stream volume in the sound settings is set back to 100 %, so 75 % in Nausicaa sounds like 75 % in VLC</li>
+          <li>The sound stream is named “Nausicaa” in the volume control (it was “mpv”)</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.1.5" date="2026-11-09">
+      <description>
+        <ul>
+          <li>Full screen: the controls and the volume display are translucent, the picture shows through</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.1.4" date="2026-11-09">
+      <description>
+        <ul>
+          <li>Full screen: the controls and the volume display are tinted with your theme's view colour over the window background, like file properties; the header bar keeps your theme's style</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.1.3" date="2026-11-09">
+      <description>
+        <ul>
+          <li>Full screen: the controls and the volume display take the colours of your theme (window background, accent colour for the bars), like in a window</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.1.2" date="2026-11-09">
+      <description>
+        <ul>
+          <li>System controls (MPRIS): GNOME media panel, keyboard media keys and Bluetooth headset buttons (double-tap to pause, earbuds taken off pause the video)</li>
+          <li>No more “Cannot load libcuda.so.1” message on computers without an NVIDIA card</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.1.1" date="2026-11-09">
+      <description>
+        <ul>
+          <li>Full screen: compact, centred, rounded controls floating over the picture, like Celluloid or VLC</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.1.0" date="2026-11-09">
+      <description>
+        <ul>
+          <li>First release: a small video player on mpv, for Ubuntu 24.04 / Zorin OS 18 without Flatpak</li>
+          <li>Click to pause, double-click for full screen without pausing, wheel volume with an on-screen display</li>
+          <li>Pause when minimised, resume position for each video, following episodes queued</li>
+          <li>Play queue and playlists, audio tracks, subtitles, speed, picture capture</li>
+        </ul>
+      </description>
+    </release>
+  </releases>
+</component>

@@ -1,0 +1,294 @@
+nausicaa (1.4.4~noble1) noble; urgency=medium
+
+  * Menu du clic droit sur l'image : le clavier répond de nouveau tout de
+    suite après le choix d'une piste audio, de sous-titres ou d'une vitesse.
+
+ -- Tof <nourpon@gmail.com>  Fri, 11 Dec 2026 23:31:11 +0000
+
+nausicaa (1.4.3~noble1) noble; urgency=medium
+
+  * Page d'une série : le bouton propose l'épisode de la série, plus un
+    film commencé ailleurs.
+
+ -- Tof <nourpon@gmail.com>  Fri, 11 Dec 2026 20:07:00 +0000
+
+nausicaa (1.4.2~noble1) noble; urgency=medium
+
+  * --enqueue : la vidéo ajoutée ne coupe plus celle en cours ; rien ne
+    joue, la lecture démarre sur la première ajoutée (« Ajouter à la file
+    de Nausicaa » d'Odysseus).
+
+ -- Tof <nourpon@gmail.com>  Fri, 11 Dec 2026 10:40:51 +0000
+
+nausicaa (1.4.1~noble1) noble; urgency=medium
+
+  * Épisodes suivants : seulement pour les séries ; un film rangé avec
+    d'autres films est ouvert seul, les épisodes d'une série amènent ceux
+    de la même série.
+  * Plus de compteur sous le titre en revenant sur l'accueil.
+
+ -- Tof <nourpon@gmail.com>  Thu, 10 Dec 2026 20:02:57 +0000
+
+nausicaa (1.4.0~noble1) noble; urgency=medium
+
+  * Générique de fin : compte à rebours avant l'épisode suivant
+    (« Épisode suivant dans 10 s », barre qui se vide), réglable
+    de 5 à 10 secondes ou désactivé ; attend pendant la pause, la croix
+    l'annule.
+
+ -- Tof <nourpon@gmail.com>  Thu, 03 Dec 2026 21:11:49 +0000
+
+nausicaa (1.3.1~noble1) noble; urgency=medium
+
+  * Caster : case « Ne plus prévenir » dans l'avertissement de format,
+    retenue pour cette TV seulement (une TV Android récente lit bien plus
+    de formats qu'un Chromecast) ; Préférences, Lecture : « Réactiver ».
+
+ -- Tof <nourpon@gmail.com>  Tue, 01 Dec 2026 16:29:39 +0000
+
+nausicaa (1.3.0~noble1) noble; urgency=medium
+
+  * Caster vers une TV : un bouton lit la vidéo sur un Chromecast ou une
+    TV avec Chromecast intégré (Google TV) du réseau ; pause, avance,
+    volume et épisode suivant se commandent toujours depuis Nausicaa,
+    les sous-titres posés à côté de la vidéo suivent.
+  * Sans conversion : si la vidéo contient un format que la TV risque
+    de ne pas lire (son DTS, AC3 ou TrueHD, DivX...), Nausicaa le dit
+    avant de caster.
+
+ -- Tof <nourpon@gmail.com>  Tue, 01 Dec 2026 16:17:06 +0000
+
+nausicaa (1.2.3~noble1) noble; urgency=medium
+
+  * Un signe de pause ou de lecture apparaît brièvement au centre de
+    l'image quand on met en pause ou qu'on reprend (se coupe dans les
+    Préférences, Fonctionnalités).
+
+ -- Tof <nourpon@gmail.com>  Thu, 26 Nov 2026 10:19:47 +0000
+
+nausicaa (1.2.2~noble1) noble; urgency=medium
+
+  * Bibliothèque : « Reprendre » montre aussi les séries, une carte par
+    série ; l'épisode en cours, ou le suivant (« À suivre ») une fois un
+    épisode fini.
+  * La page d'une série propose le même épisode que l'accueil.
+
+ -- Tof <nourpon@gmail.com>  Tue, 24 Nov 2026 17:57:31 +0000
+
+nausicaa (1.2.1~noble1) noble; urgency=medium
+
+  * Une flèche (et Alt+Début) ramène à l'accueil pendant la lecture ; la
+    position est gardée pour « Reprendre ».
+  * Bibliothèque : les épisodes nommés « Série S01E02 » posés à la racine
+    d'un dossier, ou seuls dans un dossier, rejoignent leur série au lieu
+    d'être rangés parmi les films.
+  * Le bouton « Épisode suivant » du générique est plus discret, aux
+    couleurs des commandes du plein écran.
+
+ -- Tof <nourpon@gmail.com>  Tue, 24 Nov 2026 09:56:50 +0000
+
+nausicaa (1.2.0~noble1) noble; urgency=medium
+
+  * Passer le générique : pendant le générique de fin d'un épisode, un
+    bouton « Épisode suivant », ou passage automatique (Préférences,
+    Lecture).
+  * Le générique est trouvé dans les chapitres de la vidéo ; sinon, la
+    touche G (ou clic droit, « Le générique commence ici ») une fois, et
+    Nausicaa le retient pour toute la série, saisons comprises.
+  * Sans Internet ni base de données ; se coupe dans Préférences,
+    Fonctionnalités.
+
+ -- Tof <nourpon@gmail.com>  Mon, 23 Nov 2026 22:41:15 +0000
+
+nausicaa (1.1.2~noble1) noble; urgency=medium
+
+  * Ouverte depuis Odysseus ou « Ouvrir avec », la vidéo s'affiche
+    directement : la page d'accueil ne passe plus une fraction de seconde
+    avant.
+
+ -- Tof <nourpon@gmail.com>  Sun, 22 Nov 2026 22:53:08 +0000
+
+nausicaa (1.1.1~noble1) noble; urgency=medium
+
+  * Bibliothèque : retirer une vidéo de « Reprendre » par la petite croix
+    de son affiche ou le clic droit (sa position est gardée).
+  * Bibliothèque : le menu du clic droit sur une affiche n'est plus
+    tronqué.
+  * À propos : remerciements à Ponce De Leon et à TMDB.
+
+ -- Tof <nourpon@gmail.com>  Tue, 17 Nov 2026 18:47:55 +0000
+
+nausicaa (1.1.0~noble1) noble; urgency=medium
+
+  * Nouvelle bibliothèque sur l'accueil (en option) : vidéos à reprendre,
+    séries (une affiche par série, saisons « Série saison 1 », « Série
+    saison 2 »… regroupées, épisodes vus) et films.
+  * Affiches sans Internet : image posée à côté des vidéos, vignette de
+    GNOME ou image tirée de la vidéo ; clic droit pour en choisir une
+    autre ou marquer une vidéo comme vue.
+  * En option, affiches de TMDB (themoviedb.org) dans votre langue, avec
+    votre propre clé d'API gratuite.
+  * Les vidéos lues jusqu'au bout sont maintenant retenues comme vues.
+
+ -- Tof <nourpon@gmail.com>  Tue, 17 Nov 2026 11:57:52 +0000
+
+nausicaa (1.0.9~noble1) noble; urgency=medium
+
+  * Nouvel interrupteur dans Préférences → Général : « Lecteur vidéo par
+    défaut » (les vidéos seulement, la musique reste à Ithaca) ; coupé,
+    l'application d'avant revient.
+
+ -- Tof <nourpon@gmail.com>  Mon, 16 Nov 2026 16:18:39 +0000
+
+nausicaa (1.0.8~noble1) noble; urgency=medium
+
+  * L'épisode suivant ne reste plus parfois en pause : il démarre tout
+    seul, comme prévu.
+  * Nouvelle option « Titre enregistré dans le fichier » (active par
+    défaut) : le titre que porte la vidéo (« Série - S02E04 - Titre »)
+    s'affiche au lieu du nom du fichier, quand il a du sens.
+
+ -- Tof <nourpon@gmail.com>  Sun, 15 Nov 2026 21:17:15 +0000
+
+nausicaa (1.0.7~noble1) noble; urgency=medium
+
+  * Nouvelle option « Plein écran à l'ouverture » (Préférences →
+    Fonctionnalités, coupée par défaut) : une vidéo ouverte passe
+    directement en plein écran, comme dans VLC ; pas un fichier audio, ni
+    une vidéo ajoutée à la file.
+  * Une fenêtre fermée maximisée se rouvre maximisée, et ne perd plus
+    quelques pixels de largeur à chaque ouverture.
+
+ -- Tof <nourpon@gmail.com>  Sun, 15 Nov 2026 20:44:50 +0000
+
+nausicaa (1.0.6~noble1) noble; urgency=medium
+
+  * « Répéter la vidéo » boucle sans fin (elle s'arrêtait après un tour).
+  * Sous-titres déposés sur la fenêtre : ajoutés à la vidéo en cours au lieu
+    de remplacer la file ; un dossier sans vidéo ne vide plus la file.
+  * Noms de fichiers qui ne sont pas en UTF-8 (vieilles clés USB, vieux
+    partages réseau) : lus, et la file s'enregistre de nouveau.
+  * Plein écran : le menu principal ne se referme plus tout seul ; la barre
+    de progression tenue ne bouge plus ; flèches dans la file de lecture.
+  * Deux ouvertures rapprochées : la plus récente l'emporte ; listes de
+    Windows (UTF-16) et noms commençant par « # » pris en charge.
+  * MPRIS : chaque saut est annoncé, position hors de la vidéo ignorée,
+    plein écran depuis l'image dans l'image.
+  * Un seul message clair quand OpenGL n'est pas disponible.
+
+ -- Tof <nourpon@gmail.com>  Sat, 14 Nov 2026 22:10:11 +0000
+
+nausicaa (1.0.5~noble1) noble; urgency=medium
+
+  * Allemand : la file de lecture s'appelle « Wiedergabeliste », comme
+    dans VLC et Celluloid (suggestion d'un utilisateur).
+
+ -- Tof <nourpon@gmail.com>  Sat, 14 Nov 2026 15:57:13 +0000
+
+nausicaa (1.0.4~noble1) noble; urgency=medium
+
+  * Fenêtre des raccourcis sur une seule page : plus d'avertissements
+    de GTK (« GtkLabel reported min width ») dans le terminal.
+
+ -- Tof <nourpon@gmail.com>  Thu, 12 Nov 2026 12:26:50 +0000
+
+nausicaa (1.0.3~noble1) noble; urgency=medium
+
+  * Fenêtre des raccourcis : elle indique comment l'ouvrir elle-même
+    (F1 ou Ctrl+?).
+
+ -- Tof <nourpon@gmail.com>  Thu, 12 Nov 2026 11:06:00 +0000
+
+nausicaa (1.0.2~noble1) noble; urgency=medium
+
+  * File de lecture à droite ou à gauche de la fenêtre, au choix
+    (Préférences → Apparence).
+
+ -- Tof <nourpon@gmail.com>  Tue, 10 Nov 2026 19:50:55 +0000
+
+nausicaa (1.0.1~noble1) noble; urgency=medium
+
+  * Fenêtre des raccourcis : F1 (affiché dans le menu), et Ctrl+? sur
+    toutes les dispositions de clavier (signalé en QWERTZ allemand).
+
+ -- Tof <nourpon@gmail.com>  Tue, 10 Nov 2026 18:00:00 +0000
+
+nausicaa (1.0.0~noble1) noble; urgency=medium
+
+  * Première version stable.
+  * Image dans l'image (Ctrl+P) : fenêtre sans bordure en 16:9, toujours
+    au-dessus, en bas à droite de l'écran (X11). Commandes et retour au
+    passage de la souris ; on la glisse pour la déplacer, on tire ses
+    bords pour la redimensionner ; taille et position retenues.
+  * Le choix entre durée totale et temps restant est retenu.
+
+ -- Tof <nourpon@gmail.com>  Tue, 10 Nov 2026 09:00:00 +0000
+
+nausicaa (0.1.7~noble1) noble; urgency=medium
+
+  * Accueil et page « son seul » : le fond de fenêtre du thème se voit
+    (thèmes translucides compris), comme dans Ithaca.
+
+ -- Tof <nourpon@gmail.com>  Mon, 09 Nov 2026 22:00:00 +0000
+
+nausicaa (0.1.6~noble1) noble; urgency=medium
+
+  * Son : le volume de Nausicaa est le seul qui compte. Le volume de son
+    flux dans PipeWire / PulseAudio (resté à 75 %, invisible dans
+    l'appli) est remis à 100 % : 75 % dans Nausicaa = 75 % dans VLC.
+  * Le flux s'appelle « Nausicaa » dans le contrôle du volume (« mpv »).
+
+ -- Tof <nourpon@gmail.com>  Mon, 09 Nov 2026 21:00:00 +0000
+
+nausicaa (0.1.5~noble1) noble; urgency=medium
+
+  * Plein écran : capsule des commandes et affichage du volume
+    translucides, l'image se devine derrière (teinte du thème gardée).
+
+ -- Tof <nourpon@gmail.com>  Mon, 09 Nov 2026 20:00:00 +0000
+
+nausicaa (0.1.4~noble1) noble; urgency=medium
+
+  * Plein écran : capsule des commandes et affichage du volume teintés
+    par la couleur des vues du thème, posée sur le fond de fenêtre
+    (comme les propriétés d'un fichier) : plus lisible.
+  * Plein écran : la barre du haut garde le style du thème.
+
+ -- Tof <nourpon@gmail.com>  Mon, 09 Nov 2026 19:00:00 +0000
+
+nausicaa (0.1.3~noble1) noble; urgency=medium
+
+  * Plein écran : la capsule des commandes et l'affichage du volume
+    prennent les couleurs du thème (fond de fenêtre, couleur d'accent
+    pour les barres), comme en fenêtré.
+
+ -- Tof <nourpon@gmail.com>  Mon, 09 Nov 2026 18:00:00 +0000
+
+nausicaa (0.1.2~noble1) noble; urgency=medium
+
+  * Contrôle depuis le système (MPRIS) : panneau multimédia de GNOME,
+    touches multimédia du clavier et boutons d'un casque Bluetooth
+    (double tape pour la pause, écouteurs retirés = pause).
+  * Plus de message « Cannot load libcuda.so.1 » sans carte NVIDIA.
+
+ -- Tof <nourpon@gmail.com>  Mon, 09 Nov 2026 15:00:00 +0000
+
+nausicaa (0.1.1~noble1) noble; urgency=medium
+
+  * Plein écran : commandes compactes, centrées et arrondies, posées sur
+    l'image (comme Celluloid ou VLC).
+
+ -- Tof <nourpon@gmail.com>  Mon, 09 Nov 2026 13:00:00 +0000
+
+nausicaa (0.1.0~noble1) noble; urgency=medium
+
+  * Première version : petit lecteur vidéo sur mpv, pour Ubuntu 24.04 /
+    Zorin OS 18, sans Flatpak.
+  * Clic pour la pause, double-clic pour le plein écran sans pause,
+    molette pour le volume affiché sur l'image.
+  * Pause quand la fenêtre est réduite, reprise de chaque vidéo où on
+    l'avait laissée, épisodes suivants ajoutés à la file.
+  * File de lecture et listes de lecture, pistes audio, sous-titres,
+    vitesse, capture de l'image.
+
+ -- Tof <nourpon@gmail.com>  Mon, 09 Nov 2026 12:00:00 +0000

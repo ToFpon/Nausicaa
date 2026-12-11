@@ -1,0 +1,1103 @@
+# Nausicaa — modèle de traduction (langue source : français).
+msgid ""
+msgstr ""
+"Project-Id-Version: Nausicaa\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: nausicaa/app.py:30
+msgid "Afficher la version"
+msgstr "Version anzeigen"
+
+#: nausicaa/app.py:32
+msgid "Ajouter à la file au lieu de la remplacer"
+msgstr "Zur Wiedergabeliste hinzufügen, statt sie zu ersetzen"
+
+#: nausicaa/app.py:196
+msgid "Inspiré de"
+msgstr "Inspiriert von"
+
+#: nausicaa/app.py:197
+msgid "Moteurs"
+msgstr "Engines"
+
+#: nausicaa/app.py:199
+msgid "Affiches"
+msgstr "Plakate"
+
+#: nausicaa/app.py:200
+msgid "Remerciements"
+msgstr "Besonderer Dank"
+
+#: nausicaa/app.py:203
+msgid ""
+"Affiches (en option) : ce produit utilise l'API de TMDB mais n'est ni "
+"approuvé ni certifié par TMDB. https://www.themoviedb.org"
+msgstr ""
+"Plakate (optional): Dieses Produkt verwendet die TMDB-API, ist aber nicht "
+"von TMDB unterstützt oder zertifiziert. https://www.themoviedb.org"
+
+#: nausicaa/app.py:175
+msgid "Lecture d'une vidéo"
+msgstr "Video wird abgespielt"
+
+#: nausicaa/app.py:191
+msgid "Un petit lecteur vidéo pour GNOME, qui lit vos vidéos et rien d'autre."
+msgstr ""
+"Ein kleiner Videoplayer für GNOME, der Ihre Videos abspielt, und sonst "
+"nichts."
+
+#: nausicaa/backend/cast.py:401
+msgid "La TV n'a pas ouvert son lecteur vidéo."
+msgstr "Der Fernseher hat seinen Videoplayer nicht geöffnet."
+
+#: nausicaa/backend/cast.py:317
+msgid "« {0} » ne répond pas (TV éteinte, autre réseau ou pare-feu)"
+msgstr ""
+"„{0}“ antwortet nicht (Fernseher ausgeschaltet, anderes Netzwerk oder "
+"Firewall)"
+
+#: nausicaa/backend/controller.py:551
+msgid "Ce fichier ne peut pas être lu."
+msgstr "Diese Datei kann nicht abgespielt werden."
+
+#: nausicaa/backend/controller.py:553
+msgid "Le fichier n'existe plus."
+msgstr "Die Datei existiert nicht mehr."
+
+#: nausicaa/backend/controller.py:414
+msgid "La diffusion a échoué : {0}"
+msgstr "Streamen fehlgeschlagen: {0}"
+
+#: nausicaa/backend/controller.py:445
+msgid "La TV ne peut pas lire ce fichier."
+msgstr "Der Fernseher kann diese Datei nicht abspielen."
+
+#: nausicaa/features.py:25
+msgid "Clic pour mettre en pause"
+msgstr "Klicken zum Pausieren"
+
+#: nausicaa/features.py:26
+msgid ""
+"Un clic gauche sur l'image met en pause ou relance, comme VLC ; un double-"
+"clic passe en plein écran sans mettre en pause"
+msgstr ""
+"Ein Linksklick auf das Bild pausiert oder setzt fort, wie bei VLC; ein "
+"Doppelklick schaltet ohne Pause in den Vollbildmodus"
+
+#: nausicaa/features.py:29
+msgid "Signe de pause et de lecture"
+msgstr "Pause- und Wiedergabezeichen"
+
+#: nausicaa/features.py:30
+msgid ""
+"Une icône ⏸ ou ▶ apparaît brièvement au centre de l'image quand on met en "
+"pause ou qu'on reprend"
+msgstr ""
+"Beim Pausieren oder Fortsetzen erscheint kurz ein ⏸- oder ▶-Symbol in der "
+"Bildmitte"
+
+#: nausicaa/features.py:32
+msgid "Volume à la molette"
+msgstr "Lautstärke per Mausrad"
+
+#: nausicaa/features.py:33
+msgid ""
+"La molette de la souris sur l'image règle le volume, affiché par-dessus la "
+"vidéo"
+msgstr ""
+"Das Mausrad über dem Bild regelt die Lautstärke, die über dem Video "
+"angezeigt wird"
+
+#: nausicaa/features.py:35
+msgid "Pause quand la fenêtre est réduite"
+msgstr "Pause beim Minimieren des Fensters"
+
+#: nausicaa/features.py:36
+msgid ""
+"La lecture s'arrête quand la fenêtre est réduite et reprend quand elle "
+"revient"
+msgstr ""
+"Die Wiedergabe pausiert beim Minimieren und läuft weiter, wenn das Fenster "
+"zurückkommt"
+
+#: nausicaa/features.py:38
+msgid "Reprendre où on s'était arrêté"
+msgstr "Dort fortsetzen, wo man aufgehört hat"
+
+#: nausicaa/features.py:39
+msgid "Une vidéo rouverte repart de l'endroit où on l'avait quittée"
+msgstr "Ein erneut geöffnetes Video beginnt dort, wo man es verlassen hat"
+
+#: nausicaa/features.py:41
+msgid "Épisodes suivants"
+msgstr "Nächste Folgen"
+
+#: nausicaa/features.py:42
+msgid ""
+"Ouvrir un épisode ajoute à la file les autres épisodes de la série qui sont "
+"dans son dossier, dans l'ordre des noms (« Épisode 2 » avant « Épisode 10 "
+"») ; un film est ouvert seul"
+msgstr ""
+"Beim Öffnen einer Folge kommen die anderen Folgen derselben Serie aus ihrem "
+"Ordner in die Wiedergabeliste, nach Namen geordnet („Folge 2“ vor „Folge "
+"10“); ein Film wird allein geöffnet"
+
+#: nausicaa/features.py:45 nausicaa/ui/window.py:331
+msgid "Passer le générique"
+msgstr "Abspann überspringen"
+
+#: nausicaa/features.py:46
+msgid ""
+"Pendant le générique de fin d'un épisode, un bouton « Épisode suivant ». Le "
+"générique est trouvé dans les chapitres de la vidéo, sinon appris : « Le "
+"générique commence ici » (clic droit ou G) une fois, et Nausicaa le retient "
+"pour toute la série"
+msgstr ""
+"Während des Abspanns einer Folge eine Schaltfläche „Nächste Folge“. Der "
+"Abspann wird in den Kapiteln des Videos gefunden, sonst gelernt: einmal „Der "
+"Abspann beginnt hier“ (Rechtsklick oder G), und Nausicaa merkt ihn sich für "
+"die ganze Serie"
+
+#: nausicaa/features.py:50
+msgid "Contrôle depuis le système"
+msgstr "Steuerung durch das System"
+
+#: nausicaa/features.py:51
+msgid ""
+"Panneau de GNOME, touches multimédia du clavier et boutons d'un casque "
+"Bluetooth (MPRIS)"
+msgstr ""
+"GNOME-Leiste, Medientasten der Tastatur und Tasten eines Bluetooth-"
+"Kopfhörers (MPRIS)"
+
+#: nausicaa/features.py:53
+msgid "Titre enregistré dans le fichier"
+msgstr "In der Datei gespeicherter Titel"
+
+#: nausicaa/features.py:54
+msgid ""
+"Afficher le titre que la vidéo porte en elle (« Série - S02E04 - Titre ») au "
+"lieu du nom du fichier, quand il en a un qui a du sens"
+msgstr ""
+"Den Titel anzeigen, den das Video in sich trägt („Serie - S02E04 - Titel“), "
+"statt des Dateinamens, wenn es einen sinnvollen hat"
+
+#: nausicaa/features.py:57
+msgid "Plein écran à l'ouverture"
+msgstr "Vollbild beim Öffnen"
+
+#: nausicaa/features.py:58
+msgid ""
+"Une vidéo ouverte (gestionnaire de fichiers, « Ouvrir », glisser) passe "
+"directement en plein écran, comme VLC ; pas un fichier audio, ni une vidéo "
+"ajoutée à la file"
+msgstr ""
+"Ein geöffnetes Video (Dateimanager, „Öffnen“, Ziehen und Ablegen) startet "
+"direkt im Vollbild, wie bei VLC; keine Audiodatei und kein zur Warteschlange "
+"hinzugefügtes Video"
+
+#: nausicaa/features.py:61
+msgid "Bibliothèque sur l'accueil"
+msgstr "Mediathek auf der Startseite"
+
+#: nausicaa/features.py:62
+msgid ""
+"L'accueil montre vos vidéos : à reprendre, séries (une affiche par série, "
+"ses saisons et ses épisodes vus) et films. Dossiers choisis dans Préférences "
+"→ Général ; affiches trouvées à côté des vidéos ou tirées des vidéos elles-"
+"mêmes, sans Internet"
+msgstr ""
+"Die Startseite zeigt Ihre Videos: zum Fortsetzen, Serien (ein Plakat pro "
+"Serie, ihre Staffeln und gesehenen Folgen) und Filme. Ordner in "
+"Einstellungen → Allgemein wählen; Plakate liegen neben den Videos oder "
+"werden aus den Videos selbst genommen, ohne Internet"
+
+#: nausicaa/features.py:66 nausicaa/ui/preferences.py:140
+msgid "Affiches de TMDB"
+msgstr "Plakate von TMDB"
+
+#: nausicaa/features.py:67
+msgid ""
+"Bibliothèque : pour les séries et les films sans image posée à côté, "
+"l'affiche de themoviedb.org, dans la langue de Nausicaa. Les titres sont "
+"envoyés à TMDB ; demande votre propre clé d'API, gratuite (Préférences → "
+"Général → Bibliothèque)"
+msgstr ""
+"Mediathek: für Serien und Filme ohne Bild daneben das Plakat von themoviedb."
+"org, in der Sprache von Nausicaa. Die Titel werden an TMDB gesendet; "
+"erfordert Ihren eigenen kostenlosen API-Schlüssel (Einstellungen → Allgemein "
+"→ Mediathek)"
+
+#: nausicaa/features.py:71 nausicaa/ui/cast_ui.py:45 nausicaa/ui/cast_ui.py:96
+msgid "Caster vers une TV"
+msgstr "Auf einen Fernseher streamen"
+
+#: nausicaa/features.py:72
+msgid ""
+"Bouton pour lire la vidéo sur un Chromecast ou une TV avec Chromecast "
+"intégré (Google TV) du réseau local ; Nausicaa sert le fichier à la TV, sans "
+"conversion. Demande le paquet python3-pychromecast"
+msgstr ""
+"Schaltfläche, um das Video auf einem Chromecast oder einem Fernseher mit "
+"integriertem Chromecast (Google TV) im lokalen Netzwerk abzuspielen; "
+"Nausicaa stellt dem Fernseher die Datei ohne Umwandlung bereit. Benötigt das "
+"Paket python3-pychromecast"
+
+#: nausicaa/features.py:75
+msgid "Décodage matériel"
+msgstr "Hardware-Dekodierung"
+
+#: nausicaa/features.py:76
+msgid ""
+"La carte graphique décode la vidéo quand elle le peut : moins de travail "
+"pour le processeur"
+msgstr ""
+"Die Grafikkarte dekodiert das Video, wenn sie kann: weniger Arbeit für den "
+"Prozessor"
+
+#: nausicaa/format.py:20
+msgid "{0} minute"
+msgid_plural "{0} minutes"
+msgstr[0] "{0} Minute"
+msgstr[1] "{0} Minuten"
+
+#: nausicaa/ui/cast_ui.py:146
+msgid "Connexion…"
+msgstr "Verbindung wird hergestellt …"
+
+#: nausicaa/ui/cast_ui.py:57
+msgid "Caster vers"
+msgstr "Streamen auf"
+
+#: nausicaa/ui/cast_ui.py:72
+msgid "Rechercher"
+msgstr "Suchen"
+
+#: nausicaa/ui/cast_ui.py:75
+msgid "Arrêter de caster"
+msgstr "Streamen beenden"
+
+#: nausicaa/ui/cast_ui.py:148
+msgid "Recherche des appareils…"
+msgstr "Geräte werden gesucht …"
+
+#: nausicaa/ui/cast_ui.py:174
+msgid "Ouvrez d'abord une vidéo."
+msgstr "Öffnen Sie zuerst ein Video."
+
+#: nausicaa/ui/cast_ui.py:177
+msgid "Un flux en ligne ne peut pas être casté, seulement un fichier."
+msgstr "Ein Online-Stream kann nicht gestreamt werden, nur eine Datei."
+
+#: nausicaa/ui/cast_ui.py:192
+msgid "La TV risque de ne pas lire cette vidéo"
+msgstr "Der Fernseher kann dieses Video möglicherweise nicht abspielen"
+
+#: nausicaa/ui/cast_ui.py:35
+msgid "Son {0}"
+msgstr "Ton {0}"
+
+#: nausicaa/ui/cast_ui.py:35
+msgid "Image {0}"
+msgstr "Bild {0}"
+
+#: nausicaa/ui/cast_ui.py:93 nausicaa/ui/window.py:1452
+#: nausicaa/ui/window.py:1378
+msgid "Lecture sur « {0} »"
+msgstr "Wiedergabe auf „{0}“"
+
+#: nausicaa/ui/cast_ui.py:152
+msgid "Aucun appareil trouvé. La TV doit être allumée et sur le même réseau."
+msgstr ""
+"Kein Gerät gefunden. Der Fernseher muss eingeschaltet und im selben Netzwerk "
+"sein."
+
+#: nausicaa/ui/cast_ui.py:193
+msgid ""
+"Les Chromecast et les Google TV ne lisent pas tous les formats. Cette vidéo "
+"contient :\n"
+"{0}\n"
+"\n"
+"Vous aurez peut-être une image sans son, ou rien du tout."
+msgstr ""
+"Chromecast und Google TV spielen nicht alle Formate ab. Dieses Video "
+"enthält:\n"
+"{0}\n"
+"\n"
+"Möglicherweise erhalten Sie ein Bild ohne Ton oder gar nichts."
+
+#: nausicaa/ui/cast_ui.py:212
+msgid "Connexion impossible : {0}"
+msgstr "Verbindung nicht möglich: {0}"
+
+#: nausicaa/ui/cast_ui.py:150
+msgid "Recherche impossible : {0}"
+msgstr "Suche nicht möglich: {0}"
+
+#: nausicaa/ui/cast_ui.py:183
+msgid "Ne plus prévenir pour « {0} »"
+msgstr "Für „{0}“ nicht mehr warnen"
+
+#: nausicaa/ui/cast_ui.py:195 nausicaa/ui/library.py:353
+#: nausicaa/ui/window.py:406 nausicaa/ui/window.py:421
+msgid "Annuler"
+msgstr "Abbrechen"
+
+#: nausicaa/ui/cast_ui.py:195
+msgid "Caster quand même"
+msgstr "Trotzdem streamen"
+
+#: nausicaa/ui/controls.py:39 nausicaa/ui/window.py:225
+msgid "Précédent"
+msgstr "Zurück"
+
+#: nausicaa/ui/controls.py:40 nausicaa/ui/controls.py:175
+#: nausicaa/ui/playlist_panel.py:197 nausicaa/ui/window.py:226
+msgid "Lire"
+msgstr "Abspielen"
+
+#: nausicaa/ui/controls.py:42 nausicaa/ui/window.py:228
+msgid "Suivant"
+msgstr "Weiter"
+
+#: nausicaa/ui/controls.py:104 nausicaa/ui/shortcuts.py:36
+#: nausicaa/ui/window.py:483 nausicaa/ui/window.py:847
+msgid "Image dans l'image"
+msgstr "Bild im Bild"
+
+#: nausicaa/ui/controls.py:106 nausicaa/ui/shortcuts.py:33
+#: nausicaa/ui/window.py:1213 nausicaa/ui/window.py:1084
+msgid "Plein écran"
+msgstr "Vollbild"
+
+#: nausicaa/ui/controls.py:58
+msgid "Durée totale ou temps restant"
+msgstr "Gesamtdauer oder Restzeit"
+
+#: nausicaa/ui/controls.py:68
+msgid "Volume"
+msgstr "Lautstärke"
+
+#: nausicaa/ui/controls.py:82 nausicaa/ui/shortcuts.py:28
+msgid "Couper le son"
+msgstr "Stummschalten"
+
+#: nausicaa/ui/controls.py:96
+msgid "Pistes audio et sous-titres"
+msgstr "Tonspuren und Untertitel"
+
+#: nausicaa/ui/controls.py:99 nausicaa/ui/playlist_panel.py:66
+#: nausicaa/ui/preferences.py:71
+msgid "File de lecture"
+msgstr "Wiedergabeliste"
+
+#: nausicaa/ui/controls.py:175 nausicaa/ui/window.py:1082
+#: nausicaa/ui/window.py:1484
+msgid "Pause"
+msgstr "Pause"
+
+#: nausicaa/ui/library.py:48
+msgid "presque fini"
+msgstr "fast fertig"
+
+#: nausicaa/ui/library.py:501
+msgid "Choisir une image…"
+msgstr "Bild wählen …"
+
+#: nausicaa/ui/library.py:579
+msgid "Choisir une image"
+msgstr "Bild wählen"
+
+#: nausicaa/ui/library.py:48
+msgid "reste {0}"
+msgstr "noch {0}"
+
+#: nausicaa/ui/library.py:154 nausicaa/ui/preferences.py:123
+msgid "Bibliothèque"
+msgstr "Mediathek"
+
+#: nausicaa/ui/library.py:159 nausicaa/ui/window.py:478
+#: nausicaa/ui/window.py:1098 nausicaa/ui/window.py:465
+msgid "Ouvrir des vidéos…"
+msgstr "Videos öffnen …"
+
+#: nausicaa/ui/library.py:162
+msgid "Relire la bibliothèque"
+msgstr "Mediathek neu einlesen"
+
+#: nausicaa/ui/library.py:170
+msgid "Aucune vidéo dans la bibliothèque"
+msgstr "Keine Videos in der Mediathek"
+
+#: nausicaa/ui/library.py:298
+msgid "Reprendre"
+msgstr "Weiterschauen"
+
+#: nausicaa/ui/library.py:310
+msgid "Séries"
+msgstr "Serien"
+
+#: nausicaa/ui/library.py:319
+msgid "Films"
+msgstr "Filme"
+
+#: nausicaa/ui/library.py:325 nausicaa/ui/library.py:510
+msgid "Retirer de « Reprendre »"
+msgstr "Aus „Weiterschauen“ entfernen"
+
+#: nausicaa/ui/library.py:396
+msgid ""
+"TMDB refuse la clé d'API : vérifiez-la dans Préférences → Général → "
+"Bibliothèque"
+msgstr ""
+"TMDB lehnt den API-Schlüssel ab: bitte in Einstellungen → Allgemein → "
+"Mediathek prüfen"
+
+#: nausicaa/ui/library.py:414
+msgid "Retour"
+msgstr "Zurück"
+
+#: nausicaa/ui/library.py:503
+msgid "Image d'origine"
+msgstr "Ursprüngliches Bild"
+
+#: nausicaa/ui/library.py:522
+msgid "Marquer comme non vu"
+msgstr "Als ungesehen markieren"
+
+#: nausicaa/ui/library.py:524
+msgid "Marquer comme vu"
+msgstr "Als gesehen markieren"
+
+#: nausicaa/ui/library.py:76 nausicaa/ui/library.py:459
+msgid "Vu"
+msgstr "Gesehen"
+
+#: nausicaa/ui/library.py:278
+msgid "Aucun dossier choisi"
+msgstr "Kein Ordner gewählt"
+
+#: nausicaa/ui/library.py:353
+msgid "« {0} » retiré de « Reprendre »"
+msgstr "„{0}“ aus „Weiterschauen“ entfernt"
+
+#: nausicaa/ui/library.py:398
+msgid "TMDB ne répond pas : images tirées des vidéos en attendant"
+msgstr "TMDB antwortet nicht: bis dahin Bilder aus den Videos"
+
+#: nausicaa/ui/library.py:306
+msgid "{0} épisode"
+msgid_plural "{0} épisodes"
+msgstr[0] "{0} Folge"
+msgstr[1] "{0} Folgen"
+
+#: nausicaa/ui/library.py:438
+msgid "Reprendre {0}"
+msgstr "{0} fortsetzen"
+
+#: nausicaa/ui/library.py:438
+msgid "Lire {0}"
+msgstr "{0} abspielen"
+
+#: nausicaa/ui/library.py:446
+msgid "Saison {0}"
+msgstr "Staffel {0}"
+
+#: nausicaa/ui/library.py:580
+msgid "Images"
+msgstr "Bilder"
+
+#: nausicaa/ui/library.py:431
+msgid "{0} épisode vu sur {1}"
+msgid_plural "{0} épisodes vus sur {1}"
+msgstr[0] "{0} von {1} Folgen gesehen"
+msgstr[1] "{0} von {1} Folgen gesehen"
+
+#: nausicaa/ui/library.py:288
+msgid "À suivre : {0}"
+msgstr "Als Nächstes: {0}"
+
+#: nausicaa/ui/library.py:305
+msgid "{0} saison"
+msgid_plural "{0} saisons"
+msgstr[0] "{0} Staffel"
+msgstr[1] "{0} Staffeln"
+
+#: nausicaa/ui/playlist_panel.py:28
+msgid "Sans répétition"
+msgstr "Keine Wiederholung"
+
+#: nausicaa/ui/playlist_panel.py:28
+msgid "Répéter la file"
+msgstr "Wiedergabeliste wiederholen"
+
+#: nausicaa/ui/playlist_panel.py:29
+msgid "Répéter la vidéo"
+msgstr "Video wiederholen"
+
+#: nausicaa/ui/playlist_panel.py:72
+msgid "Enregistrer la file…"
+msgstr "Wiedergabeliste speichern …"
+
+#: nausicaa/ui/playlist_panel.py:73
+msgid "Vider la file"
+msgstr "Wiedergabeliste leeren"
+
+#: nausicaa/ui/playlist_panel.py:198
+msgid "Retirer de la file"
+msgstr "Aus der Wiedergabeliste entfernen"
+
+#: nausicaa/ui/playlist_panel.py:246 nausicaa/ui/playlist_panel.py:68
+msgid "Ajouter des vidéos à la file"
+msgstr "Videos zur Wiedergabeliste hinzufügen"
+
+#: nausicaa/ui/playlist_panel.py:256
+msgid "Liste de lecture"
+msgstr "Wiedergabeliste"
+
+#: nausicaa/ui/playlist_panel.py:265 nausicaa/ui/shortcuts.py:40
+msgid "Enregistrer la file"
+msgstr "Wiedergabeliste speichern"
+
+#: nausicaa/ui/playlist_panel.py:81
+msgid "File vide"
+msgstr "Leere Wiedergabeliste"
+
+#: nausicaa/ui/playlist_panel.py:82
+msgid "Déposez des vidéos ici pour les ajouter"
+msgstr "Videos hier ablegen, um sie hinzuzufügen"
+
+#: nausicaa/ui/playlist_panel.py:92
+msgid "Mélanger"
+msgstr "Zufällige Reihenfolge"
+
+#: nausicaa/ui/playlist_panel.py:147
+msgid "{0} vidéo"
+msgid_plural "{0} vidéos"
+msgstr[0] "{0} Video"
+msgstr[1] "{0} Videos"
+
+#: nausicaa/ui/playlist_panel.py:200
+msgid "Afficher dans le dossier"
+msgstr "Im Ordner anzeigen"
+
+#: nausicaa/ui/playlist_panel.py:75
+msgid "Menu de la file"
+msgstr "Menü der Wiedergabeliste"
+
+#: nausicaa/ui/playlist_panel.py:262
+msgid "Liste de lecture non enregistrée"
+msgstr "Wiedergabeliste nicht gespeichert"
+
+#: nausicaa/ui/playlist_panel.py:264
+msgid "Liste enregistrée : {0}"
+msgstr "Wiedergabeliste gespeichert: {0}"
+
+#: nausicaa/ui/playlist_panel.py:239
+msgid "{0} vidéo ajoutée à la file"
+msgid_plural "{0} vidéos ajoutées à la file"
+msgstr[0] "{0} Video zur Wiedergabeliste hinzugefügt"
+msgstr[1] "{0} Videos zur Wiedergabeliste hinzugefügt"
+
+#: nausicaa/ui/preferences.py:64
+msgid "Style"
+msgstr "Stil"
+
+#: nausicaa/ui/preferences.py:180
+msgid "Ajouter un dossier à la bibliothèque"
+msgstr "Ordner zur Mediathek hinzufügen"
+
+#: nausicaa/ui/preferences.py:52 nausicaa/ui/shortcuts.py:41
+#: nausicaa/ui/window.py:488
+msgid "Préférences"
+msgstr "Einstellungen"
+
+#: nausicaa/ui/preferences.py:57
+msgid "Général"
+msgstr "Allgemein"
+
+#: nausicaa/ui/preferences.py:59
+msgid "Lecteur vidéo par défaut"
+msgstr "Standard-Videoplayer"
+
+#: nausicaa/ui/preferences.py:60
+msgid ""
+"Les vidéos s'ouvrent avec Nausicaa (la musique reste à Ithaca) ; coupé, "
+"l'application d'avant reprend la main."
+msgstr ""
+"Videos öffnen sich mit Nausicaa (Musik bleibt bei Ithaca); ausgeschaltet "
+"übernimmt wieder die vorherige Anwendung."
+
+#: nausicaa/ui/preferences.py:63
+msgid "Apparence"
+msgstr "Erscheinungsbild"
+
+#: nausicaa/ui/preferences.py:64 nausicaa/ui/preferences.py:69
+msgid "Comme le système"
+msgstr "Wie das System"
+
+#: nausicaa/ui/preferences.py:64
+msgid "Clair"
+msgstr "Hell"
+
+#: nausicaa/ui/preferences.py:64
+msgid "Sombre"
+msgstr "Dunkel"
+
+#: nausicaa/ui/preferences.py:69
+msgid "Langue"
+msgstr "Sprache"
+
+#: nausicaa/ui/preferences.py:70
+msgid "Appliquée au prochain démarrage"
+msgstr "Wird beim nächsten Start übernommen"
+
+#: nausicaa/ui/preferences.py:72
+msgid "Côté de la fenêtre où s'ouvre la file (F9)"
+msgstr "Fensterseite, auf der sich die Wiedergabeliste öffnet (F9)"
+
+#: nausicaa/ui/preferences.py:74 nausicaa/ui/shortcuts.py:18
+msgid "Lecture"
+msgstr "Wiedergabe"
+
+#: nausicaa/ui/preferences.py:75
+msgid "Volume maximal"
+msgstr "Maximale Lautstärke"
+
+#: nausicaa/ui/preferences.py:76
+msgid ""
+"Au-delà de 100 %, le son est amplifié (comme VLC) : utile pour une vidéo "
+"trop faible"
+msgstr ""
+"Über 100 % wird der Ton verstärkt (wie bei VLC): nützlich für ein zu leises "
+"Video"
+
+#: nausicaa/ui/preferences.py:77
+msgid "Saut avec ← / →"
+msgstr "Sprung mit ← / →"
+
+#: nausicaa/ui/preferences.py:79
+msgid "Cran de molette"
+msgstr "Mausrad-Schritt"
+
+#: nausicaa/ui/preferences.py:80
+msgid "Volume ajouté ou retiré à chaque cran de la molette"
+msgstr "Lautstärke, die bei jedem Mausrad-Schritt hinzukommt oder wegfällt"
+
+#: nausicaa/ui/preferences.py:81
+msgid "Générique de fin"
+msgstr "Abspann"
+
+#: nausicaa/ui/preferences.py:83
+msgid "Fonctionnalité « Passer le générique »"
+msgstr "Funktion „Abspann überspringen“"
+
+#: nausicaa/ui/preferences.py:84
+msgid "Compte à rebours avant l'épisode suivant"
+msgstr "Countdown vor der nächsten Folge"
+
+#: nausicaa/ui/preferences.py:87
+msgid ""
+"Le bouton « Épisode suivant » enchaîne tout seul au bout de ce temps ; la "
+"croix l'annule"
+msgstr ""
+"Die Schaltfläche „Nächste Folge“ wechselt nach dieser Zeit von selbst; das "
+"Kreuz bricht ab"
+
+#: nausicaa/ui/preferences.py:89
+msgid "Avertissements de format pour les TV"
+msgstr "Formatwarnungen für Fernseher"
+
+#: nausicaa/ui/preferences.py:90
+msgid "Réactiver"
+msgstr "Wieder einschalten"
+
+#: nausicaa/ui/preferences.py:98
+msgid "Langues préférées"
+msgstr "Bevorzugte Sprachen"
+
+#: nausicaa/ui/preferences.py:99
+msgid ""
+"Codes de langue séparés par des virgules, dans l'ordre de préférence (par "
+"exemple « fr,fre,fra,en »). Vide : le choix du fichier."
+msgstr ""
+"Sprachcodes durch Kommas getrennt, nach Vorliebe geordnet (zum Beispiel „de,"
+"ger,deu,en“). Leer: die Wahl der Datei."
+
+#: nausicaa/ui/preferences.py:102 nausicaa/ui/window.py:1286
+msgid "Piste audio"
+msgstr "Tonspur"
+
+#: nausicaa/ui/preferences.py:102 nausicaa/ui/window.py:1294
+#: nausicaa/ui/window.py:735
+msgid "Sous-titres"
+msgstr "Untertitel"
+
+#: nausicaa/ui/preferences.py:124
+msgid ""
+"Dossiers montrés sur l'accueil quand la fonctionnalité « Bibliothèque sur "
+"l'accueil » est active. Séries : un dossier par saison (« Série saison 1 »…) "
+"ou par série."
+msgstr ""
+"Ordner, die auf der Startseite gezeigt werden, wenn die Funktion „Mediathek "
+"auf der Startseite“ aktiv ist. Serien: ein Ordner pro Staffel („Serie "
+"Staffel 1“ …) oder pro Serie."
+
+#: nausicaa/ui/preferences.py:127
+msgid "Ajouter un dossier…"
+msgstr "Ordner hinzufügen …"
+
+#: nausicaa/ui/preferences.py:141
+msgid ""
+"Avec la fonctionnalité « Affiches de TMDB » : créez un compte gratuit sur "
+"themoviedb.org, puis copiez ici votre clé d'API (ou votre jeton de lecture). "
+"Ce produit utilise l'API de TMDB mais n'est ni approuvé ni certifié par TMDB."
+msgstr ""
+"Mit der Funktion „Plakate von TMDB“: ein kostenloses Konto auf themoviedb."
+"org anlegen und hier den API-Schlüssel (oder das Lesezugriffstoken) "
+"einfügen. Dieses Produkt verwendet die TMDB-API, ist aber nicht von TMDB "
+"unterstützt oder zertifiziert."
+
+#: nausicaa/ui/preferences.py:144
+msgid "Obtenir une clé"
+msgstr "Schlüssel holen"
+
+#: nausicaa/ui/preferences.py:146
+msgid "Clé d'API TMDB"
+msgstr "TMDB-API-Schlüssel"
+
+#: nausicaa/ui/preferences.py:187
+msgid "Fonctionnalités"
+msgstr "Funktionen"
+
+#: nausicaa/ui/preferences.py:189
+msgid ""
+"Chaque fonctionnalité s'active ou se coupe tout de suite, sans redémarrer "
+"Nausicaa"
+msgstr ""
+"Jede Funktion wird sofort ein- oder ausgeschaltet, ohne Nausicaa neu zu "
+"starten"
+
+#: nausicaa/ui/preferences.py:71
+msgid "À droite"
+msgstr "Rechts"
+
+#: nausicaa/ui/preferences.py:71
+msgid "À gauche"
+msgstr "Links"
+
+#: nausicaa/ui/preferences.py:82
+msgid "Proposer « Épisode suivant »"
+msgstr "„Nächste Folge“ anbieten"
+
+#: nausicaa/ui/preferences.py:82
+msgid "Passer tout seul"
+msgstr "Automatisch überspringen"
+
+#: nausicaa/ui/preferences.py:118
+msgid "Coupés pour {0} TV (« Ne plus prévenir »)"
+msgid_plural "Coupés pour {0} TV (« Ne plus prévenir »)"
+msgstr[0] "Für {0} Fernseher ausgeschaltet („Nicht mehr warnen“)"
+msgstr[1] "Für {0} Fernseher ausgeschaltet („Nicht mehr warnen“)"
+
+#: nausicaa/ui/preferences.py:167
+msgid "Par défaut"
+msgstr "Standard"
+
+#: nausicaa/ui/preferences.py:39
+msgid "{0} n'est pas installé (lancé depuis les sources)"
+msgstr "{0} ist nicht installiert (aus dem Quellcode gestartet)"
+
+#: nausicaa/ui/preferences.py:85
+msgid "Désactivé"
+msgstr "Aus"
+
+#: nausicaa/ui/preferences.py:162
+msgid "Retirer de la bibliothèque"
+msgstr "Aus der Mediathek entfernen"
+
+#: nausicaa/ui/preferences.py:78 nausicaa/ui/preferences.py:85
+msgid "{0} seconde"
+msgid_plural "{0} secondes"
+msgstr[0] "{0} Sekunde"
+msgstr[1] "{0} Sekunden"
+
+#: nausicaa/ui/shortcuts.py:26
+msgid "Son et image"
+msgstr "Ton und Bild"
+
+#: nausicaa/ui/shortcuts.py:32
+msgid "Fenêtre"
+msgstr "Fenster"
+
+#: nausicaa/ui/shortcuts.py:45
+msgid "Souris"
+msgstr "Maus"
+
+#: nausicaa/ui/shortcuts.py:19
+msgid "Lire / mettre en pause"
+msgstr "Abspielen / pausieren"
+
+#: nausicaa/ui/shortcuts.py:20
+msgid "Avancer / reculer de quelques secondes"
+msgstr "Einige Sekunden vor / zurück"
+
+#: nausicaa/ui/shortcuts.py:21
+msgid "Avancer / reculer d'une minute"
+msgstr "Eine Minute vor / zurück"
+
+#: nausicaa/ui/shortcuts.py:22
+msgid "Image suivante / précédente (en pause)"
+msgstr "Nächstes / vorheriges Bild (in der Pause)"
+
+#: nausicaa/ui/shortcuts.py:23
+msgid "Vidéo suivante / précédente"
+msgstr "Nächstes / vorheriges Video"
+
+#: nausicaa/ui/shortcuts.py:24 nausicaa/ui/window.py:1092
+msgid "Le générique commence ici"
+msgstr "Der Abspann beginnt hier"
+
+#: nausicaa/ui/shortcuts.py:27
+msgid "Monter / baisser le volume"
+msgstr "Lauter / leiser"
+
+#: nausicaa/ui/shortcuts.py:29
+msgid "Afficher / masquer les sous-titres"
+msgstr "Untertitel ein- / ausblenden"
+
+#: nausicaa/ui/shortcuts.py:30 nausicaa/ui/window.py:484
+#: nausicaa/ui/window.py:1099
+msgid "Capture de l'image"
+msgstr "Bildschirmfoto"
+
+#: nausicaa/ui/shortcuts.py:34 nausicaa/ui/window.py:1213
+#: nausicaa/ui/window.py:1084
+msgid "Quitter le plein écran"
+msgstr "Vollbild verlassen"
+
+#: nausicaa/ui/shortcuts.py:35 nausicaa/ui/window.py:485
+#: nausicaa/ui/window.py:1100
+msgid "Afficher la file de lecture"
+msgstr "Wiedergabeliste anzeigen"
+
+#: nausicaa/ui/shortcuts.py:37 nausicaa/ui/window.py:701
+#: nausicaa/ui/window.py:161
+msgid "Ouvrir des vidéos"
+msgstr "Videos öffnen"
+
+#: nausicaa/ui/shortcuts.py:38 nausicaa/ui/window.py:1097
+#: nausicaa/ui/window.py:164
+msgid "Revenir à l'accueil"
+msgstr "Zurück zur Startseite"
+
+#: nausicaa/ui/shortcuts.py:39 nausicaa/ui/window.py:725
+msgid "Ouvrir une adresse"
+msgstr "Adresse öffnen"
+
+#: nausicaa/ui/shortcuts.py:42 nausicaa/ui/window.py:489
+msgid "Raccourcis clavier"
+msgstr "Tastenkürzel"
+
+#: nausicaa/ui/shortcuts.py:43 nausicaa/ui/window.py:491
+msgid "Quitter"
+msgstr "Beenden"
+
+#: nausicaa/ui/shortcuts.py:46
+msgid "Clic : lire / mettre en pause"
+msgstr "Klick: abspielen / pausieren"
+
+#: nausicaa/ui/shortcuts.py:47
+msgid "Double-clic : plein écran"
+msgstr "Doppelklick: Vollbild"
+
+#: nausicaa/ui/shortcuts.py:48
+msgid "Molette : volume"
+msgstr "Mausrad: Lautstärke"
+
+#: nausicaa/ui/shortcuts.py:49
+msgid "Clic droit : pistes, sous-titres, vitesse"
+msgstr "Rechtsklick: Spuren, Untertitel, Geschwindigkeit"
+
+#: nausicaa/ui/window.py:52
+msgid "Vidéos et sons"
+msgstr "Videos und Audio"
+
+#: nausicaa/ui/window.py:53
+msgid "Listes de lecture"
+msgstr "Wiedergabelisten"
+
+#: nausicaa/ui/window.py:54 nausicaa/ui/window.py:735
+msgid "Tous les fichiers"
+msgstr "Alle Dateien"
+
+#: nausicaa/ui/window.py:233 nausicaa/ui/window.py:1086
+msgid "Quitter l'image dans l'image"
+msgstr "Bild im Bild verlassen"
+
+#: nausicaa/ui/window.py:479
+msgid "Ouvrir un dossier…"
+msgstr "Ordner öffnen …"
+
+#: nausicaa/ui/window.py:480
+msgid "Ouvrir une adresse…"
+msgstr "Adresse öffnen …"
+
+#: nausicaa/ui/window.py:490
+msgid "À propos de Nausicaa"
+msgstr "Info zu Nausicaa"
+
+#: nausicaa/ui/window.py:705
+msgid "Ouvrir un dossier"
+msgstr "Ordner öffnen"
+
+#: nausicaa/ui/window.py:725
+msgid "Adresse d'une vidéo, d'un flux ou d'une liste de lecture"
+msgstr "Adresse eines Videos, eines Streams oder einer Wiedergabeliste"
+
+#: nausicaa/ui/window.py:733
+msgid "Ajouter des sous-titres"
+msgstr "Untertitel hinzufügen"
+
+#: nausicaa/ui/window.py:949
+msgid "Muet"
+msgstr "Stumm"
+
+#: nausicaa/ui/window.py:980
+msgid "Image enregistrée"
+msgstr "Bild gespeichert"
+
+#: nausicaa/ui/window.py:1288
+msgid "Aucun"
+msgstr "Keine"
+
+#: nausicaa/ui/window.py:1292
+msgid "Ajouter des sous-titres…"
+msgstr "Untertitel hinzufügen …"
+
+#: nausicaa/ui/window.py:1298
+msgid "Vitesse"
+msgstr "Geschwindigkeit"
+
+#: nausicaa/ui/window.py:144
+msgid "Déposez pour lire"
+msgstr "Zum Abspielen ablegen"
+
+#: nausicaa/ui/window.py:169
+msgid "Menu principal"
+msgstr "Hauptmenü"
+
+#: nausicaa/ui/window.py:252 nausicaa/ui/window.py:335
+msgid "Épisode suivant"
+msgstr "Nächste Folge"
+
+#: nausicaa/ui/window.py:262
+msgid "Continuer à regarder"
+msgstr "Weiterschauen"
+
+#: nausicaa/ui/window.py:396
+msgid ""
+"Placez-vous au début du générique de fin, dans la seconde moitié de l'épisode"
+msgstr "Gehen Sie an den Anfang des Abspanns, in der zweiten Hälfte der Folge"
+
+#: nausicaa/ui/window.py:462
+msgid "Déposez des vidéos ici, ou ouvrez-les"
+msgstr "Videos hier ablegen oder öffnen"
+
+#: nausicaa/ui/window.py:689
+msgid "Affichage vidéo impossible"
+msgstr "Videoanzeige nicht möglich"
+
+#: nausicaa/ui/window.py:960
+msgid "Sous-titres affichés"
+msgstr "Untertitel eingeblendet"
+
+#: nausicaa/ui/window.py:960
+msgid "Sous-titres masqués"
+msgstr "Untertitel ausgeblendet"
+
+#: nausicaa/ui/window.py:1275
+msgid "fichier"
+msgstr "Datei"
+
+#: nausicaa/ui/window.py:1324
+msgid "Vitesse normale"
+msgstr "Normale Geschwindigkeit"
+
+#: nausicaa/ui/window.py:405
+msgid "Générique retenu pour « {0} » : {1} avant la fin"
+msgstr "Abspann für „{0}“ gemerkt: {1} vor dem Ende"
+
+#: nausicaa/ui/window.py:420
+msgid "Générique oublié pour « {0} »"
+msgstr "Abspann für „{0}“ vergessen"
+
+#: nausicaa/ui/window.py:653
+msgid "Aucune vidéo trouvée"
+msgstr "Kein Video gefunden"
+
+#: nausicaa/ui/window.py:949
+msgid "Volume {0} %"
+msgstr "Lautstärke {0} %"
+
+#: nausicaa/ui/window.py:978
+msgid "Capture impossible"
+msgstr "Bildschirmfoto nicht möglich"
+
+#: nausicaa/ui/window.py:981
+msgid "Image enregistrée : {0}"
+msgstr "Bild gespeichert: {0}"
+
+#: nausicaa/ui/window.py:1094
+msgid "Oublier le générique de cette série"
+msgstr "Abspann dieser Serie vergessen"
+
+#: nausicaa/ui/window.py:1276
+msgid "Piste {0}"
+msgstr "Spur {0}"
+
+#: nausicaa/ui/window.py:1297
+msgid "Normale"
+msgstr "Normal"
+
+#: nausicaa/ui/window.py:1419
+msgid "Reprendre « {0} »"
+msgstr "„{0}“ fortsetzen"
+
+#: nausicaa/ui/window.py:333
+msgid "Épisode suivant dans {n} s"
+msgstr "Nächste Folge in {n} s"
+
+#: nausicaa/ui/window.py:690
+msgid "OpenGL n'est pas disponible sur cet ordinateur : {0}"
+msgstr "OpenGL ist auf diesem Computer nicht verfügbar: {0}"
+
+#: nausicaa/ui/window.py:726
+msgid "Ouvrir"
+msgstr "Öffnen"
+
+#: nausicaa/ui/window.py:1324
+msgid "Vitesse {0}"
+msgstr "Geschwindigkeit {0}"
+
+#: nausicaa/ui/window.py:1421
+msgid "(+ {0} autre)"
+msgid_plural "(+ {0} autres)"
+msgstr[0] "(+ {0} weiteres)"
+msgstr[1] "(+ {0} weitere)"
+
+#: nausicaa/ui/window.py:1367
+msgid "Depuis le début"
+msgstr "Von vorn"
+
+#: nausicaa/ui/window.py:1367
+msgid "Reprise à {0}"
+msgstr "Fortgesetzt bei {0}"
+
+#: nausicaa/ui/window.py:1371
+msgid "« {0} » : {1}"
+msgstr "„{0}“: {1}"

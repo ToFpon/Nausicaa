@@ -73,6 +73,13 @@
   </requires>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.4.4" date="2026-12-11">
+      <description>
+        <ul>
+          <li>Right-click menu on the picture: the keyboard works again right after choosing an audio track, subtitles or a speed</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.4.3" date="2026-12-11">
       <description>
         <ul>
