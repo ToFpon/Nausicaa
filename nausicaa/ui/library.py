@@ -20,7 +20,7 @@ from .. import format as fmt  # noqa: E402
 from ..backend import library, positions, posters, tmdb  # noqa: E402
 from ..i18n import current_language, ntr, tr  # noqa: E402
 from ..settings import settings  # noqa: E402
-from .common import choose_files, clear_box, shown, toast  # noqa: E402
+from .common import choose_files, clear_box, settle_after_menu, shown, toast  # noqa: E402
 
 CARD_W, CARD_H = 150, 225
 RESUME_MAX = 12
@@ -540,6 +540,7 @@ class LibraryView(Gtk.Stack):
             pop.set_parent(anchor)
             pop.set_has_arrow(False)
             pop.set_halign(Gtk.Align.START)
+            settle_after_menu(pop)
             self._popovers[shape] = pop
         else:
             pop.set_menu_model(menu)

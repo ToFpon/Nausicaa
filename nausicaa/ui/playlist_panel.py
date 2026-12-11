@@ -18,7 +18,7 @@ from gi.repository import Adw, Gdk, Gio, GObject, Gtk  # noqa: E402
 from ..backend import playlists  # noqa: E402
 from ..format import duration as fmt, long_duration  # noqa: E402
 from ..i18n import ntr, tr  # noqa: E402
-from .common import choose_files, choose_save, error, popup_menu, shown, show_in_folder, toast  # noqa: E402
+from .common import choose_files, choose_save, error, popup_menu, settle_menu_button, shown, show_in_folder, toast  # noqa: E402
 
 REPEAT_ICONS = {"consecutive": "media-playlist-consecutive-symbolic", "all": "media-playlist-repeat-symbolic",
                 "one": "media-playlist-repeat-song-symbolic"}
@@ -71,8 +71,9 @@ class PlaylistPanel(Gtk.Box):
         menu = Gio.Menu()
         menu.append(tr("Enregistrer la file…"), "win.save-playlist")
         menu.append(tr("Vider la file"), "win.clear-queue")
-        header.pack_end(Gtk.MenuButton(icon_name="view-more-symbolic", menu_model=menu,
-                                       tooltip_text=tr("Menu de la file")))
+        more = Gtk.MenuButton(icon_name="view-more-symbolic", menu_model=menu, tooltip_text=tr("Menu de la file"))
+        settle_menu_button(more)
+        header.pack_end(more)
         self.append(header)
 
         self.list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.MULTIPLE, activate_on_single_click=False)

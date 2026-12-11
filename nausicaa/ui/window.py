@@ -30,7 +30,7 @@ from ..format import duration as fmt  # noqa: E402
 from ..backend import credits as credits_mod  # noqa: E402
 from ..i18n import decimal, ntr, tr  # noqa: E402
 from ..settings import settings  # noqa: E402
-from .common import alert, choose_files, choose_folder, popup_menu, shown, toast  # noqa: E402
+from .common import alert, choose_files, choose_folder, popup_menu, settle_menu_button, shown, toast  # noqa: E402
 from .cast_ui import CastButton  # noqa: E402
 from .controls import Controls, volume_icon  # noqa: E402
 from .osd import Osd, PlayFlash  # noqa: E402
@@ -168,8 +168,10 @@ class MainWindow(Adw.ApplicationWindow):
         self.main_menu_button = Gtk.MenuButton(icon_name="open-menu-symbolic", menu_model=self._main_menu(),
                                                tooltip_text=tr("Menu principal"), primary=True)
         self.header.pack_end(self.main_menu_button)
+        settle_menu_button(self.main_menu_button)
         self.controls = Controls(self.c)
         self.controls.tracks.set_menu_model(Gio.Menu())
+        settle_menu_button(self.controls.tracks)
         self.cast_button = CastButton(self)
         self.controls.insert_child_after(self.cast_button, self.controls.tracks)
         self.toolbar = Adw.ToolbarView(top_bar_style=Adw.ToolbarStyle.FLAT, bottom_bar_style=Adw.ToolbarStyle.RAISED)

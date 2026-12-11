@@ -310,6 +310,46 @@ def clear_box(box: Gtk.Widget):
     while (c := box.get_first_child()) is not None:
         box.remove(c)
 
+def settle_after_menu(popover: Gtk.Popover):
+    """Menu fermé : GTK 4.14 rendu à la fenêtre (vu chez Tof : après un choix dans le menu de l'image, sous-menu
+    « Piste audio » / « Sous-titres » surtout, plus aucune touche ne répondait et le clic gauche ne prenait pas,
+    jusqu'à un clic droit). Une entrée choisie ferme le menu PENDANT le relâchement du bouton : la fenêtre garde
+    comme cible du pointeur un widget du menu caché, et les touches aussi après un sous-menu — tout part dans le
+    menu invisible (vérifié sous Xvfb : boutons et touches reçus par le popover caché). Fenêtre rendue insensible
+    puis sensible juste après : GTK refait le ménage complet (même remède que les boutons latéraux de la souris dans
+    Odysseus), la cible est repiquée au mouvement suivant ; le focus d'avant le menu est rendu."""
+    def closed(_pop):
+        root = popover.get_root()
+        focus = getattr(popover, "_nausicaa_focus", None)
+        popover._nausicaa_focus = None
+
+        def settle():
+            if isinstance(root, Gtk.Window) and root.get_visible():
+                root.set_sensitive(False)
+                root.set_sensitive(True)
+                if focus is not None and focus.get_root() is root and focus.get_mapped():
+                    focus.grab_focus()
+            return False
+        GLib.idle_add(settle)
+
+    def opened(_pop):
+        root = popover.get_root()
+        popover._nausicaa_focus = root.get_focus() if isinstance(root, Gtk.Window) else None
+
+    popover.connect("closed", closed)
+    popover.connect("show", opened)
+
+def settle_menu_button(button: Gtk.MenuButton):
+    """Même remède pour un Gtk.MenuButton : son popover change à chaque set_menu_model (pistes de la vidéo)."""
+    def sync(*_):
+        pop = button.get_popover()
+        if pop is not None and not getattr(pop, "_nausicaa_settled", False):
+            pop._nausicaa_settled = True
+            settle_after_menu(pop)
+    button.connect("notify::popover", sync)
+    button.connect("notify::menu-model", sync)
+    sync()
+
 def popup_menu(parent: Gtk.Widget, model, x: float, y: float) -> Gtk.PopoverMenu:
     """Menu contextuel. Un seul menu par widget, gardé et réutilisé (comme Nautilus), jamais détruit à
     la fermeture : fermé par Échap, la souris encore dessus, GTK 4.14 gardait une entrée du menu
@@ -321,6 +361,7 @@ def popup_menu(parent: Gtk.Widget, model, x: float, y: float) -> Gtk.PopoverMenu
         pop.set_parent(parent)
         pop.set_has_arrow(False)
         pop.set_halign(Gtk.Align.START)
+        settle_after_menu(pop)
         parent._nausicaa_popover = pop
         # widget retiré pour de bon (panneau fermé, ligne de résultats supprimée) : menu détaché avec
         # lui, sinon GTK signale un enfant encore attaché quand il le libère
