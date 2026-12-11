@@ -477,11 +477,7 @@ class LibraryView(Gtk.Stack):
     def next_episode(self, show):
         """Même règle que « Reprendre » de l'accueil (library.continue_watching : dernière activité — épisode
         commencé, sinon le suivant du dernier vu), sinon le premier non vu, sinon le premier."""
-        eps = show.episodes
-        found = library.continue_watching(library.Library(shows=[show]), self.entries, 1, hidden_too=True)
-        if found:
-            return found[0].path
-        return next((p for p in eps if not self._entry(p).get("seen")), eps[0] if eps else None)
+        return library.show_next(show, self.entries)
 
     # -- lecture -------------------------------------------------------------------------------
     def play_film(self, path: str):

@@ -314,6 +314,17 @@ def continue_watching(lib: "Library", entries: dict, limit: int = 20, hidden_too
     return out[:limit]
 
 
+def show_next(show: "Show", entries: dict) -> Optional[str]:
+    """Épisode du bouton de la page d'une série : même règle que « Reprendre » (dernière activité de la série,
+    croix comprise), sinon le premier non vu, sinon le premier. Seulement SES épisodes — continue_watching ajoute
+    aussi les films commencés : vu chez Tof, « Reprendre Coyote Vs Acme (2026) » sur la page de Percy Jackson."""
+    eps = show.episodes
+    for r in continue_watching(Library(shows=[show]), entries, limit=10 ** 6, hidden_too=True):
+        if r.show is show:
+            return r.path
+    return next((p for p in eps if not (entries.get(p) or {}).get("seen")), eps[0] if eps else None)
+
+
 def name_key(name: str) -> str:
     """Nom d'une série pour regrouper ses saisons : casse, accents gardés, ponctuation ignorée — « Hunting :
     Chasseurs » et « Hunting - Chasseurs » (un « : » remplacé à la copie sur une clé) sont la même série."""

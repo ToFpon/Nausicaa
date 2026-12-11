@@ -162,6 +162,17 @@ class ContinueWatchingTest(unittest.TestCase):
         self.assertEqual(self.names(entries), [("Toto S01E03.mkv", "Toto S01E02.mkv", False),
                                                ("Film.mkv", "Film.mkv", True)])
 
+    def test_show_page_ignores_started_films(self):
+        """Vu chez Tof : la page de Percy Jackson proposait « Reprendre Coyote Vs Acme (2026) », un film commencé
+        plus récent que les épisodes."""
+        p = self.p
+        toto = next(s for s in self.lib.shows if s.name.startswith("Toto"))
+        entries = {p("Toto saison 1/Toto S01E01.mkv"): {"pos": 0, "seen": True, "time": 100},
+                   p("Film.mkv"): {"pos": 600, "time": 900}}
+        self.assertEqual(library.show_next(toto, entries), p("Toto saison 1/Toto S01E02.mkv"))
+        self.assertEqual(library.show_next(toto, {p("Film.mkv"): {"pos": 600, "time": 900}}),
+                         p("Toto saison 1/Toto S01E01.mkv"), "rien de vu dans la série : son premier épisode")
+
     def test_one_card_per_show_last_activity_wins(self):
         p = self.p
         entries = {p("Toto saison 1/Toto S01E01.mkv"): {"pos": 300, "time": 100},     # abandonné
