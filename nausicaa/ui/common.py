@@ -310,34 +310,92 @@ def clear_box(box: Gtk.Widget):
     while (c := box.get_first_child()) is not None:
         box.remove(c)
 
+def _focus_hidden(root: Gtk.Window) -> bool:
+    """Le focus clavier de la fenêtre est sur un widget qui n'est plus affiché (menu fermé) : les touches y
+    partiraient et seraient perdues."""
+    f = root.get_focus()
+    return f is not None and not f.get_mapped()
+
+def _rescue_focus(root: Gtk.Window, wanted=None):
+    if not _focus_hidden(root):
+        return
+    if wanted is not None and wanted.get_root() is root and wanted.get_mapped() and wanted.grab_focus():
+        return
+    root.set_focus(None)
+
 def settle_after_menu(popover: Gtk.Popover):
     """Menu fermé : GTK 4.14 rendu à la fenêtre (vu chez Tof : après un choix dans le menu de l'image, sous-menu
     « Piste audio » / « Sous-titres » surtout, plus aucune touche ne répondait et le clic gauche ne prenait pas,
     jusqu'à un clic droit). Une entrée choisie ferme le menu PENDANT le relâchement du bouton : la fenêtre garde
-    comme cible du pointeur un widget du menu caché, et les touches aussi après un sous-menu — tout part dans le
-    menu invisible (vérifié sous Xvfb : boutons et touches reçus par le popover caché). Fenêtre rendue insensible
-    puis sensible juste après : GTK refait le ménage complet (même remède que les boutons latéraux de la souris dans
-    Odysseus), la cible est repiquée au mouvement suivant ; le focus d'avant le menu est rendu."""
+    comme cible du pointeur un widget du menu caché, et son FOCUS CLAVIER reste dans le menu (son
+    GtkScrolledWindow) — tout part dans le menu invisible (vérifié sous Xvfb : boutons et touches reçus par le
+    popover caché). Remèdes : focus retiré du menu caché (rendu au widget d'avant, sinon aucun), tout de suite, en
+    idle et 250 ms après (2e retour de Tof : en recommençant plusieurs fois, le clavier finissait par se perdre —
+    le focus d'avant noté à l'ouverture pouvait être lui-même dans le menu) ; fenêtre rendue insensible puis
+    sensible (même remède que les boutons latéraux de la souris dans Odysseus) : la cible du pointeur est repiquée
+    au mouvement suivant."""
     def closed(_pop):
         root = popover.get_root()
+        if not isinstance(root, Gtk.Window):
+            return
         focus = getattr(popover, "_nausicaa_focus", None)
         popover._nausicaa_focus = None
+        watch_focus(root)
 
         def settle():
-            if isinstance(root, Gtk.Window) and root.get_visible():
+            if root.get_visible():
                 root.set_sensitive(False)
                 root.set_sensitive(True)
-                if focus is not None and focus.get_root() is root and focus.get_mapped():
-                    focus.grab_focus()
+            _rescue_focus(root, focus)
+            return False
+
+        def later():
+            _rescue_focus(root, focus)
             return False
         GLib.idle_add(settle)
+        GLib.timeout_add(250, later)
 
     def opened(_pop):
         root = popover.get_root()
-        popover._nausicaa_focus = root.get_focus() if isinstance(root, Gtk.Window) else None
+        f = root.get_focus() if isinstance(root, Gtk.Window) else None
+        # jamais un widget du menu lui-même (resté focus après une fermeture précédente)
+        if f is not None and (f is popover or f.is_ancestor(popover) or not f.get_mapped()):
+            f = None
+        popover._nausicaa_focus = f
 
     popover.connect("closed", closed)
     popover.connect("show", opened)
+    # clics et molette DANS le menu : arrêtés au menu. Il est l'enfant du widget qui l'ouvre (l'image) : sans ça,
+    # ils remontaient jusqu'à ses gestes — clic pour la pause, glisser, molette du volume (3e retour de Tof : le
+    # défaut disparaît en coupant « clic pour la pause »). Les entrées les ont déjà traités (phase bubble).
+    stop = Gtk.EventControllerLegacy(propagation_phase=Gtk.PropagationPhase.BUBBLE)
+    stop.connect("event", _stop_pointer)
+    popover.add_controller(stop)
+
+_STOPPED = {Gdk.EventType.BUTTON_PRESS, Gdk.EventType.BUTTON_RELEASE, Gdk.EventType.SCROLL,
+            Gdk.EventType.TOUCH_BEGIN, Gdk.EventType.TOUCH_UPDATE, Gdk.EventType.TOUCH_END,
+            Gdk.EventType.TOUCH_CANCEL}
+
+def _stop_pointer(controller, _event):
+    event = controller.get_current_event()          # le paramètre vaut None en Python
+    return event is not None and event.get_event_type() in _STOPPED
+
+def watch_focus(root: Gtk.Window):
+    """Filet, une fois par fenêtre : le focus qui arrive sur un widget non affiché (menu caché) en est retiré."""
+    if getattr(root, "_nausicaa_focus_watch", False):
+        return
+    root._nausicaa_focus_watch = True
+    pending = []
+
+    def check():
+        pending.clear()
+        _rescue_focus(root)
+        return False
+
+    def changed(*_):
+        if not pending and _focus_hidden(root):
+            pending.append(GLib.timeout_add(100, check))
+    root.connect("notify::focus-widget", changed)
 
 def settle_menu_button(button: Gtk.MenuButton):
     """Même remède pour un Gtk.MenuButton : son popover change à chaque set_menu_model (pistes de la vidéo)."""

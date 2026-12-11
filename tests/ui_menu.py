@@ -18,10 +18,12 @@ import tempfile
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CASES = [("audio", "Piste audio", "eng"), ("speed", "Vitesse", "× 1,5"), ("subs", "Sous-titres", "Aucun")]
+CASES = [("audio", "Piste audio", "eng|fre"), ("speed", "Vitesse", "× 1,5|Normale"), ("subs", "Sous-titres", "Aucun")]
+ROUNDS = int(os.environ.get("NAUSICAA_MENU_ROUNDS", "5"))              # vu chez Tof : à force de recommencer, le clavier finissait par se perdre
 
 
 def one(submenu: str, entry: str) -> list:
+    entries = entry.split("|")
     tmp = tempfile.mkdtemp(prefix="nausicaa-menu-")
     os.environ["HOME"] = os.path.join(tmp, "home")
     for var, sub in (("XDG_CONFIG_HOME", ".config"), ("XDG_DATA_HOME", ".local/share"),
@@ -92,38 +94,53 @@ def one(submenu: str, entry: str) -> list:
         cx, cy = screen_pos(pic)
         xdo("mousemove", str(cx), str(cy))
         yield 300
-        xdo("click", "3")
-        yield 600
-        pop = getattr(pic, "_nausicaa_popover", None)
-        if pop is None or not pop.get_visible():
-            errors.append("le clic droit n'ouvre pas le menu")
-            return
-        if not click_label(pop, tr(submenu)):
-            return
-        yield 600
-        if not click_label(pop, entry):
-            return
-        yield 800
-        if pop.get_visible():
-            errors.append("le menu reste ouvert après le choix")
-        playing = win.c.playing
-        xdo("key", "space")
-        yield 800
-        if win.c.playing == playing:
-            errors.append("Espace sans effet après le menu")
-        # souris ramenée au milieu de l'image en plusieurs pas, comme une vraie main
-        out = subprocess.run(["xdotool", "getmouselocation", "--shell"], capture_output=True, text=True).stdout
-        here = dict(line.split("=") for line in out.split())
-        mx, my = int(here["X"]), int(here["Y"])
-        for i in range(1, 9):
-            xdo("mousemove", str(mx + (cx - mx) * i // 8), str(my + (cy - my) * i // 8))
-            yield 30
-        yield 300
-        playing = win.c.playing
-        xdo("click", "1")
-        yield 900
-        if win.c.playing == playing:
-            errors.append("clic gauche sur l'image sans effet après le menu")
+        for rnd in range(ROUNDS):
+            xdo("mousemove", str(cx), str(cy))
+            yield 300
+            xdo("click", "3")
+            yield 600
+            pop = getattr(pic, "_nausicaa_popover", None)
+            if pop is None or not pop.get_visible():
+                errors.append(f"tour {rnd + 1} : le clic droit n'ouvre pas le menu")
+                return
+            before = win.c.playing
+            if not click_label(pop, tr(submenu)):
+                return
+            yield 600
+            if win.c.playing != before:
+                errors.append(f"tour {rnd + 1} : le clic sur « {tr(submenu)} » a aussi mis en pause / relancé")
+            before = win.c.playing
+            if not click_label(pop, entries[rnd % len(entries)]):
+                return
+            yield 800
+            if win.c.playing != before:
+                errors.append(f"tour {rnd + 1} : le clic sur l'entrée du menu a aussi mis en pause / relancé")
+            if pop.get_visible():
+                errors.append(f"tour {rnd + 1} : le menu reste ouvert après le choix")
+            focus = win.get_focus()
+            if focus is not None and (focus is pop or focus.is_ancestor(pop)):
+                errors.append(f"tour {rnd + 1} : focus resté dans le menu caché ({type(focus).__name__})")
+            playing = win.c.playing
+            xdo("key", "space")
+            yield 800
+            if win.c.playing == playing:
+                errors.append(f"tour {rnd + 1} : Espace sans effet après le menu")
+            # souris ramenée au milieu de l'image en plusieurs pas, comme une vraie main
+            out = subprocess.run(["xdotool", "getmouselocation", "--shell"], capture_output=True,
+                                 text=True).stdout
+            here = dict(line.split("=") for line in out.split())
+            mx, my = int(here["X"]), int(here["Y"])
+            for i in range(1, 9):
+                xdo("mousemove", str(mx + (cx - mx) * i // 8), str(my + (cy - my) * i // 8))
+                yield 30
+            yield 300
+            playing = win.c.playing
+            xdo("click", "1")
+            yield 900
+            if win.c.playing == playing:
+                errors.append(f"tour {rnd + 1} : clic gauche sur l'image sans effet après le menu")
+            if errors:
+                return
 
     def go(_app, _win):
         if state.get("started"):
@@ -166,7 +183,7 @@ if __name__ == "__main__":
         r = subprocess.run([sys.executable, os.path.abspath(__file__), submenu, entry], capture_output=True,
                            text=True, timeout=90)
         msgs = [line for line in r.stdout.splitlines() if line.startswith("  ")]
-        print(("✓ " if r.returncode == 0 else "✗ ") + f"menu de l'image → {submenu} → {entry}")
+        print(("✓ " if r.returncode == 0 else "✗ ") + f"menu de l'image → {submenu} → {entry} ({ROUNDS} fois)")
         for m in msgs:
             print(m)
         if r.returncode != 0:

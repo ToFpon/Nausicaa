@@ -234,15 +234,21 @@ tests, paquet.
   va chercher le fichier et les sous-titres), étape `caster` d'ui_smoke (AC3 → avertissement). PAS de vraie TV ici :
   essai chez Tof (TCL 50C711, Google TV).
 - Menus rendus à la fenêtre (vu chez Tof : après « Piste audio » / « Sous-titres » du clic droit sur l'image, plus
-  aucune touche, clic gauche à répéter, jusqu'à un clic droit) : GTK 4.14 ferme le menu PENDANT le relâchement du
-  bouton sur l'entrée ; la fenêtre garde comme cible du pointeur un widget du menu caché, et après un SOUS-MENU les
-  touches aussi y partent (vérifié : boutons et touches reçus par le popover caché ; le MenuButton des pistes avait
-  le même défaut côté clavier). `common.settle_after_menu` (menu fermé → fenêtre insensible puis sensible en idle,
-  focus d'avant rendu ; remède des boutons latéraux d'Odysseus) sur `popup_menu`, les menus de la bibliothèque et
-  les MenuButton (`settle_menu_button` : leur popover change à chaque set_menu_model). Reste : souris IMMOBILE
-  après le choix → le premier clic peut encore se perdre (cible repiquée au mouvement suivant). Testé :
-  `tests/ui_menu.py` (vrais clics xdotool, openbox ; Espace échoue sur l'ancien code). Essayés et écartés :
-  unrealize du menu (plantage), popup + popdown aussitôt (clics toujours perdus), menu ouvert au relâchement.
+  aucune touche, clic gauche à répéter, jusqu'à un clic droit ; trouvé par Tof : le défaut DISPARAÎT en coupant
+  « clic pour la pause »). Le menu est l'ENFANT du widget qui l'ouvre (l'image) : ses clics et sa molette
+  remontaient jusqu'aux gestes de l'image (clic = pause, glisser, molette du volume), qui s'emparaient d'une
+  séquence que le menu fermé ne terminait jamais. GTK 4.14 ferme aussi le menu PENDANT le relâchement du bouton :
+  la fenêtre gardait comme cible du pointeur et comme FOCUS clavier un widget du menu caché (son
+  GtkScrolledWindow) — vérifié sous Xvfb : boutons et touches reçus par le popover caché. Remèdes
+  (`common.settle_after_menu`, sur `popup_menu`, les menus de la bibliothèque et les MenuButton —
+  `settle_menu_button`, leur popover change à chaque set_menu_model) : clics / molette / toucher arrêtés AU MENU
+  (EventControllerLegacy en bubble, après les entrées) ; focus retiré d'un widget non affiché (rendu au widget
+  d'avant le menu, jamais un widget du menu ; tout de suite, en idle, 250 ms après, et filet `watch_focus` sur
+  notify::focus-widget) ; fenêtre insensible puis sensible (cible du pointeur repiquée au mouvement suivant). Et
+  l'image ignore clics et glisser pendant que son menu est ouvert et 0,4 s après sa fermeture
+  (`_picture_menu_busy`). Testé : `tests/ui_menu.py` (vrais clics xdotool, openbox, 5 tours par sous-menu ; Espace
+  échoue sur l'ancien code). Essayés et écartés : unrealize du menu (plantage), popup + popdown aussitôt, menu
+  ouvert au relâchement.
 - Fenêtre fermée maximisée : rouverte maximisée (`window_maximized`, `maximize()` avant l'affichage, comme
   Odysseus / Calypso) ; taille = `get_default_size()` (celle d'avant la maximisation ; `get_width()` perdait
   ~10 px à chaque ouverture sous openbox), aussi pour `_pip_saved`.

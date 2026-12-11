@@ -101,6 +101,7 @@ class MainWindow(Adw.ApplicationWindow):
             self.maximize()                      # avant l'affichage : ouverte directement maximisée
         self.set_size_request(480, 320)
         self._click_toggled = False
+        self._picture_menu_closed = 0
         self._flash_playing = None               # dernier état montré par le signe ⏸ / ▶ (None : rien encore)
         self._loaded_at = 0.0                    # ouverture d'un fichier : sa mise en route ne fait pas de signe
         self._opening = 0                        # ouvertures en cours : image noire, pas l'accueil
@@ -989,8 +990,23 @@ class MainWindow(Adw.ApplicationWindow):
         win.present()
 
     # -- souris --------------------------------------------------------------------------------
+    def _picture_menu_busy(self) -> bool:
+        """Menu de l'image ouvert, ou fermé il y a moins de 0,4 s : un clic qui arrive alors sur l'image vient du
+        menu (entrée choisie), pas de l'utilisateur sur la vidéo — jamais pris pour une pause ou un double-clic."""
+        pop = getattr(self.picture, "_nausicaa_popover", None)
+        if pop is not None and pop.get_visible():
+            return True
+        return GLib.get_monotonic_time() - self._picture_menu_closed < 400_000
+
+    def _on_picture_menu_closed(self, _pop):
+        self._picture_menu_closed = GLib.get_monotonic_time()
+
     def _on_click(self, gesture, n_press, _x, _y):
         if self.picture.get_visible_child_name() == "welcome":
+            return
+        if self._picture_menu_busy():
+            gesture.set_state(Gtk.EventSequenceState.DENIED)
+            self._click_toggled = False
             return
         if n_press == 1:
             self._click_toggled = False
@@ -1037,6 +1053,9 @@ class MainWindow(Adw.ApplicationWindow):
                                           if edge is not None else None)
 
     def _on_drag_begin(self, gesture, x, y):
+        if self._picture_menu_busy():
+            gesture.set_state(Gtk.EventSequenceState.DENIED)
+            return
         self._drag_start = (x, y)
         self._dragging_window = False
         if not self.pip:
@@ -1101,7 +1120,10 @@ class MainWindow(Adw.ApplicationWindow):
         more.append(tr("Capture de l'image"), "win.screenshot")
         more.append(tr("Afficher la file de lecture"), "win.playlist")
         menu.append_section(None, more)
-        popup_menu(self.picture, menu, x, y)
+        pop = popup_menu(self.picture, menu, x, y)
+        if not getattr(pop, "_nausicaa_closed_watch", False):
+            pop._nausicaa_closed_watch = True
+            pop.connect("closed", self._on_picture_menu_closed)
         gesture.set_state(Gtk.EventSequenceState.CLAIMED)
 
     def _on_wheel(self, _ctl, _dx, dy):
