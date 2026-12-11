@@ -1,3 +1,0 @@
-[D-BUS Service]
-Name=io.github.nausicaa.Nausicaa
-Exec=/usr/bin/nausicaa --gapplication-service

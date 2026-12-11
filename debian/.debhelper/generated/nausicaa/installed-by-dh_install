@@ -1,6 +1,0 @@
-./debian/bin/nausicaa
-./debian/io.github.nausicaa.Nausicaa.service
-./data/io.github.nausicaa.Nausicaa.desktop
-./data/io.github.nausicaa.Nausicaa.metainfo.xml
-./data/icons/hicolor/scalable/apps/io.github.nausicaa.Nausicaa.svg
-./data/icons/hicolor/symbolic/apps/io.github.nausicaa.Nausicaa-symbolic.svg
