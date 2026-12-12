@@ -245,6 +245,13 @@ class Player:
         except (SystemError, TypeError, AttributeError, RuntimeError):
             pass                                   # propriété absente (ao-volume sans sortie son…)
 
+    def set_option(self, name: str, value):
+        """OPTION de mpv (« options/<name> »), changée en marche : ytdl, script-opts…"""
+        try:
+            self.mpv[name] = value
+        except (SystemError, TypeError, AttributeError, RuntimeError, ValueError):
+            pass
+
     def select_track(self, kind: str, track_id):
         """kind : « aid », « sid » ; track_id : numéro de piste ou « no »."""
         self.set_property(kind, track_id)

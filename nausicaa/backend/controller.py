@@ -481,6 +481,15 @@ class Controller:
             frac = 0.0 if settings["muted"] else min(vol, 100) / 100
             threading.Thread(target=session.set_volume, args=(frac,), daemon=True).start()
 
+    def apply_ytdl(self):
+        """yt-dlp installé / mis à jour pendant que Nausicaa tourne : branché sur mpv sans redémarrer."""
+        from . import ytdl
+        opts = ytdl.mpv_options()
+        for name in ("script_opts", "ytdl_format", "ytdl_raw_options"):
+            if name in opts:
+                self.player.set_option(name.replace("_", "-"), opts[name])
+        self.player.set_option("ytdl", opts["ytdl"])
+
     def _on_setting(self, key, value):
         if key == "volume_max" and settings["volume"] > value:
             settings["volume"] = value                # plus d'amplification : retour à 100 %
@@ -598,13 +607,11 @@ class Controller:
             from . import ytdl
             message = tr("Cette adresse ne peut pas être lue.")
             if ytdl.is_web_page(item.path):
-                yt = ytdl.program()
-                if yt is None:
-                    message = tr("Pour lire YouTube et les sites de vidéos, Nausicaa a besoin de yt-dlp : installez "
-                                 "Phémios (il le tient à jour) ou le paquet yt-dlp.")
-                elif not ytdl.from_phemios(yt):
-                    message = tr("Cette page ne peut pas être lue. Le yt-dlp du système est peut-être trop "
-                                 "ancien : Phémios en installe un à jour, que Nausicaa utilise ensuite.")
+                where = ytdl.source()
+                if where == "none":
+                    message = tr("Pour lire YouTube et les sites de vidéos, Nausicaa a besoin de yt-dlp.")
+                elif where == "system":
+                    message = tr("Cette page ne peut pas être lue : le yt-dlp du système est sans doute trop ancien.")
         self.player.path = None
         self._emit("error", item, message)
         self._errors += 1

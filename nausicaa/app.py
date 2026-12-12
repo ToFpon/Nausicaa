@@ -34,6 +34,8 @@ class NausicaaApp(Adw.Application):
         self.controller = None
         self.window = None
         self._inhibit = 0
+        self._ytdl_busy = False
+        self.ytdl_listeners: list = []      # cb() : copie de yt-dlp installée / mise à jour (Préférences)
 
     def do_startup(self):
         Adw.Application.do_startup(self)
@@ -65,6 +67,7 @@ class NausicaaApp(Adw.Application):
         self._sync_mpris()
         from .settings import settings
         settings.connect(self._on_setting)
+        GLib.timeout_add_seconds(30, lambda: (self._ytdl_weekly(), False)[1])
 
     # -- MPRIS : panneau de GNOME, touches multimédia, casque Bluetooth --------------------------
     def _sync_mpris(self):
@@ -185,6 +188,68 @@ class NausicaaApp(Adw.Application):
         elif not playing and self._inhibit:
             self.uninhibit(self._inhibit)
             self._inhibit = 0
+
+    # -- yt-dlp de Nausicaa (YouTube et sites de vidéos ; backend/updater.py) ----------------------
+    def install_ytdlp(self, done=None, progress=None) -> bool:
+        """Installe / met à jour la copie de yt-dlp de Nausicaa (et deno s'il manque un moteur JavaScript), dans un
+        fil. `progress(quoi, fraction)` et `done(résultat, erreur)` : appelés dans le fil principal."""
+        if self._ytdl_busy:
+            return False
+        self._ytdl_busy = True
+        import threading
+        from .backend import updater
+
+        def report(what, frac):
+            if progress is not None:
+                GLib.idle_add(lambda: (progress(what, frac), False)[1])
+
+        def finished(res, err):
+            self._ytdl_busy = False
+            if err is None:
+                from .settings import settings
+                import time
+                settings["ytdl_last_check"] = time.time()
+                if self.controller is not None:
+                    self.controller.apply_ytdl()            # servi tout de suite, sans redémarrer
+                for cb in list(self.ytdl_listeners):        # Préférences : nouvelle version affichée
+                    cb()
+            if done is not None:
+                done(res, err)
+            return False
+
+        def work():
+            try:
+                res = updater.install_all(report)
+                GLib.idle_add(finished, res, None)
+            except Exception as e:                          # réseau, empreinte, disque : dit à l'utilisateur
+                GLib.idle_add(finished, None, e)
+        threading.Thread(target=work, daemon=True, name="nausicaa-ytdlp").start()
+        return True
+
+    @property
+    def ytdl_busy(self) -> bool:
+        return self._ytdl_busy
+
+    def _ytdl_weekly(self):
+        """Une fois par semaine, NOTRE copie seulement (celle de Phémios est tenue par Phémios, celle du système
+        n'est jamais touchée) : nouvelle version publiée → téléchargée, sans rien dire."""
+        import threading
+        import time
+        from .backend import updater, ytdl
+        from .settings import settings
+        if ytdl.source() != "own" or self._ytdl_busy:
+            return
+        if time.time() - float(settings["ytdl_last_check"] or 0) < 7 * 86400:
+            return
+
+        def work():
+            try:
+                newer = updater.latest_tag() != (ytdl.version() or "")
+            except Exception:                               # pas de réseau : on réessaiera au prochain lancement
+                return
+            GLib.idle_add(lambda: (self.install_ytdlp() if newer else
+                                   settings.__setitem__("ytdl_last_check", time.time()), False)[1])
+        threading.Thread(target=work, daemon=True, name="nausicaa-ytdlp-check").start()
 
     # -- fenêtres annexes ------------------------------------------------------------------------
     def _prefs(self):

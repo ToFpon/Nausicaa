@@ -259,19 +259,28 @@ tests, paquet.
   `preferences_et_raccourcis` d'ui_smoke.
 - YouTube et sites de vidéos (« Ouvrir une adresse », Ctrl+U ; demande de Tof : YouTube refusé, « Ce fichier ne
   peut pas être lu ») : mpv lit ces pages par son script intégré ytdl_hook (marche avec la libmpv), que Nausicaa
-  coupait (`ytdl=False`). `backend/ytdl.py` : `mpv_options` rallume `ytdl` avec le meilleur yt-dlp —
-  la copie de PHÉMIOS (`$XDG_DATA_HOME/phemios/bin/yt-dlp`, zipapp exécutable, tenue à jour par Phémios) d'abord,
-  sinon celui du système (Ubuntu 24.04 : 2024.04, souvent cassé par YouTube) — par `script-opts=ytdl_hook-ytdl_path=`,
-  `ytdl-format` plafonné à 1080p, `ytdl-raw-options` : `no-playlist` (la file, c'est Nausicaa) et, pour la copie de
-  Phémios SEULEMENT, `js-runtimes=deno:…` (moteur JavaScript exigé par YouTube : deno de Phémios, sinon deno / node
-  ≥ 20 / bun ; l'option n'existe que depuis yt-dlp 2025.11 — l'ancien refuserait de démarrer). Titre annoncé
-  (media-title, après « watch ») → `Item.title` (`auto_title`, retenu dans la file : « Reprendre » montre le titre,
-  plus l'adresse). Échec : « Cette adresse ne peut pas être lue », et pour une page web sans yt-dlp → installer
-  Phémios ou yt-dlp ; avec celui du système → peut-être trop ancien, Phémios en installe un à jour. Clic droit de
+  coupait (`ytdl=False`). `backend/ytdl.py` : `mpv_options` rallume `ytdl` avec le meilleur yt-dlp, dans l'ordre :
+  copie de PHÉMIOS (`$XDG_DATA_HOME/phemios/bin`), copie de NAUSICAA (`$XDG_DATA_HOME/nausicaa/bin`), celui du
+  système (Ubuntu 24.04 : 2024.04, souvent cassé par YouTube) — par `script-opts=ytdl_hook-ytdl_path=`,
+  `ytdl-format` plafonné à 1080p, `ytdl-raw-options` : `no-playlist` (la file, c'est Nausicaa) et, pour une copie
+  tenue à jour SEULEMENT (Phémios, Nausicaa : `up_to_date`), `js-runtimes=deno:…` (moteur JavaScript exigé par
+  YouTube : deno de Phémios, puis de Nausicaa, sinon deno / node ≥ 20 / bun ; l'option n'existe que depuis yt-dlp
+  2025.11 — l'ancien refuserait de démarrer). Copie de Nausicaa (2e demande de Tof : « sans Phémios, un repli
+  bancal ») : `backend/updater.py`, repris de Phémios (binaires officiels de GitHub, SHA-256 vérifié, nom caché +
+  fsync + os.replace ; yt-dlp ~3 Mo, deno ~40 Mo à télécharger / ~100 Mo posé, seulement s'il n'y a aucun moteur
+  JavaScript). JAMAIS téléchargée toute seule : Préférences → Général → « YouTube et sites de vidéos » (lequel
+  sert + version lue dans un fil, bouton Installer / Mettre à jour, caché avec Phémios) ou bouton « Installer
+  yt-dlp » du message d'erreur (page web, yt-dlp absent ou du système ; la page est relancée après). Ensuite
+  vérifiée chaque semaine (`app._ytdl_weekly`, 30 s après le démarrage, réglage `ytdl_last_check`, NOTRE copie
+  seulement). Installée en marche : `Controller.apply_ytdl` → options de mpv changées sans redémarrer
+  (`Player.set_option`, `options/…` : vérifié avec la libmpv). Titre annoncé (media-title, après « watch ») →
+  `Item.title` (`auto_title`, retenu dans la file : « Reprendre » montre le titre, plus l'adresse). Échec : « Cette
+  adresse ne peut pas être lue » / « … a besoin de yt-dlp » / « … du système sans doute trop ancien ». Clic droit de
   l'ACCUEIL : son propre menu (`_welcome_menu` : ouvrir des vidéos / un dossier / une adresse, file), plus « Pause »
   ni les pistes ; « Ouvrir une adresse… » aussi dans celui de l'image. Testé : `test_ytdl` (vrai mpv + yt-dlp du
-  système sur une page servie en local, extracteur « generic » ; YouTube refuse le bac à sable), étape
-  `reprendre_la_file` d'ui_smoke (menus). Essai YouTube réel : chez Tof.
+  système sur une page servie en local, extracteur « generic » ; installateur contre un faux GitHub ; ordre
+  Phémios > Nausicaa > système ; branchement en marche ; YouTube refuse le bac à sable), ui_smoke (menus,
+  Préférences). Essai YouTube réel : chez Tof.
 - Fenêtre fermée maximisée : rouverte maximisée (`window_maximized`, `maximize()` avant l'affichage, comme
   Odysseus / Calypso) ; taille = `get_default_size()` (celle d'avant la maximisation ; `get_width()` perdait
   ~10 px à chaque ouverture sous openbox), aussi pour `_pip_saved`.

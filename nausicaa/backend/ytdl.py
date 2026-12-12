@@ -1,12 +1,14 @@
 """YouTube et les sites de vidéos par yt-dlp (demande de Tof : « Ouvrir une adresse » refusait YouTube).
 
 mpv sait lire ces pages par son script intégré ytdl_hook, qui appelle yt-dlp : Nausicaa le coupait (ytdl=False).
-Ici, on le rallume avec le MEILLEUR yt-dlp disponible :
-- la copie de Phémios (`~/.local/share/phemios/bin/yt-dlp`), tenue à jour par Phémios — celle d'apt est figée et
-  YouTube la casse vite (2024.04.09 dans Ubuntu 24.04) ;
-- sinon celui du système.
-YouTube demande aussi un moteur JavaScript à yt-dlp (≥ 2025.11) : le deno de Phémios, sinon deno / node ≥ 20 / bun
-du système (le node d'Ubuntu 24.04, 18, est trop vieux) — même choix que Phémios.
+Ici, on le rallume avec le MEILLEUR yt-dlp disponible, dans cet ordre :
+1. la copie de Phémios (`~/.local/share/phemios/bin/yt-dlp`), tenue à jour par Phémios ;
+2. la copie de Nausicaa (`~/.local/share/nausicaa/bin/yt-dlp`), installée depuis les Préférences ou le message
+   d'erreur, mise à jour chaque semaine (`updater.py`) — demande de Tof : sans Phémios, le repli sur le yt-dlp
+   d'Ubuntu 24.04 (2024.04) est bancal, YouTube le casse vite ;
+3. celui du système.
+YouTube demande aussi un moteur JavaScript à yt-dlp (≥ 2025.11) : deno de Phémios, puis de Nausicaa, sinon deno /
+node ≥ 20 / bun du système (le node d'Ubuntu 24.04, 18, est trop vieux) — même choix que Phémios.
 Qualité plafonnée à 1080p (une 4K en VP9 / AV1 par le processeur saccade sur bien des PC).
 """
 
@@ -21,24 +23,62 @@ from typing import Optional
 FORMAT = "bv*[height<=1080]+ba/b[height<=1080]/bv*+ba/b"
 
 
-def _phemios_bin() -> str:
-    base = os.environ.get("XDG_DATA_HOME") or os.path.join(os.path.expanduser("~"), ".local", "share")
-    return os.path.join(base, "phemios", "bin")
+def _data_home() -> str:
+    return os.environ.get("XDG_DATA_HOME") or os.path.join(os.path.expanduser("~"), ".local", "share")
+
+
+def phemios_bin() -> str:
+    return os.path.join(_data_home(), "phemios", "bin")
+
+
+def own_bin() -> str:
+    """Dossier des copies de Nausicaa."""
+    return os.path.join(_data_home(), "nausicaa", "bin")
+
+
+def _exe(path: str) -> Optional[str]:
+    return path if os.path.isfile(path) and os.access(path, os.X_OK) else None
 
 
 def program() -> Optional[str]:
     """Chemin de yt-dlp (exécutable), ou None."""
     forced = os.environ.get("NAUSICAA_YTDLP")                 # tests
     if forced:
-        return forced if os.access(forced, os.X_OK) else None
-    own = os.path.join(_phemios_bin(), "yt-dlp")
-    if os.path.isfile(own) and os.access(own, os.X_OK):
-        return own
-    return shutil.which("yt-dlp")
+        return _exe(forced)
+    return (_exe(os.path.join(phemios_bin(), "yt-dlp")) or _exe(os.path.join(own_bin(), "yt-dlp"))
+            or shutil.which("yt-dlp"))
 
 
-def from_phemios(path: Optional[str]) -> bool:
-    return bool(path) and os.path.dirname(path) == _phemios_bin()
+def source(path: Optional[str] = None) -> str:
+    """« phemios », « own » (copie de Nausicaa), « system », « none »."""
+    path = program() if path is None else path
+    if not path:
+        return "none"
+    folder = os.path.dirname(path)
+    if folder == phemios_bin():
+        return "phemios"
+    if folder == own_bin():
+        return "own"
+    return "system"
+
+
+def up_to_date(path: Optional[str]) -> bool:
+    """Copie tenue à jour (Phémios ou Nausicaa) : on lui passe les options récentes (--js-runtimes)."""
+    return source(path) in ("phemios", "own") or bool(os.environ.get("NAUSICAA_YTDLP_JS"))
+
+
+def version(path: Optional[str] = None) -> Optional[str]:
+    """Version de yt-dlp (le lance : à appeler dans un fil)."""
+    path = program() if path is None else path
+    if not path:
+        return None
+    try:
+        r = subprocess.run([path, "--version"], capture_output=True, text=True, timeout=30,
+                           stdin=subprocess.DEVNULL)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    out = r.stdout.strip().splitlines()
+    return out[-1] if r.returncode == 0 and out else None
 
 
 def _node_major(path: str) -> int:
@@ -53,9 +93,10 @@ def _node_major(path: str) -> int:
 
 def js_runtime() -> tuple[str, str]:
     """(nom, chemin) du moteur JavaScript pour yt-dlp, ou ("", "")."""
-    own = os.path.join(_phemios_bin(), "deno")
-    if os.path.isfile(own) and os.access(own, os.X_OK):
-        return "deno", own
+    for folder in (phemios_bin(), own_bin()):
+        own = _exe(os.path.join(folder, "deno"))
+        if own:
+            return "deno", own
     for name in ("deno", "node", "nodejs", "bun"):
         p = shutil.which(name)
         if not p or "," in p:
@@ -74,8 +115,9 @@ def mpv_options() -> dict:
     opts = {"ytdl": True, "script_opts": f"ytdl_hook-ytdl_path={path}", "ytdl_format": FORMAT}
     raw = ["no-playlist="]                         # une vidéo : la file, c'est Nausicaa (pas celle de mpv)
     # --js-runtimes n'existe que depuis yt-dlp 2025.11 : celui d'Ubuntu 24.04 (2024.04) refuserait de démarrer.
-    # Seulement pour la copie de Phémios, toujours à jour (sa version n'est pas connue sans le lancer).
-    name, js = js_runtime() if from_phemios(path) or os.environ.get("NAUSICAA_YTDLP_JS") else ("", "")
+    # Seulement pour une copie tenue à jour (Phémios, Nausicaa) : la version du système n'est pas connue sans
+    # le lancer.
+    name, js = js_runtime() if up_to_date(path) else ("", "")
     if name:
         raw.append(f"js-runtimes={name}:{js}")
     opts["ytdl_raw_options"] = ",".join(raw)

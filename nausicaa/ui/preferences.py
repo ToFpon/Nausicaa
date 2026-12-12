@@ -105,9 +105,85 @@ class PreferencesWindow(Adw.PreferencesWindow):
             row.connect("apply", lambda r, key=key: settings.__setitem__(key, r.get_text().strip()))
             langs.add(row)
         page.add(langs)
+        page.add(self._ytdl_group())
         page.add(self._library_group())
         page.add(self._tmdb_group())
         return page
+
+    def _ytdl_group(self) -> Adw.PreferencesGroup:
+        """yt-dlp pour YouTube et les sites de vidéos (backend/ytdl.py, updater.py) : lequel sert, sa version, et
+        la copie de Nausicaa à installer / mettre à jour (demande de Tof : sans Phémios, celui d'Ubuntu est bancal)."""
+        from ..backend import updater
+        group = Adw.PreferencesGroup(
+            title=tr("YouTube et sites de vidéos"),
+            description=tr("Nausicaa les lit avec yt-dlp (« Ouvrir une adresse », Ctrl+U). Sa copie : environ {0}, "
+                           "plus deno ({1} à télécharger) s'il manque un moteur JavaScript, mise à jour chaque "
+                           "semaine. Avec Phémios installé, ses outils servent : rien à télécharger.").format(
+                               updater.YTDLP_SIZE, updater.DENO_SIZE))
+        self.ytdl_row = Adw.ActionRow(title="yt-dlp")
+        self.ytdl_row.set_subtitle_lines(0)
+        self.ytdl_button = Gtk.Button(valign=Gtk.Align.CENTER)
+        self.ytdl_button.connect("clicked", lambda *_: self._install_ytdlp())
+        self.ytdl_row.add_suffix(self.ytdl_button)
+        group.add(self.ytdl_row)
+        self._ytdl_seq = 0
+        app = Gtk.Application.get_default()
+        if app is not None and hasattr(app, "ytdl_listeners"):
+            app.ytdl_listeners.append(self._sync_ytdl)
+            self.connect("close-request", lambda *_: self._drop_ytdl_listener(app) or False)
+        self._sync_ytdl()
+        return group
+
+    def _drop_ytdl_listener(self, app):
+        if self._sync_ytdl in app.ytdl_listeners:
+            app.ytdl_listeners.remove(self._sync_ytdl)
+
+    def _sync_ytdl(self):
+        """État affiché ; la version est lue dans un fil (lancer yt-dlp prend un instant)."""
+        import threading
+        from gi.repository import GLib
+        from ..backend import ytdl
+        where = ytdl.source()
+        app = Gtk.Application.get_default()
+        busy = bool(getattr(app, "ytdl_busy", False))
+        self.ytdl_button.set_visible(where != "phemios")
+        self.ytdl_button.set_label(tr("Mettre à jour") if where == "own" else tr("Installer"))
+        self.ytdl_button.set_sensitive(not busy)
+        if where == "none":
+            self.ytdl_row.set_subtitle(tr("Absent : YouTube et les sites de vidéos ne peuvent pas être lus"))
+            return
+        if not busy:
+            self.ytdl_row.set_subtitle(tr("Version…"))
+        self._ytdl_seq += 1
+        seq = self._ytdl_seq
+
+        def show(v):
+            if seq != self._ytdl_seq or busy:
+                return False
+            v = v or "?"
+            self.ytdl_row.set_subtitle({
+                "phemios": tr("Celui de Phémios, version {0} (tenu à jour par Phémios)"),
+                "own": tr("Copie de Nausicaa, version {0} (mise à jour chaque semaine)"),
+                "system": tr("Celui du système, version {0} : souvent trop ancien pour YouTube"),
+            }[where].format(v))
+            return False
+        threading.Thread(target=lambda: GLib.idle_add(show, ytdl.version()), daemon=True).start()
+
+    def _install_ytdlp(self):
+        app = Gtk.Application.get_default()
+        if app is None or not hasattr(app, "install_ytdlp"):
+            return
+
+        def progress(what, frac):
+            self.ytdl_row.set_subtitle(tr("Téléchargement de {0}… {1} %").format(what, int(frac * 100)))
+
+        def done(res, err):
+            if err is not None:
+                self.ytdl_row.set_subtitle(tr("Installation de yt-dlp impossible : {0}").format(err))
+                self.ytdl_button.set_sensitive(True)
+        if app.install_ytdlp(done, progress):
+            self.ytdl_button.set_sensitive(False)
+            self.ytdl_row.set_subtitle(tr("Installation de yt-dlp…"))
 
     def _subtitles_group(self) -> Adw.PreferencesGroup:
         """Taille et couleur des sous-titres (demande de Tof), appliquées tout de suite à la vidéo en cours."""

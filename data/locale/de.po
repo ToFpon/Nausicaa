@@ -16,23 +16,23 @@ msgstr "Version anzeigen"
 msgid "Ajouter à la file au lieu de la remplacer"
 msgstr "Zur Wiedergabeliste hinzufügen, statt sie zu ersetzen"
 
-#: nausicaa/app.py:205
+#: nausicaa/app.py:270
 msgid "Inspiré de"
 msgstr "Inspiriert von"
 
-#: nausicaa/app.py:206
+#: nausicaa/app.py:271
 msgid "Moteurs"
 msgstr "Engines"
 
-#: nausicaa/app.py:208
+#: nausicaa/app.py:273
 msgid "Affiches"
 msgstr "Plakate"
 
-#: nausicaa/app.py:209
+#: nausicaa/app.py:274
 msgid "Remerciements"
 msgstr "Besonderer Dank"
 
-#: nausicaa/app.py:212
+#: nausicaa/app.py:277
 msgid ""
 "Affiches (en option) : ce produit utilise l'API de TMDB mais n'est ni "
 "approuvé ni certifié par TMDB. https://www.themoviedb.org"
@@ -40,11 +40,11 @@ msgstr ""
 "Plakate (optional): Dieses Produkt verwendet die TMDB-API, ist aber nicht "
 "von TMDB unterstützt oder zertifiziert. https://www.themoviedb.org"
 
-#: nausicaa/app.py:184
+#: nausicaa/app.py:187
 msgid "Lecture d'une vidéo"
 msgstr "Video wird abgespielt"
 
-#: nausicaa/app.py:200
+#: nausicaa/app.py:265
 msgid "Un petit lecteur vidéo pour GNOME, qui lit vos vidéos et rien d'autre."
 msgstr ""
 "Ein kleiner Videoplayer für GNOME, der Ihre Videos abspielt, und sonst "
@@ -60,15 +60,15 @@ msgstr ""
 "„{0}“ antwortet nicht (Fernseher ausgeschaltet, anderes Netzwerk oder "
 "Firewall)"
 
-#: nausicaa/backend/controller.py:594
+#: nausicaa/backend/controller.py:603
 msgid "Ce fichier ne peut pas être lu."
 msgstr "Diese Datei kann nicht abgespielt werden."
 
-#: nausicaa/backend/controller.py:596
+#: nausicaa/backend/controller.py:605
 msgid "Le fichier n'existe plus."
 msgstr "Die Datei existiert nicht mehr."
 
-#: nausicaa/backend/controller.py:599
+#: nausicaa/backend/controller.py:608
 msgid "Cette adresse ne peut pas être lue."
 msgstr "Diese Adresse kann nicht abgespielt werden."
 
@@ -80,17 +80,17 @@ msgstr "Streamen fehlgeschlagen: {0}"
 msgid "La TV ne peut pas lire ce fichier."
 msgstr "Der Fernseher kann diese Datei nicht abspielen."
 
-#: nausicaa/backend/controller.py:603
-msgid ""
-"Pour lire YouTube et les sites de vidéos, Nausicaa a besoin de yt-dlp : "
-"installez Phémios (il le tient à jour) ou le paquet yt-dlp."
-msgstr "Für YouTube und Videoseiten braucht Nausicaa yt-dlp: Installieren Sie Phémios (es hält yt-dlp aktuell) oder das Paket yt-dlp."
+#: nausicaa/backend/controller.py:612
+msgid "Pour lire YouTube et les sites de vidéos, Nausicaa a besoin de yt-dlp."
+msgstr "Für YouTube und Videoseiten braucht Nausicaa yt-dlp."
 
-#: nausicaa/backend/controller.py:606
+#: nausicaa/backend/controller.py:614
 msgid ""
-"Cette page ne peut pas être lue. Le yt-dlp du système est peut-être trop "
-"ancien : Phémios en installe un à jour, que Nausicaa utilise ensuite."
-msgstr "Diese Seite kann nicht abgespielt werden. Das yt-dlp des Systems ist vielleicht zu alt: Phémios installiert ein aktuelles, das Nausicaa dann verwendet."
+"Cette page ne peut pas être lue : le yt-dlp du système est sans doute trop "
+"ancien."
+msgstr ""
+"Diese Seite kann nicht abgespielt werden: Das yt-dlp des Systems ist "
+"vermutlich zu alt."
 
 #: nausicaa/features.py:25
 msgid "Clic pour mettre en pause"
@@ -232,7 +232,7 @@ msgstr ""
 "Einstellungen → Allgemein wählen; Plakate liegen neben den Videos oder "
 "werden aus den Videos selbst genommen, ohne Internet"
 
-#: nausicaa/features.py:66 nausicaa/ui/preferences.py:158
+#: nausicaa/features.py:66 nausicaa/ui/preferences.py:234
 msgid "Affiches de TMDB"
 msgstr "Plakate von TMDB"
 
@@ -321,8 +321,8 @@ msgstr "Ton {0}"
 msgid "Image {0}"
 msgstr "Bild {0}"
 
-#: nausicaa/ui/cast_ui.py:93 nausicaa/ui/window.py:1497
-#: nausicaa/ui/window.py:1423
+#: nausicaa/ui/cast_ui.py:93 nausicaa/ui/window.py:1519
+#: nausicaa/ui/window.py:1445
 msgid "Lecture sur « {0} »"
 msgstr "Wiedergabe auf „{0}“"
 
@@ -381,12 +381,12 @@ msgid "Suivant"
 msgstr "Weiter"
 
 #: nausicaa/ui/controls.py:104 nausicaa/ui/shortcuts.py:36
-#: nausicaa/ui/window.py:486 nausicaa/ui/window.py:850
+#: nausicaa/ui/window.py:486 nausicaa/ui/window.py:864
 msgid "Image dans l'image"
 msgstr "Bild im Bild"
 
 #: nausicaa/ui/controls.py:106 nausicaa/ui/shortcuts.py:33
-#: nausicaa/ui/window.py:1258 nausicaa/ui/window.py:1129
+#: nausicaa/ui/window.py:1272 nausicaa/ui/window.py:1143
 msgid "Plein écran"
 msgstr "Vollbild"
 
@@ -411,8 +411,8 @@ msgstr "Tonspuren und Untertitel"
 msgid "File de lecture"
 msgstr "Wiedergabeliste"
 
-#: nausicaa/ui/controls.py:175 nausicaa/ui/window.py:1127
-#: nausicaa/ui/window.py:1529
+#: nausicaa/ui/controls.py:175 nausicaa/ui/window.py:1141
+#: nausicaa/ui/window.py:1551
 msgid "Pause"
 msgstr "Pause"
 
@@ -432,12 +432,12 @@ msgstr "Bild wählen"
 msgid "reste {0}"
 msgstr "noch {0}"
 
-#: nausicaa/ui/library.py:154 nausicaa/ui/preferences.py:141
+#: nausicaa/ui/library.py:154 nausicaa/ui/preferences.py:217
 msgid "Bibliothèque"
 msgstr "Mediathek"
 
 #: nausicaa/ui/library.py:159 nausicaa/ui/window.py:481
-#: nausicaa/ui/window.py:1115 nausicaa/ui/window.py:1143
+#: nausicaa/ui/window.py:1129 nausicaa/ui/window.py:1157
 msgid "Ouvrir des vidéos…"
 msgstr "Videos öffnen …"
 
@@ -623,31 +623,31 @@ msgstr[1] "{0} Videos zur Wiedergabeliste hinzugefügt"
 msgid "Style"
 msgstr "Stil"
 
-#: nausicaa/ui/preferences.py:119
+#: nausicaa/ui/preferences.py:195
 msgid "Blanc"
 msgstr "Weiß"
 
-#: nausicaa/ui/preferences.py:119
+#: nausicaa/ui/preferences.py:195
 msgid "Jaune"
 msgstr "Gelb"
 
-#: nausicaa/ui/preferences.py:119
+#: nausicaa/ui/preferences.py:195
 msgid "Cyan"
 msgstr "Cyan"
 
-#: nausicaa/ui/preferences.py:119
+#: nausicaa/ui/preferences.py:195
 msgid "Vert"
 msgstr "Grün"
 
-#: nausicaa/ui/preferences.py:120
+#: nausicaa/ui/preferences.py:196
 msgid "Gris clair"
 msgstr "Hellgrau"
 
-#: nausicaa/ui/preferences.py:123
+#: nausicaa/ui/preferences.py:199
 msgid "Couleur"
 msgstr "Farbe"
 
-#: nausicaa/ui/preferences.py:124
+#: nausicaa/ui/preferences.py:200
 msgid ""
 "Sous-titres en texte (.srt, .vtt…) ; les sous-titres stylés (.ass) gardent "
 "leurs couleurs"
@@ -655,7 +655,7 @@ msgstr ""
 "Textuntertitel (.srt, .vtt…); formatierte Untertitel (.ass) behalten ihre "
 "Farben"
 
-#: nausicaa/ui/preferences.py:198
+#: nausicaa/ui/preferences.py:274
 msgid "Ajouter un dossier à la bibliothèque"
 msgstr "Ordner zur Mediathek hinzufügen"
 
@@ -776,20 +776,44 @@ msgstr ""
 "Sprachcodes durch Kommas getrennt, nach Vorliebe geordnet (zum Beispiel „de,"
 "ger,deu,en“). Leer: die Wahl der Datei."
 
-#: nausicaa/ui/preferences.py:103 nausicaa/ui/window.py:1331
+#: nausicaa/ui/preferences.py:103 nausicaa/ui/window.py:1345
 msgid "Piste audio"
 msgstr "Tonspur"
 
-#: nausicaa/ui/preferences.py:103 nausicaa/ui/preferences.py:115
-#: nausicaa/ui/window.py:1339 nausicaa/ui/window.py:738
+#: nausicaa/ui/preferences.py:103 nausicaa/ui/preferences.py:191
+#: nausicaa/ui/window.py:1353 nausicaa/ui/window.py:752
 msgid "Sous-titres"
 msgstr "Untertitel"
 
-#: nausicaa/ui/preferences.py:116
+#: nausicaa/ui/preferences.py:118
+msgid "YouTube et sites de vidéos"
+msgstr "YouTube und Videoseiten"
+
+#: nausicaa/ui/preferences.py:150
+msgid "Mettre à jour"
+msgstr "Aktualisieren"
+
+#: nausicaa/ui/preferences.py:150
+msgid "Installer"
+msgstr "Installieren"
+
+#: nausicaa/ui/preferences.py:153
+msgid "Absent : YouTube et les sites de vidéos ne peuvent pas être lus"
+msgstr "Fehlt: YouTube und Videoseiten können nicht abgespielt werden"
+
+#: nausicaa/ui/preferences.py:156
+msgid "Version…"
+msgstr "Version …"
+
+#: nausicaa/ui/preferences.py:186 nausicaa/ui/window.py:744
+msgid "Installation de yt-dlp…"
+msgstr "yt-dlp wird installiert …"
+
+#: nausicaa/ui/preferences.py:192
 msgid "Taille"
 msgstr "Größe"
 
-#: nausicaa/ui/preferences.py:142
+#: nausicaa/ui/preferences.py:218
 msgid ""
 "Dossiers montrés sur l'accueil quand la fonctionnalité « Bibliothèque sur "
 "l'accueil » est active. Séries : un dossier par saison (« Série saison 1 »…) "
@@ -799,11 +823,11 @@ msgstr ""
 "auf der Startseite“ aktiv ist. Serien: ein Ordner pro Staffel („Serie "
 "Staffel 1“ …) oder pro Serie."
 
-#: nausicaa/ui/preferences.py:145
+#: nausicaa/ui/preferences.py:221
 msgid "Ajouter un dossier…"
 msgstr "Ordner hinzufügen …"
 
-#: nausicaa/ui/preferences.py:159
+#: nausicaa/ui/preferences.py:235
 msgid ""
 "Avec la fonctionnalité « Affiches de TMDB » : créez un compte gratuit sur "
 "themoviedb.org, puis copiez ici votre clé d'API (ou votre jeton de lecture). "
@@ -814,19 +838,19 @@ msgstr ""
 "einfügen. Dieses Produkt verwendet die TMDB-API, ist aber nicht von TMDB "
 "unterstützt oder zertifiziert."
 
-#: nausicaa/ui/preferences.py:162
+#: nausicaa/ui/preferences.py:238
 msgid "Obtenir une clé"
 msgstr "Schlüssel holen"
 
-#: nausicaa/ui/preferences.py:164
+#: nausicaa/ui/preferences.py:240
 msgid "Clé d'API TMDB"
 msgstr "TMDB-API-Schlüssel"
 
-#: nausicaa/ui/preferences.py:205
+#: nausicaa/ui/preferences.py:281
 msgid "Fonctionnalités"
 msgstr "Funktionen"
 
-#: nausicaa/ui/preferences.py:207
+#: nausicaa/ui/preferences.py:283
 msgid ""
 "Chaque fonctionnalité s'active ou se coupe tout de suite, sans redémarrer "
 "Nausicaa"
@@ -850,13 +874,13 @@ msgstr "„Nächste Folge“ anbieten"
 msgid "Passer tout seul"
 msgstr "Automatisch überspringen"
 
-#: nausicaa/ui/preferences.py:136
+#: nausicaa/ui/preferences.py:212
 msgid "Coupés pour {0} TV (« Ne plus prévenir »)"
 msgid_plural "Coupés pour {0} TV (« Ne plus prévenir »)"
 msgstr[0] "Für {0} Fernseher ausgeschaltet („Nicht mehr warnen“)"
 msgstr[1] "Für {0} Fernseher ausgeschaltet („Nicht mehr warnen“)"
 
-#: nausicaa/ui/preferences.py:185
+#: nausicaa/ui/preferences.py:261
 msgid "Par défaut"
 msgstr "Standard"
 
@@ -868,7 +892,23 @@ msgstr "{0} ist nicht installiert (aus dem Quellcode gestartet)"
 msgid "Désactivé"
 msgstr "Aus"
 
-#: nausicaa/ui/preferences.py:180
+#: nausicaa/ui/preferences.py:119
+msgid ""
+"Nausicaa les lit avec yt-dlp (« Ouvrir une adresse », Ctrl+U). Sa copie : "
+"environ {0}, plus deno ({1} à télécharger) s'il manque un moteur JavaScript, "
+"mise à jour chaque semaine. Avec Phémios installé, ses outils servent : rien "
+"à télécharger."
+msgstr ""
+"Nausicaa spielt sie mit yt-dlp ab („Adresse öffnen“, Strg+U). Eigene Kopie: "
+"etwa {0}, dazu deno ({1} Download), falls keine JavaScript-Engine vorhanden "
+"ist; wöchentlich aktualisiert. Ist Phémios installiert, werden dessen "
+"Werkzeuge genutzt: kein Download nötig."
+
+#: nausicaa/ui/preferences.py:178
+msgid "Téléchargement de {0}… {1} %"
+msgstr "{0} wird heruntergeladen … {1} %"
+
+#: nausicaa/ui/preferences.py:256
 msgid "Retirer de la bibliothèque"
 msgstr "Aus der Mediathek entfernen"
 
@@ -878,7 +918,23 @@ msgid_plural "{0} secondes"
 msgstr[0] "{0} Sekunde"
 msgstr[1] "{0} Sekunden"
 
-#: nausicaa/ui/preferences.py:117
+#: nausicaa/ui/preferences.py:182 nausicaa/ui/window.py:738
+msgid "Installation de yt-dlp impossible : {0}"
+msgstr "yt-dlp konnte nicht installiert werden: {0}"
+
+#: nausicaa/ui/preferences.py:165
+msgid "Celui de Phémios, version {0} (tenu à jour par Phémios)"
+msgstr "Von Phémios, Version {0} (von Phémios aktuell gehalten)"
+
+#: nausicaa/ui/preferences.py:166
+msgid "Copie de Nausicaa, version {0} (mise à jour chaque semaine)"
+msgstr "Kopie von Nausicaa, Version {0} (wöchentlich aktualisiert)"
+
+#: nausicaa/ui/preferences.py:167
+msgid "Celui du système, version {0} : souvent trop ancien pour YouTube"
+msgstr "Vom System, Version {0}: für YouTube oft zu alt"
+
+#: nausicaa/ui/preferences.py:193
 msgid "{0} % (normale)"
 msgstr "{0} % (normal)"
 
@@ -914,7 +970,7 @@ msgstr "Nächstes / vorheriges Bild (in der Pause)"
 msgid "Vidéo suivante / précédente"
 msgstr "Nächstes / vorheriges Video"
 
-#: nausicaa/ui/shortcuts.py:24 nausicaa/ui/window.py:1137
+#: nausicaa/ui/shortcuts.py:24 nausicaa/ui/window.py:1151
 msgid "Le générique commence ici"
 msgstr "Der Abspann beginnt hier"
 
@@ -927,17 +983,17 @@ msgid "Afficher / masquer les sous-titres"
 msgstr "Untertitel ein- / ausblenden"
 
 #: nausicaa/ui/shortcuts.py:30 nausicaa/ui/window.py:487
-#: nausicaa/ui/window.py:1145
+#: nausicaa/ui/window.py:1159
 msgid "Capture de l'image"
 msgstr "Bildschirmfoto"
 
-#: nausicaa/ui/shortcuts.py:34 nausicaa/ui/window.py:1258
-#: nausicaa/ui/window.py:1129
+#: nausicaa/ui/shortcuts.py:34 nausicaa/ui/window.py:1272
+#: nausicaa/ui/window.py:1143
 msgid "Quitter le plein écran"
 msgstr "Vollbild verlassen"
 
 #: nausicaa/ui/shortcuts.py:35 nausicaa/ui/window.py:488
-#: nausicaa/ui/window.py:1120 nausicaa/ui/window.py:1146
+#: nausicaa/ui/window.py:1134 nausicaa/ui/window.py:1160
 msgid "Afficher la file de lecture"
 msgstr "Wiedergabeliste anzeigen"
 
@@ -946,7 +1002,7 @@ msgstr "Wiedergabeliste anzeigen"
 msgid "Ouvrir des vidéos"
 msgstr "Videos öffnen"
 
-#: nausicaa/ui/shortcuts.py:38 nausicaa/ui/window.py:1142
+#: nausicaa/ui/shortcuts.py:38 nausicaa/ui/window.py:1156
 #: nausicaa/ui/window.py:165
 msgid "Revenir à l'accueil"
 msgstr "Zurück zur Startseite"
@@ -987,20 +1043,20 @@ msgstr "Videos und Audio"
 msgid "Listes de lecture"
 msgstr "Wiedergabelisten"
 
-#: nausicaa/ui/window.py:54 nausicaa/ui/window.py:738
+#: nausicaa/ui/window.py:54 nausicaa/ui/window.py:752
 msgid "Tous les fichiers"
 msgstr "Alle Dateien"
 
-#: nausicaa/ui/window.py:236 nausicaa/ui/window.py:1131
+#: nausicaa/ui/window.py:236 nausicaa/ui/window.py:1145
 msgid "Quitter l'image dans l'image"
 msgstr "Bild im Bild verlassen"
 
-#: nausicaa/ui/window.py:482 nausicaa/ui/window.py:1116
+#: nausicaa/ui/window.py:482 nausicaa/ui/window.py:1130
 msgid "Ouvrir un dossier…"
 msgstr "Ordner öffnen …"
 
-#: nausicaa/ui/window.py:483 nausicaa/ui/window.py:1117
-#: nausicaa/ui/window.py:1144
+#: nausicaa/ui/window.py:483 nausicaa/ui/window.py:1131
+#: nausicaa/ui/window.py:1158
 msgid "Ouvrir une adresse…"
 msgstr "Adresse öffnen …"
 
@@ -1016,27 +1072,27 @@ msgstr "Ordner öffnen"
 msgid "Adresse d'une vidéo, d'un flux ou d'une liste de lecture"
 msgstr "Adresse eines Videos, eines Streams oder einer Wiedergabeliste"
 
-#: nausicaa/ui/window.py:736
+#: nausicaa/ui/window.py:750
 msgid "Ajouter des sous-titres"
 msgstr "Untertitel hinzufügen"
 
-#: nausicaa/ui/window.py:952
+#: nausicaa/ui/window.py:966
 msgid "Muet"
 msgstr "Stumm"
 
-#: nausicaa/ui/window.py:983
+#: nausicaa/ui/window.py:997
 msgid "Image enregistrée"
 msgstr "Bild gespeichert"
 
-#: nausicaa/ui/window.py:1333
+#: nausicaa/ui/window.py:1347
 msgid "Aucun"
 msgstr "Keine"
 
-#: nausicaa/ui/window.py:1337
+#: nausicaa/ui/window.py:1351
 msgid "Ajouter des sous-titres…"
 msgstr "Untertitel hinzufügen …"
 
-#: nausicaa/ui/window.py:1343
+#: nausicaa/ui/window.py:1357
 msgid "Vitesse"
 msgstr "Geschwindigkeit"
 
@@ -1069,19 +1125,19 @@ msgstr "Videos hier ablegen oder öffnen"
 msgid "Affichage vidéo impossible"
 msgstr "Videoanzeige nicht möglich"
 
-#: nausicaa/ui/window.py:963
+#: nausicaa/ui/window.py:977
 msgid "Sous-titres affichés"
 msgstr "Untertitel eingeblendet"
 
-#: nausicaa/ui/window.py:963
+#: nausicaa/ui/window.py:977
 msgid "Sous-titres masqués"
 msgstr "Untertitel ausgeblendet"
 
-#: nausicaa/ui/window.py:1320
+#: nausicaa/ui/window.py:1334
 msgid "fichier"
 msgstr "Datei"
 
-#: nausicaa/ui/window.py:1369
+#: nausicaa/ui/window.py:1383
 msgid "Vitesse normale"
 msgstr "Normale Geschwindigkeit"
 
@@ -1097,31 +1153,31 @@ msgstr "Abspann für „{0}“ vergessen"
 msgid "Aucune vidéo trouvée"
 msgstr "Kein Video gefunden"
 
-#: nausicaa/ui/window.py:952
+#: nausicaa/ui/window.py:966
 msgid "Volume {0} %"
 msgstr "Lautstärke {0} %"
 
-#: nausicaa/ui/window.py:981
+#: nausicaa/ui/window.py:995
 msgid "Capture impossible"
 msgstr "Bildschirmfoto nicht möglich"
 
-#: nausicaa/ui/window.py:984
+#: nausicaa/ui/window.py:998
 msgid "Image enregistrée : {0}"
 msgstr "Bild gespeichert: {0}"
 
-#: nausicaa/ui/window.py:1139
+#: nausicaa/ui/window.py:1153
 msgid "Oublier le générique de cette série"
 msgstr "Abspann dieser Serie vergessen"
 
-#: nausicaa/ui/window.py:1321
+#: nausicaa/ui/window.py:1335
 msgid "Piste {0}"
 msgstr "Spur {0}"
 
-#: nausicaa/ui/window.py:1342
+#: nausicaa/ui/window.py:1356
 msgid "Normale"
 msgstr "Normal"
 
-#: nausicaa/ui/window.py:1464
+#: nausicaa/ui/window.py:1486
 msgid "Reprendre « {0} »"
 msgstr "„{0}“ fortsetzen"
 
@@ -1137,24 +1193,32 @@ msgstr "OpenGL ist auf diesem Computer nicht verfügbar: {0}"
 msgid "Ouvrir"
 msgstr "Öffnen"
 
-#: nausicaa/ui/window.py:1369
+#: nausicaa/ui/window.py:1383
 msgid "Vitesse {0}"
 msgstr "Geschwindigkeit {0}"
 
-#: nausicaa/ui/window.py:1466
+#: nausicaa/ui/window.py:740
+msgid "yt-dlp {0} installé"
+msgstr "yt-dlp {0} installiert"
+
+#: nausicaa/ui/window.py:1488
 msgid "(+ {0} autre)"
 msgid_plural "(+ {0} autres)"
 msgstr[0] "(+ {0} weiteres)"
 msgstr[1] "(+ {0} weitere)"
 
-#: nausicaa/ui/window.py:1412
+#: nausicaa/ui/window.py:1426
 msgid "Depuis le début"
 msgstr "Von vorn"
 
-#: nausicaa/ui/window.py:1412
+#: nausicaa/ui/window.py:1426
 msgid "Reprise à {0}"
 msgstr "Fortgesetzt bei {0}"
 
-#: nausicaa/ui/window.py:1416
+#: nausicaa/ui/window.py:1436
+msgid "Installer yt-dlp"
+msgstr "yt-dlp installieren"
+
+#: nausicaa/ui/window.py:1430
 msgid "« {0} » : {1}"
 msgstr "„{0}“: {1}"

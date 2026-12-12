@@ -1,7 +1,10 @@
 """YouTube et sites de vidéos par yt-dlp (backend/ytdl.py) : vrai mpv, vrai yt-dlp du système s'il est là, sur une
 page web servie en local (yt-dlp « generic » y trouve la vidéo) — pas de réseau : YouTube refuse le bac à sable."""
 import functools
+import hashlib
 import http.server
+import io
+import zipfile
 import os
 import shutil
 import stat
@@ -21,7 +24,7 @@ for var in ("XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME"):
 from gi.repository import GLib  # noqa: E402
 
 import media as testmedia  # noqa: E402
-from nausicaa.backend import positions, ytdl  # noqa: E402
+from nausicaa.backend import positions, updater, ytdl  # noqa: E402
 from nausicaa.backend.controller import Controller  # noqa: E402
 from nausicaa.backend.player import Player  # noqa: E402
 from nausicaa.settings import settings  # noqa: E402
@@ -57,6 +60,7 @@ class Site:
 
     def stop(self):
         self.server.shutdown()
+        self.server.server_close()
 
 
 class PureTest(unittest.TestCase):
@@ -95,9 +99,120 @@ class PureTest(unittest.TestCase):
         os.chmod(own, 0o755)
         try:
             self.assertEqual(ytdl.program(), own)
-            self.assertTrue(ytdl.from_phemios(own))
+            self.assertEqual(ytdl.source(), "phemios")
         finally:
             os.remove(own)
+
+
+class _Handler(http.server.BaseHTTPRequestHandler):
+    """Faux GitHub : « latest » redirige vers la version, puis les fichiers de self.server.files."""
+
+    def do_GET(self):
+        files = self.server.files
+        if self.path == "/r":
+            self.send_response(302)
+            self.send_header("Location", "/r/tag/2099.12.31")
+            self.end_headers()
+            return
+        data = files.get(self.path, b"ok" if self.path.startswith("/r/tag/") else None)
+        if data is None:
+            self.send_response(404)
+            self.end_headers()
+            return
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def log_message(self, *a):
+        pass
+
+
+class UpdaterTest(unittest.TestCase):
+    """Copie de yt-dlp / deno propre à Nausicaa (demande de Tof) : empreinte vérifiée, rien de posé sinon, et
+    elle passe avant celle du système, après celle de Phémios."""
+
+    def setUp(self):
+        self.srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
+        self.srv.files = {}
+        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+        self.base = f"http://127.0.0.1:{self.srv.server_port}/r"
+        self.saved = {k: os.environ.pop(k, None) for k in ("http_proxy", "HTTP_PROXY", "NAUSICAA_YTDLP")}
+        updater.remove_own()
+
+    def tearDown(self):
+        self.srv.shutdown()
+        self.srv.server_close()
+        updater.remove_own()
+        for k, v in self.saved.items():
+            if v is not None:
+                os.environ[k] = v
+
+    @staticmethod
+    def zipapp():
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr("__main__.py", "print('2099.12.31')\n")
+        return b"#!/usr/bin/env python3\n" + buf.getvalue()
+
+    def serve_ytdlp(self, digest=None):
+        data = self.zipapp()
+        self.srv.files = {"/r/download/yt-dlp": data,
+                          "/r/download/SHA2-256SUMS":
+                              f"{digest or hashlib.sha256(data).hexdigest()}  yt-dlp\n".encode()}
+
+    def test_install_ytdlp(self):
+        self.serve_ytdlp()
+        self.assertEqual(updater.install_ytdlp(base=self.base), "2099.12.31")
+        self.assertEqual(ytdl.source(), "own")
+        self.assertEqual(ytdl.program(), os.path.join(ytdl.own_bin(), "yt-dlp"))
+        self.assertTrue(ytdl.up_to_date(ytdl.program()))
+        self.assertEqual(updater.latest_tag(self.base), "2099.12.31")
+
+    def test_bad_checksum_installs_nothing(self):
+        self.serve_ytdlp(digest="0" * 64)
+        with self.assertRaises(updater.UpdateError):
+            updater.install_ytdlp(base=self.base)
+        self.assertNotEqual(ytdl.source(), "own")
+        folder = ytdl.own_bin()
+        self.assertFalse(os.path.isdir(folder) and [f for f in os.listdir(folder) if f.startswith(".")])
+
+    def test_install_deno(self):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr("deno", "#!/bin/sh\necho deno 2.9\n")
+        data = buf.getvalue()
+        asset = updater.deno_asset()
+        self.srv.files = {f"/r/download/{asset}": data,
+                          f"/r/download/{asset}.sha256sum": f"{hashlib.sha256(data).hexdigest()}  {asset}\n".encode()}
+        path = updater.install_deno(base=self.base)
+        self.assertEqual(ytdl.js_runtime(), ("deno", path))
+
+    def test_own_copy_gets_js_runtime(self):
+        self.serve_ytdlp()
+        updater.install_ytdlp(base=self.base)
+        name, js = ytdl.js_runtime()
+        opts = ytdl.mpv_options()
+        self.assertEqual(opts["script_opts"], f"ytdl_hook-ytdl_path={ytdl.program()}")
+        if name:
+            self.assertIn(f"js-runtimes={name}:{js}", opts["ytdl_raw_options"])
+
+    def test_live_switch_on(self):
+        """Installée pendant que Nausicaa tourne : branchée sur mpv sans redémarrer."""
+        c = Controller(Player(video=False, audio_output="null", ytdl=False), os.path.join(TMP, "q-live.json"),
+                       positions.Positions(os.path.join(TMP, "pos-live.json")))
+        try:
+            self.serve_ytdlp()
+            updater.install_ytdlp(base=self.base)
+            c.apply_ytdl()
+            self.assertTrue(c.player.mpv["ytdl"])
+            self.assertIn(ytdl.own_bin(), str(c.player.mpv["script-opts"]))
+        finally:
+            c.shutdown()
+
+    def test_unreachable(self):
+        with self.assertRaises(updater.UpdateError):
+            updater.install_ytdlp(base="http://127.0.0.1:9/r")
 
 
 @unittest.skipUnless(shutil.which("yt-dlp"), "yt-dlp absent")

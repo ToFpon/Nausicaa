@@ -729,6 +729,20 @@ class MainWindow(Adw.ApplicationWindow):
               responses=(("cancel", tr("Annuler")), ("open", tr("Ouvrir"))), default="open", suggested="open",
               callback=answered, extra=entry)
 
+    def install_ytdlp(self, retry=None):
+        """Bouton « Installer yt-dlp » du message d'erreur : copie de Nausicaa, puis la page est relancée."""
+        app = self.get_application()
+
+        def done(res, err):
+            if err is not None:
+                toast(self, tr("Installation de yt-dlp impossible : {0}").format(err))
+                return
+            toast(self, tr("yt-dlp {0} installé").format(res[0]) + (" · deno" if res[1] else ""))
+            if retry is not None and retry in self.c.queue.items:
+                self.c.play_item(retry)
+        if app is not None and app.install_ytdlp(done):
+            toast(self, tr("Installation de yt-dlp…"))
+
     def add_subtitles_dialog(self):
         from ..backend.media import SUBTITLE_EXTS
         if self.c.item is None:
@@ -1413,7 +1427,15 @@ class MainWindow(Adw.ApplicationWindow):
         elif event == "error":
             item, message = args
             name = shown(item.display_title) if item is not None else ""
-            toast(self, tr("« {0} » : {1}").format(name, message) if name else message)
+            text = tr("« {0} » : {1}").format(name, message) if name else message
+            from ..backend import ytdl
+            app = self.get_application()
+            if (item is not None and item.stream and ytdl.is_web_page(item.path) and app is not None
+                    and ytdl.source() in ("none", "system")):
+                # page web (YouTube…) sans yt-dlp à jour : l'installer d'ici (copie de Nausicaa)
+                toast(self, text, tr("Installer yt-dlp"), lambda: self.install_ytdlp(item), timeout=10)
+            else:
+                toast(self, text)
         elif event == "ended":
             self._sync_state()
         elif event == "cast":

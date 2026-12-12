@@ -781,6 +781,7 @@ def capture_image(win):
 
 @step
 def preferences_et_raccourcis(win):
+    from nausicaa.backend import ytdl
     app._prefs()
     yield pump(0.4)
     prefs = [w for w in Gtk.Window.list_toplevels() if w.get_visible() and w is not win
@@ -788,6 +789,9 @@ def preferences_et_raccourcis(win):
     check(bool(prefs), "Préférences ouvertes")
     if prefs:
         rows = {r.get_title(): r for r in _all(prefs[0], Adw.ComboRow)}
+        ytrow = getattr(prefs[0], "ytdl_row", None)
+        check(ytrow is not None and prefs[0].ytdl_button.get_visible() == (ytdl.source() != "phemios"),
+              "Préférences : yt-dlp (YouTube) — état et bouton « Installer / Mettre à jour »")
         size, colour = rows.get(tr("Taille")), rows.get(tr("Couleur"))
         check(size is not None and colour is not None, "Préférences : taille et couleur des sous-titres")
         if size is not None and colour is not None:
