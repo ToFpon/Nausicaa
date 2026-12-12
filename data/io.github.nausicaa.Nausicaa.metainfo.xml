@@ -73,6 +73,13 @@
   </requires>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.5.0" date="2026-12-12">
+      <description>
+        <ul>
+          <li>Subtitles: choose their size (70 to 200 %) and the colour of text subtitles, applied right away</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.4.4" date="2026-12-11">
       <description>
         <ul>

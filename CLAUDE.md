@@ -246,7 +246,8 @@ tests, paquet.
   d'avant le menu, jamais un widget du menu ; tout de suite, en idle, 250 ms après, et filet `watch_focus` sur
   notify::focus-widget) ; fenêtre insensible puis sensible (cible du pointeur repiquée au mouvement suivant). Et
   l'image ignore clics et glisser pendant que son menu est ouvert et 0,4 s après sa fermeture
-  (`_picture_menu_busy`). Testé : `tests/ui_menu.py` (vrais clics xdotool, openbox, 5 tours par sous-menu ; Espace
+  (`_picture_menu_busy`). RESTE, accepté par Tof (« quasi transparent », on n'y touchera plus) : souris immobile
+  après le choix → le premier clic peut se perdre, le second marche. Testé : `tests/ui_menu.py` (vrais clics xdotool, openbox, 5 tours par sous-menu ; Espace
   échoue sur l'ancien code). Essayés et écartés : unrealize du menu (plantage), popup + popdown aussitôt, menu
   ouvert au relâchement.
 - Taille et couleur des sous-titres (demande de Tof ; Préférences → Général → Sous-titres) : réglages `sub_scale`
