@@ -76,6 +76,9 @@ class Controller:
         self._apply_volume()
         self._autosave = GLib.timeout_add(SAVE_EVERY_MS, self._periodic_save)
         settings.connect(self._on_setting)
+        self._yt_client = ""                        # client YouTube de secours pour l'ouverture en cours
+        self._yt_tried_item = None                  # vidéo YouTube relancée, et combien de fois
+        self._yt_tried: dict = {}
 
     @staticmethod
     def _mpv_options() -> dict:
@@ -243,6 +246,8 @@ class Controller:
         if item not in self.queue.items:
             return
         self._remember_position()
+        if self._yt_client and item is not self._yt_tried_item:
+            self.apply_ytdl()                       # client de secours d'une autre vidéo : retiré
         self.queue.set_current(self.queue.items.index(item))
         start = 0.0
         if features.enabled("resume") and not from_start:
@@ -481,10 +486,12 @@ class Controller:
             frac = 0.0 if settings["muted"] else min(vol, 100) / 100
             threading.Thread(target=session.set_volume, args=(frac,), daemon=True).start()
 
-    def apply_ytdl(self):
-        """yt-dlp installé / mis à jour pendant que Nausicaa tourne : branché sur mpv sans redémarrer."""
+    def apply_ytdl(self, client: str = ""):
+        """yt-dlp installé / mis à jour pendant que Nausicaa tourne : branché sur mpv sans redémarrer. client :
+        client YouTube imposé pour la PROCHAINE ouverture (relance après un échec)."""
         from . import ytdl
-        opts = ytdl.mpv_options()
+        self._yt_client = client
+        opts = ytdl.mpv_options(client)
         for name in ("script_opts", "ytdl_format", "ytdl_raw_options"):
             if name in opts:
                 self.player.set_option(name.replace("_", "-"), opts[name])
@@ -573,6 +580,8 @@ class Controller:
             self._emit("speed")
         elif name == "file-loaded":
             self._errors = 0
+            if getattr(self, "_yt_client", ""):
+                self.apply_ytdl()                   # client de secours : seulement pour la vidéo relancée
             self._emit("video")
             self._emit("loaded")                    # le NOUVEAU fichier est ouvert (position, durée à lui)
         elif name == "end-file":
@@ -600,8 +609,26 @@ class Controller:
             return
         self.play_item(self.queue.items[i])
 
+    def _yt_retry(self, item) -> bool:
+        """Vidéo YouTube refusée (403 sur les adresses du client par défaut) : relancée une fois par client de
+        secours (ytdl.FALLBACK_CLIENTS), sans rien dire. True = relancée."""
+        from . import ytdl
+        if item is None or not item.stream or not ytdl.is_youtube(item.path) or ytdl.program() is None:
+            return False
+        tried = self._yt_tried.get(id(item), 0) if self._yt_tried_item is item else 0
+        if tried >= len(ytdl.FALLBACK_CLIENTS):
+            self.apply_ytdl()
+            return False
+        self._yt_tried_item = item
+        self._yt_tried = {id(item): tried + 1}
+        self.apply_ytdl(ytdl.FALLBACK_CLIENTS[tried])
+        self.play_item(item)
+        return True
+
     def _on_error(self, code: int):
         item = self.item
+        if self._yt_retry(item):
+            return
         message = tr("Ce fichier ne peut pas être lu.")
         if item is not None and not item.stream and not os.path.exists(item.path):
             message = tr("Le fichier n'existe plus.")

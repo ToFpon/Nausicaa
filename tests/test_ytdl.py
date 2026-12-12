@@ -328,5 +328,53 @@ class BufferingTest(unittest.TestCase):
             srv.server_close()
 
 
+class FallbackClientTest(unittest.TestCase):
+    """Vidéo YouTube refusée par le client par défaut (403 sur toutes ses adresses, vu chez Tof) : relancée une fois
+    avec « web_embedded » (ytdl.FALLBACK_CLIENTS), sans message ; le client de secours est retiré ensuite. Faux
+    yt-dlp : sans ce client, il donne une adresse refusée (403) ; avec, la vraie vidéo."""
+
+    def test_retry_with_web_embedded(self):
+        site = Site()
+        fake = os.path.join(TMP, "fake-yt-dlp")
+        forbidden = site.url.replace("page.html", "interdit.mp4")
+        good = site.url.replace("page.html", "clip.mp4")
+        log = os.path.join(TMP, "fake-yt-dlp.log")
+        with open(fake, "w") as f:
+            f.write(f"""#!{sys.executable}
+import json, sys
+args = " ".join(sys.argv[1:])
+open({log!r}, "a").write(args + "\\n")
+if "--version" in sys.argv:
+    print("2099.12.31"); sys.exit(0)
+url = {good!r} if "player_client=web_embedded" in args else {forbidden!r}
+print(json.dumps({{"id": "x", "title": "Vidéo YouTube", "url": url, "ext": "mp4", "protocol": "http",
+                  "extractor": "youtube", "webpage_url": sys.argv[-1]}}))
+""")
+        os.chmod(fake, 0o755)
+        os.environ["NAUSICAA_YTDLP"] = fake
+        old = ytdl.is_youtube
+        ytdl.is_youtube = lambda url: True                    # adresse locale prise pour YouTube
+        settings.data.clear()
+        c = Controller(Player(video=False, audio_output="null", **ytdl.mpv_options()),
+                       os.path.join(TMP, "q-yt.json"), positions.Positions(os.path.join(TMP, "pos-yt.json")))
+        errors = []
+        c.connect(lambda e, *a: errors.append(a) if e == "error" else None)
+        try:
+            c.open_paths([site.url.replace("page.html", "watch?v=abc")])
+            self.assertTrue(run_until(lambda: c.player.duration() > 0, 40), f"pas relancée ; erreurs : {errors}")
+            self.assertEqual(errors, [])
+            with open(log) as f:
+                calls = [line for line in f if "--version" not in line]
+            self.assertTrue(any("web_embedded" not in line for line in calls), "pas d'essai par défaut d'abord")
+            self.assertTrue(any("player_client=web_embedded" in line for line in calls), "pas de relance")
+            self.assertTrue(run_until(lambda: c._yt_client == "", 5), "client de secours resté")
+            self.assertNotIn("web_embedded", str(c.player.mpv["ytdl-raw-options"]))
+        finally:
+            c.shutdown()
+            ytdl.is_youtube = old
+            os.environ.pop("NAUSICAA_YTDLP", None)
+            site.stop()
+
+
 if __name__ == "__main__":
     unittest.main()

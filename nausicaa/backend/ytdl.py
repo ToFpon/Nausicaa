@@ -21,6 +21,12 @@ import subprocess
 from typing import Optional
 
 FORMAT = "bv*[height<=1080]+ba/b[height<=1080]/bv*+ba/b"
+# Clients YouTube essayés quand la vidéo échoue (vu chez Tof, tools/ytprobe.py, décembre 2026 : pour certaines
+# vidéos, TOUTES les adresses du client par défaut — « TVHTML5 » — répondent 403, même par morceaux, en IPv4 comme
+# en IPv6, avec ou sans cookies ; mweb / android_vr aussi ; « web_embedded » (lecteur intégré aux sites) donne un
+# flux HLS image + son qui passe). Pas par défaut : web_embedded échoue sur les vidéos dont l'intégration est
+# interdite (beaucoup de clips), le client par défaut marche pour la plupart.
+FALLBACK_CLIENTS = ("web_embedded",)
 
 
 def _data_home() -> str:
@@ -107,8 +113,9 @@ def js_runtime() -> tuple[str, str]:
     return "", ""
 
 
-def mpv_options() -> dict:
-    """Options de mpv : yt-dlp branché s'il y en a un, sinon ytdl coupé (comme avant)."""
+def mpv_options(client: str = "") -> dict:
+    """Options de mpv : yt-dlp branché s'il y en a un, sinon ytdl coupé (comme avant). client : client YouTube
+    imposé (relance après un échec, FALLBACK_CLIENTS)."""
     path = program()
     if not path or "," in path:                    # « , » sépare les script-opts de mpv
         return {"ytdl": False}
@@ -120,8 +127,14 @@ def mpv_options() -> dict:
     name, js = js_runtime() if up_to_date(path) else ("", "")
     if name:
         raw.append(f"js-runtimes={name}:{js}")
+    if client:
+        raw.append(f"extractor-args=youtube:player_client={client}")
     opts["ytdl_raw_options"] = ",".join(raw)
     return opts
+
+
+def is_youtube(url: str) -> bool:
+    return bool(re.match(r"https?://([a-z0-9-]+\.)*(youtube\.com|youtu\.be|youtube-nocookie\.com)/", url, re.I))
 
 
 def is_web_page(url: str) -> bool:

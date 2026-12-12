@@ -290,6 +290,15 @@ tests, paquet.
   → événement « buffering » → encart « Chargement… 45 % » (`_sync_buffering`, reste affiché tant qu'on attend) ;
   avant, image figée sans rien dire. `NAUSICAA_DEBUG=1` : journal de mpv (niveau info) sur la sortie d'erreur, pour
   diagnostiquer chez Tof. Testé : `BufferingTest` (saut loin dans un flux lent : événement puis reprise).
+  Vidéos YouTube refusées (vu chez Tof : « 403 Forbidden » sur le son, certaines vidéos seulement ; Phémios, lui,
+  les télécharge). `tools/ytprobe.py URL` (diagnostic, n'affiche aucune adresse complète) l'a montré chez Tof : pour
+  ces vidéos, TOUTES les adresses du client par défaut (« TVHTML5 ») répondent 403 — fichier entier ou par morceaux,
+  IPv4 ou IPv6, avec ou sans les cookies de Firefox, réglages de Phémios compris ; mweb / android_vr aussi ;
+  « web_embedded » donne un flux HLS image + son (format 301) qui passe. → `Controller._yt_retry` : vidéo YouTube
+  (`ytdl.is_youtube`) en échec → relancée UNE fois avec `extractor-args=youtube:player_client=web_embedded`
+  (`ytdl.FALLBACK_CLIENTS`, `mpv_options(client=)`), sans message ; client retiré dès que le fichier s'ouvre ou
+  qu'une autre vidéo part (`_yt_client`). Pas par défaut : web_embedded échoue sur les vidéos à intégration
+  interdite. Testé : `FallbackClientTest` (faux yt-dlp : adresse refusée sans ce client, vraie vidéo avec).
 - Fenêtre fermée maximisée : rouverte maximisée (`window_maximized`, `maximize()` avant l'affichage, comme
   Odysseus / Calypso) ; taille = `get_default_size()` (celle d'avant la maximisation ; `get_width()` perdait
   ~10 px à chaque ouverture sous openbox), aussi pour `_pip_saved`.
