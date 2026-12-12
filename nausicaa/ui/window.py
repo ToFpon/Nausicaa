@@ -729,6 +729,23 @@ class MainWindow(Adw.ApplicationWindow):
               responses=(("cancel", tr("Annuler")), ("open", tr("Ouvrir"))), default="open", suggested="open",
               callback=answered, extra=entry)
 
+    def _sync_buffering(self):
+        """Flux en attente du réseau (saut sur YouTube, connexion lente) : « Chargement… 45 % » au lieu d'une image
+        figée sans rien dire (vu chez Tof : « on avance dans la vidéo, ça se bloque »)."""
+        values = self.c.player.values
+        waiting = bool(values.get("paused-for-cache")) and self.c.player.path is not None
+        if waiting:
+            level = values.get("cache-buffering-state")
+            frac = max(0.0, min(1.0, float(level) / 100)) if isinstance(level, (int, float)) else None
+            text = tr("Chargement… {0} %").format(int(frac * 100)) if frac is not None else tr("Chargement…")
+            self.osd.show("content-loading-symbolic", text, frac)
+            self.osd.dispose_timer()                 # reste affiché tant que le réseau fait attendre
+            self._buffering_shown = True
+        elif getattr(self, "_buffering_shown", False):
+            self._buffering_shown = False
+            self.osd.dispose_timer()
+            self.osd.set_reveal_child(False)
+
     def install_ytdlp(self, retry=None):
         """Bouton « Installer yt-dlp » du message d'erreur : copie de Nausicaa, puis la page est relancée."""
         app = self.get_application()
@@ -1436,6 +1453,8 @@ class MainWindow(Adw.ApplicationWindow):
                 toast(self, text, tr("Installer yt-dlp"), lambda: self.install_ytdlp(item), timeout=10)
             else:
                 toast(self, text)
+        elif event == "buffering":
+            self._sync_buffering()
         elif event == "ended":
             self._sync_state()
         elif event == "cast":

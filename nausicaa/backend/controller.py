@@ -322,12 +322,12 @@ class Controller:
             self.player.seek(seconds)
         self._emit("seeked", target)
 
-    def seek_to(self, seconds: float):
+    def seek_to(self, seconds: float, exact: bool = True):
         if self.cast is not None:
             self.cast.seek(max(0.0, seconds))
             self._emit("position", max(0.0, seconds))
         else:
-            self.player.seek_to(seconds)
+            self.player.seek_to(seconds, exact)
         self._emit("seeked", max(0.0, seconds))
 
     def remove(self, items: list[Item]):
@@ -539,6 +539,8 @@ class Controller:
             self._emit("state")
         elif name == "track-list":
             self._emit("tracks")
+        elif name in ("paused-for-cache", "cache-buffering-state"):
+            self._emit("buffering")                 # flux en attente du réseau : la fenêtre le montre
         elif name == "chapter-list":
             self._emit("chapters")                  # générique de fin d'après les chapitres (credits.py)
         elif name in ("vid", "dwidth", "dheight"):

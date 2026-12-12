@@ -280,7 +280,16 @@ tests, paquet.
   ni les pistes ; « Ouvrir une adresse… » aussi dans celui de l'image. Testé : `test_ytdl` (vrai mpv + yt-dlp du
   système sur une page servie en local, extracteur « generic » ; installateur contre un faux GitHub ; ordre
   Phémios > Nausicaa > système ; branchement en marche ; YouTube refuse le bac à sable), ui_smoke (menus,
-  Préférences). Essai YouTube réel : chez Tof.
+  Préférences). Essai YouTube réel : chez Tof (lecture validée).
+  Saut dans une vidéo YouTube (vu chez Tof : « on avance, ça se bloque » ; pas reproduit ici avec un serveur lent,
+  image et son séparés comme YouTube — reprise en < 1 s) : trois parades. 1) `stream-lavf-o=reconnect=1,
+  reconnect_streamed=1,reconnect_delay_max=5` (connexion coupée par le serveur après un saut : ffmpeg se reconnecte)
+  + `demuxer-max-back-bytes=100MiB` (revenir en arrière sans recharger). 2) Glisser la barre sur un FLUX : sauts
+  « keyframes » pendant le glisser, UN saut exact au relâchement (`Controls._rough`) — avant, un saut exact par
+  pixel relançait le réseau à chaque fois. 3) Attente du réseau MONTRÉE : paused-for-cache / cache-buffering-state
+  → événement « buffering » → encart « Chargement… 45 % » (`_sync_buffering`, reste affiché tant qu'on attend) ;
+  avant, image figée sans rien dire. `NAUSICAA_DEBUG=1` : journal de mpv (niveau info) sur la sortie d'erreur, pour
+  diagnostiquer chez Tof. Testé : `BufferingTest` (saut loin dans un flux lent : événement puis reprise).
 - Fenêtre fermée maximisée : rouverte maximisée (`window_maximized`, `maximize()` avant l'affichage, comme
   Odysseus / Calypso) ; taille = `get_default_size()` (celle d'avant la maximisation ; `get_width()` perdait
   ~10 px à chaque ouverture sous openbox), aussi pour `_pip_saved`.

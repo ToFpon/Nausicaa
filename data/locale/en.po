@@ -57,15 +57,15 @@ msgstr "The TV did not open its video player."
 msgid "« {0} » ne répond pas (TV éteinte, autre réseau ou pare-feu)"
 msgstr "“{0}” does not answer (TV switched off, another network or a firewall)"
 
-#: nausicaa/backend/controller.py:603
+#: nausicaa/backend/controller.py:605
 msgid "Ce fichier ne peut pas être lu."
 msgstr "This file cannot be played."
 
-#: nausicaa/backend/controller.py:605
+#: nausicaa/backend/controller.py:607
 msgid "Le fichier n'existe plus."
 msgstr "The file no longer exists."
 
-#: nausicaa/backend/controller.py:608
+#: nausicaa/backend/controller.py:610
 msgid "Cette adresse ne peut pas être lue."
 msgstr "This address cannot be played."
 
@@ -77,11 +77,11 @@ msgstr "Casting failed: {0}"
 msgid "La TV ne peut pas lire ce fichier."
 msgstr "The TV cannot play this file."
 
-#: nausicaa/backend/controller.py:612
+#: nausicaa/backend/controller.py:614
 msgid "Pour lire YouTube et les sites de vidéos, Nausicaa a besoin de yt-dlp."
 msgstr "To play YouTube and video sites, Nausicaa needs yt-dlp."
 
-#: nausicaa/backend/controller.py:614
+#: nausicaa/backend/controller.py:616
 msgid ""
 "Cette page ne peut pas être lue : le yt-dlp du système est sans doute trop "
 "ancien."
@@ -308,8 +308,8 @@ msgstr "Audio {0}"
 msgid "Image {0}"
 msgstr "Video {0}"
 
-#: nausicaa/ui/cast_ui.py:93 nausicaa/ui/window.py:1519
-#: nausicaa/ui/window.py:1445
+#: nausicaa/ui/cast_ui.py:93 nausicaa/ui/window.py:1538
+#: nausicaa/ui/window.py:1464
 msgid "Lecture sur « {0} »"
 msgstr "Playing on “{0}”"
 
@@ -355,7 +355,7 @@ msgstr "Cast anyway"
 msgid "Précédent"
 msgstr "Previous"
 
-#: nausicaa/ui/controls.py:40 nausicaa/ui/controls.py:175
+#: nausicaa/ui/controls.py:40 nausicaa/ui/controls.py:188
 #: nausicaa/ui/playlist_panel.py:198 nausicaa/ui/window.py:229
 msgid "Lire"
 msgstr "Play"
@@ -365,12 +365,12 @@ msgid "Suivant"
 msgstr "Next"
 
 #: nausicaa/ui/controls.py:104 nausicaa/ui/shortcuts.py:36
-#: nausicaa/ui/window.py:486 nausicaa/ui/window.py:864
+#: nausicaa/ui/window.py:486 nausicaa/ui/window.py:881
 msgid "Image dans l'image"
 msgstr "Picture in picture"
 
 #: nausicaa/ui/controls.py:106 nausicaa/ui/shortcuts.py:33
-#: nausicaa/ui/window.py:1272 nausicaa/ui/window.py:1143
+#: nausicaa/ui/window.py:1289 nausicaa/ui/window.py:1160
 msgid "Plein écran"
 msgstr "Full screen"
 
@@ -395,8 +395,8 @@ msgstr "Audio tracks and subtitles"
 msgid "File de lecture"
 msgstr "Play queue"
 
-#: nausicaa/ui/controls.py:175 nausicaa/ui/window.py:1141
-#: nausicaa/ui/window.py:1551
+#: nausicaa/ui/controls.py:188 nausicaa/ui/window.py:1158
+#: nausicaa/ui/window.py:1570
 msgid "Pause"
 msgstr "Pause"
 
@@ -421,7 +421,7 @@ msgid "Bibliothèque"
 msgstr "Library"
 
 #: nausicaa/ui/library.py:159 nausicaa/ui/window.py:481
-#: nausicaa/ui/window.py:1129 nausicaa/ui/window.py:1157
+#: nausicaa/ui/window.py:1146 nausicaa/ui/window.py:1174
 msgid "Ouvrir des vidéos…"
 msgstr "Open videos…"
 
@@ -757,12 +757,12 @@ msgstr ""
 "Language codes separated by commas, in order of preference (for instance “en,"
 "eng,fr”). Empty: the file's choice."
 
-#: nausicaa/ui/preferences.py:103 nausicaa/ui/window.py:1345
+#: nausicaa/ui/preferences.py:103 nausicaa/ui/window.py:1362
 msgid "Piste audio"
 msgstr "Audio track"
 
 #: nausicaa/ui/preferences.py:103 nausicaa/ui/preferences.py:191
-#: nausicaa/ui/window.py:1353 nausicaa/ui/window.py:752
+#: nausicaa/ui/window.py:1370 nausicaa/ui/window.py:769
 msgid "Sous-titres"
 msgstr "Subtitles"
 
@@ -786,7 +786,7 @@ msgstr "Missing: YouTube and video sites cannot be played"
 msgid "Version…"
 msgstr "Version…"
 
-#: nausicaa/ui/preferences.py:186 nausicaa/ui/window.py:744
+#: nausicaa/ui/preferences.py:186 nausicaa/ui/window.py:761
 msgid "Installation de yt-dlp…"
 msgstr "Installing yt-dlp…"
 
@@ -896,7 +896,7 @@ msgid_plural "{0} secondes"
 msgstr[0] "{0} second"
 msgstr[1] "{0} seconds"
 
-#: nausicaa/ui/preferences.py:182 nausicaa/ui/window.py:738
+#: nausicaa/ui/preferences.py:182 nausicaa/ui/window.py:755
 msgid "Installation de yt-dlp impossible : {0}"
 msgstr "Could not install yt-dlp: {0}"
 
@@ -948,7 +948,7 @@ msgstr "Next / previous frame (when paused)"
 msgid "Vidéo suivante / précédente"
 msgstr "Next / previous video"
 
-#: nausicaa/ui/shortcuts.py:24 nausicaa/ui/window.py:1151
+#: nausicaa/ui/shortcuts.py:24 nausicaa/ui/window.py:1168
 msgid "Le générique commence ici"
 msgstr "The credits start here"
 
@@ -961,17 +961,17 @@ msgid "Afficher / masquer les sous-titres"
 msgstr "Show / hide subtitles"
 
 #: nausicaa/ui/shortcuts.py:30 nausicaa/ui/window.py:487
-#: nausicaa/ui/window.py:1159
+#: nausicaa/ui/window.py:1176
 msgid "Capture de l'image"
 msgstr "Picture capture"
 
-#: nausicaa/ui/shortcuts.py:34 nausicaa/ui/window.py:1272
-#: nausicaa/ui/window.py:1143
+#: nausicaa/ui/shortcuts.py:34 nausicaa/ui/window.py:1289
+#: nausicaa/ui/window.py:1160
 msgid "Quitter le plein écran"
 msgstr "Leave full screen"
 
 #: nausicaa/ui/shortcuts.py:35 nausicaa/ui/window.py:488
-#: nausicaa/ui/window.py:1134 nausicaa/ui/window.py:1160
+#: nausicaa/ui/window.py:1151 nausicaa/ui/window.py:1177
 msgid "Afficher la file de lecture"
 msgstr "Show the play queue"
 
@@ -980,7 +980,7 @@ msgstr "Show the play queue"
 msgid "Ouvrir des vidéos"
 msgstr "Open videos"
 
-#: nausicaa/ui/shortcuts.py:38 nausicaa/ui/window.py:1156
+#: nausicaa/ui/shortcuts.py:38 nausicaa/ui/window.py:1173
 #: nausicaa/ui/window.py:165
 msgid "Revenir à l'accueil"
 msgstr "Back to the home page"
@@ -1021,20 +1021,20 @@ msgstr "Videos and sounds"
 msgid "Listes de lecture"
 msgstr "Playlists"
 
-#: nausicaa/ui/window.py:54 nausicaa/ui/window.py:752
+#: nausicaa/ui/window.py:54 nausicaa/ui/window.py:769
 msgid "Tous les fichiers"
 msgstr "All files"
 
-#: nausicaa/ui/window.py:236 nausicaa/ui/window.py:1145
+#: nausicaa/ui/window.py:236 nausicaa/ui/window.py:1162
 msgid "Quitter l'image dans l'image"
 msgstr "Leave picture in picture"
 
-#: nausicaa/ui/window.py:482 nausicaa/ui/window.py:1130
+#: nausicaa/ui/window.py:482 nausicaa/ui/window.py:1147
 msgid "Ouvrir un dossier…"
 msgstr "Open a folder…"
 
-#: nausicaa/ui/window.py:483 nausicaa/ui/window.py:1131
-#: nausicaa/ui/window.py:1158
+#: nausicaa/ui/window.py:483 nausicaa/ui/window.py:1148
+#: nausicaa/ui/window.py:1175
 msgid "Ouvrir une adresse…"
 msgstr "Open an address…"
 
@@ -1050,27 +1050,27 @@ msgstr "Open a folder"
 msgid "Adresse d'une vidéo, d'un flux ou d'une liste de lecture"
 msgstr "Address of a video, a stream or a playlist"
 
-#: nausicaa/ui/window.py:750
+#: nausicaa/ui/window.py:767
 msgid "Ajouter des sous-titres"
 msgstr "Add subtitles"
 
-#: nausicaa/ui/window.py:966
+#: nausicaa/ui/window.py:983
 msgid "Muet"
 msgstr "Muted"
 
-#: nausicaa/ui/window.py:997
+#: nausicaa/ui/window.py:1014
 msgid "Image enregistrée"
 msgstr "Picture saved"
 
-#: nausicaa/ui/window.py:1347
+#: nausicaa/ui/window.py:1364
 msgid "Aucun"
 msgstr "None"
 
-#: nausicaa/ui/window.py:1351
+#: nausicaa/ui/window.py:1368
 msgid "Ajouter des sous-titres…"
 msgstr "Add subtitles…"
 
-#: nausicaa/ui/window.py:1357
+#: nausicaa/ui/window.py:1374
 msgid "Vitesse"
 msgstr "Speed"
 
@@ -1103,19 +1103,23 @@ msgstr "Drop videos here, or open them"
 msgid "Affichage vidéo impossible"
 msgstr "Video display unavailable"
 
-#: nausicaa/ui/window.py:977
+#: nausicaa/ui/window.py:740
+msgid "Chargement…"
+msgstr "Loading…"
+
+#: nausicaa/ui/window.py:994
 msgid "Sous-titres affichés"
 msgstr "Subtitles shown"
 
-#: nausicaa/ui/window.py:977
+#: nausicaa/ui/window.py:994
 msgid "Sous-titres masqués"
 msgstr "Subtitles hidden"
 
-#: nausicaa/ui/window.py:1334
+#: nausicaa/ui/window.py:1351
 msgid "fichier"
 msgstr "file"
 
-#: nausicaa/ui/window.py:1383
+#: nausicaa/ui/window.py:1400
 msgid "Vitesse normale"
 msgstr "Normal speed"
 
@@ -1131,31 +1135,31 @@ msgstr "Credits forgotten for “{0}”"
 msgid "Aucune vidéo trouvée"
 msgstr "No video found"
 
-#: nausicaa/ui/window.py:966
+#: nausicaa/ui/window.py:983
 msgid "Volume {0} %"
 msgstr "Volume {0} %"
 
-#: nausicaa/ui/window.py:995
+#: nausicaa/ui/window.py:1012
 msgid "Capture impossible"
 msgstr "Capture failed"
 
-#: nausicaa/ui/window.py:998
+#: nausicaa/ui/window.py:1015
 msgid "Image enregistrée : {0}"
 msgstr "Picture saved: {0}"
 
-#: nausicaa/ui/window.py:1153
+#: nausicaa/ui/window.py:1170
 msgid "Oublier le générique de cette série"
 msgstr "Forget this series' credits"
 
-#: nausicaa/ui/window.py:1335
+#: nausicaa/ui/window.py:1352
 msgid "Piste {0}"
 msgstr "Track {0}"
 
-#: nausicaa/ui/window.py:1356
+#: nausicaa/ui/window.py:1373
 msgid "Normale"
 msgstr "Normal"
 
-#: nausicaa/ui/window.py:1486
+#: nausicaa/ui/window.py:1505
 msgid "Reprendre « {0} »"
 msgstr "Resume “{0}”"
 
@@ -1171,32 +1175,36 @@ msgstr "OpenGL is not available on this computer: {0}"
 msgid "Ouvrir"
 msgstr "Open"
 
-#: nausicaa/ui/window.py:1383
+#: nausicaa/ui/window.py:740
+msgid "Chargement… {0} %"
+msgstr "Loading… {0} %"
+
+#: nausicaa/ui/window.py:1400
 msgid "Vitesse {0}"
 msgstr "Speed {0}"
 
-#: nausicaa/ui/window.py:740
+#: nausicaa/ui/window.py:757
 msgid "yt-dlp {0} installé"
 msgstr "yt-dlp {0} installed"
 
-#: nausicaa/ui/window.py:1488
+#: nausicaa/ui/window.py:1507
 msgid "(+ {0} autre)"
 msgid_plural "(+ {0} autres)"
 msgstr[0] "(+ {0} more)"
 msgstr[1] "(+ {0} more)"
 
-#: nausicaa/ui/window.py:1426
+#: nausicaa/ui/window.py:1443
 msgid "Depuis le début"
 msgstr "From the start"
 
-#: nausicaa/ui/window.py:1426
+#: nausicaa/ui/window.py:1443
 msgid "Reprise à {0}"
 msgstr "Resumed at {0}"
 
-#: nausicaa/ui/window.py:1436
+#: nausicaa/ui/window.py:1453
 msgid "Installer yt-dlp"
 msgstr "Install yt-dlp"
 
-#: nausicaa/ui/window.py:1430
+#: nausicaa/ui/window.py:1447
 msgid "« {0} » : {1}"
 msgstr "“{0}”: {1}"

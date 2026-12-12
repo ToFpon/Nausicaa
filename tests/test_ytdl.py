@@ -255,5 +255,78 @@ class PageTest(unittest.TestCase):
             c.shutdown()
 
 
+class _Slow(http.server.BaseHTTPRequestHandler):
+    """Serveur lent avec Range (imite un flux : un saut loin oblige à recharger)."""
+    protocol_version = "HTTP/1.1"
+    RATE = 400_000
+
+    def log_message(self, *a):
+        pass
+
+    def do_GET(self):
+        path = os.path.join(self.server.root, self.path.lstrip("/").split("?")[0])
+        size = os.path.getsize(path)
+        start, end = 0, size - 1
+        rng = self.headers.get("Range", "")
+        if rng.startswith("bytes="):
+            a, _, b = rng[6:].partition("-")
+            start, end = int(a), int(b) if b else size - 1
+            self.send_response(206)
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+        else:
+            self.send_response(200)
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(end - start + 1))
+        self.end_headers()
+        with open(path, "rb") as f:
+            f.seek(start)
+            left = end - start + 1
+            try:
+                while left > 0:
+                    chunk = f.read(min(32768, left))
+                    self.wfile.write(chunk)
+                    left -= len(chunk)
+                    time.sleep(len(chunk) / self.RATE)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+
+
+class BufferingTest(unittest.TestCase):
+    """Saut loin dans un flux lent : la fenêtre est prévenue (événement « buffering », paused-for-cache), puis la
+    lecture reprend ; saut approché (keyframes) accepté."""
+
+    def test_seek_far_reports_buffering(self):
+        root = os.path.join(TMP, "slow")
+        os.makedirs(root, exist_ok=True)
+        clip = os.path.join(root, "long.mp4")
+        import subprocess
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i",
+                        "testsrc2=size=640x360:rate=25:duration=120", "-f", "lavfi", "-i",
+                        "sine=frequency=440:duration=120", "-c:v", "libx264", "-preset", "ultrafast", "-g", "50",
+                        "-b:v", "1500k", "-pix_fmt", "yuv420p", "-c:a", "aac", "-movflags", "+faststart", clip],
+                       check=True)
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _Slow)
+        srv.daemon_threads = True
+        srv.root = root
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        settings.data.clear()
+        c = Controller(Player(video=False, audio_output="null", cache="yes"), os.path.join(TMP, "q-slow.json"),
+                       positions.Positions(os.path.join(TMP, "pos-slow.json")))
+        events = []
+        c.connect(lambda e, *a: events.append(e))
+        try:
+            c.open_paths([f"http://127.0.0.1:{srv.server_port}/long.mp4"])
+            self.assertTrue(run_until(lambda: c.player.position() > 1, 30), "le flux ne démarre pas")
+            c.seek_to(60, exact=False)
+            c.seek_to(90)
+            self.assertTrue(run_until(lambda: "buffering" in events, 15), "pas d'événement « buffering »")
+            self.assertTrue(run_until(lambda: c.player.position() > 91, 40), f"bloqué à {c.player.position()}")
+            self.assertTrue(run_until(lambda: not c.player.values.get("paused-for-cache"), 10))
+        finally:
+            c.shutdown()
+            srv.shutdown()
+            srv.server_close()
+
+
 if __name__ == "__main__":
     unittest.main()

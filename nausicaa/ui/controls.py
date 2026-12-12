@@ -106,6 +106,7 @@ class Controls(Gtk.Box):
         self.fullscreen = _button("view-fullscreen-symbolic", tr("Plein écran"), "win.fullscreen")
         self.append(self.fullscreen)
         self.dragging = False
+        self._rough = None                       # flux : dernière cible approchée pendant le glisser
         # bouton enfoncé sur la barre : la position lue de mpv ne déplace plus le curseur (il avançait sous
         # le pointeur, ou revenait en arrière sur un flux lent). Pas un Gtk.GestureClick : le glisser de
         # GtkRange prend la séquence et le geste reçoit « stopped » tout de suite — un contrôleur « legacy »
@@ -123,13 +124,25 @@ class Controls(Gtk.Box):
         kind = event.get_event_type()
         if kind in (Gdk.EventType.BUTTON_PRESS, Gdk.EventType.TOUCH_BEGIN):
             self.dragging = True
+            self._rough = None
         elif kind in (Gdk.EventType.BUTTON_RELEASE, Gdk.EventType.TOUCH_END, Gdk.EventType.TOUCH_CANCEL):
             self.dragging = False
+            if self._rough is not None:          # flux : un saut exact, une fois, là où on a lâché
+                self.controller.seek_to(self._rough)
+                self._rough = None
         return False
 
     def _on_change_value(self, _scale, _scroll, value):
         if self._duration > 0:
-            self.controller.seek_to(max(0.0, min(value, self._duration)))
+            target = max(0.0, min(value, self._duration))
+            item = self.controller.item
+            if self.dragging and item is not None and item.stream:
+                # flux (YouTube…) : pendant le glisser, à l'image clé la plus proche (chaque saut exact relançait
+                # le réseau à chaque pixel), le saut exact au relâchement
+                self._rough = target
+                self.controller.seek_to(target, exact=False)
+            else:
+                self.controller.seek_to(target)
         return False
 
     def _on_tooltip(self, scale, x, _y, _kb, tooltip):

@@ -25,7 +25,7 @@ import mpv
 
 OBSERVED = ("pause", "time-pos", "duration", "eof-reached", "volume", "mute", "track-list",
             "media-title", "vid", "dwidth", "dheight", "seekable", "paused-for-cache", "chapter-list",
-            "sub-visibility", "speed", "audio-out-params", "metadata")
+            "sub-visibility", "speed", "audio-out-params", "metadata", "cache-buffering-state")
 CLIENT_NAME = "Nausicaa"          # nom du flux dans PipeWire / PulseAudio (sinon « mpv »)
 STREAM_CHECKS_MS = (150, 1000, 2500)   # après l'ouverture de la sortie son (PipeWire restaure tard)
 DEBUG = bool(os.environ.get("NAUSICAA_DEBUG"))
@@ -56,7 +56,17 @@ class Player:
                     input_default_bindings=False, input_vo_keyboard=False, osc=False, osd_level=0,
                     sub_auto="fuzzy", audio_file_auto="fuzzy", ytdl=False,
                     screenshot_format="png", hr_seek="yes", force_seekable="yes",
-                    volume_max=150, audio_client_name=CLIENT_NAME)
+                    volume_max=150, audio_client_name=CLIENT_NAME,
+                    # flux (YouTube…) : connexion coupée par le serveur, surtout après un saut → ffmpeg se
+                    # reconnecte au lieu de rester planté (vu chez Tof : « on avance dans la vidéo, ça se bloque ») ;
+                    # 100 Mo gardés derrière la lecture : revenir un peu en arrière ne recharge rien
+                    stream_lavf_o="reconnect=1,reconnect_streamed=1,reconnect_delay_max=5",
+                    demuxer_max_back_bytes="100MiB")
+        if DEBUG:                               # NAUSICAA_DEBUG=1 : le journal de mpv (réseau, yt-dlp…)
+            opts["log_handler"] = lambda level, prefix, text: print(f"mpv [{prefix}] {level}: {text}",
+                                                                     end="" if text.endswith("\n") else "\n",
+                                                                     file=sys.stderr, flush=True)
+            opts["loglevel"] = "info"
         if audio_output:
             opts["ao"] = audio_output
         opts.update(options)
@@ -219,16 +229,18 @@ class Player:
         # vidéo finie : toujours « relancer » (mpv annonce sa pause de fin un peu après eof-reached)
         self.set_paused(False if self.values.get("eof-reached") else not self.paused)
 
-    def seek(self, seconds: float, reference: str = "relative"):
+    def seek(self, seconds: float, reference: str = "relative", exact: bool = True):
+        """exact=False : à l'image clé la plus proche (glisser la barre sur un flux : sinon chaque pixel relançait
+        le réseau)."""
         if self.path is None:
             return
         try:
-            self.mpv.command("seek", str(seconds), reference + "+exact")
+            self.mpv.command("seek", str(seconds), reference + ("+exact" if exact else "+keyframes"))
         except SystemError:
             pass                                   # pas encore chargé : sans importance
 
-    def seek_to(self, seconds: float):
-        self.seek(max(0.0, seconds), "absolute")
+    def seek_to(self, seconds: float, exact: bool = True):
+        self.seek(max(0.0, seconds), "absolute", exact)
 
     def frame_step(self, back: bool = False):
         if self.path is not None:
