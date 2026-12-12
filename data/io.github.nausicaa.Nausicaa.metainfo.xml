@@ -73,6 +73,16 @@
   </requires>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.6.0" date="2026-12-12">
+      <description>
+        <ul>
+          <li>YouTube and video sites in “Open Location” (Ctrl+U), with yt-dlp: Phémios' copy, or Nausicaa's own, installed from the Preferences and updated weekly</li>
+          <li>A refused YouTube video is retried with another client</li>
+          <li>Streams: “Loading…” shown while waiting, smoother seeking, automatic reconnection</li>
+          <li>Right-click on the home page: open videos, a folder or a location</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.5.0" date="2026-12-12">
       <description>
         <ul>

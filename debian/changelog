@@ -1,3 +1,15 @@
+nausicaa (1.6.0~noble1) noble; urgency=medium
+
+  * YouTube et sites de vidéos dans « Ouvrir une adresse » (Ctrl+U), par
+    yt-dlp : celui de Phémios, ou une copie de Nausicaa installée depuis
+    les Préférences et mise à jour chaque semaine.
+  * Vidéo YouTube refusée : relancée avec un autre client.
+  * Flux : « Chargement… » affiché pendant l'attente, sauts plus sûrs,
+    reconnexion automatique.
+  * Clic droit sur l'accueil : ouvrir des vidéos, un dossier ou une adresse.
+
+ -- Tof <nourpon@gmail.com>  Sat, 12 Dec 2026 10:21:20 +0000
+
 nausicaa (1.5.0~noble1) noble; urgency=medium
 
   * Sous-titres : taille (70 à 200 %) et couleur du texte au choix, dans
