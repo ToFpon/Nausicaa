@@ -786,6 +786,22 @@ def preferences_et_raccourcis(win):
     prefs = [w for w in Gtk.Window.list_toplevels() if w.get_visible() and w is not win
              and w.get_transient_for() is win]
     check(bool(prefs), "Préférences ouvertes")
+    if prefs:
+        rows = {r.get_title(): r for r in _all(prefs[0], Adw.ComboRow)}
+        size, colour = rows.get(tr("Taille")), rows.get(tr("Couleur"))
+        check(size is not None and colour is not None, "Préférences : taille et couleur des sous-titres")
+        if size is not None and colour is not None:
+            size.set_selected(4)                         # 150 %
+            colour.set_selected(1)                       # jaune
+            yield pump(0.2)
+            mpv_ = c().player.mpv
+            check(abs(mpv_.sub_scale - 1.5) < 0.01 and mpv_.sub_color.upper().endswith("FFFF00"),
+                  "sous-titres : taille et couleur appliquées tout de suite à la vidéo")
+            size.set_selected(2)
+            colour.set_selected(0)
+            yield pump(0.2)
+            check(abs(mpv_.sub_scale - 1.0) < 0.01 and settings["sub_color"] == "#FFFFFF",
+                  "sous-titres : retour à la taille normale, en blanc")
     for w in prefs:
         w.close()
     win.show_shortcuts()

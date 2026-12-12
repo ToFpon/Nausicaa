@@ -249,6 +249,13 @@ tests, paquet.
   (`_picture_menu_busy`). Testé : `tests/ui_menu.py` (vrais clics xdotool, openbox, 5 tours par sous-menu ; Espace
   échoue sur l'ancien code). Essayés et écartés : unrealize du menu (plantage), popup + popdown aussitôt, menu
   ouvert au relâchement.
+- Taille et couleur des sous-titres (demande de Tof ; Préférences → Général → Sous-titres) : réglages `sub_scale`
+  (% : 70, 85, 100, 120, 150, 200) et `sub_color` (blanc, jaune, cyan, vert, gris clair), → `sub-scale` /
+  `sub-color` de mpv au démarrage (`_mpv_options`) et EN DIRECT (`Controller._on_setting`), valeurs vérifiées
+  (`controller.sub_scale` / `sub_color`). La taille vaut aussi pour les .ass ; la couleur seulement pour les
+  sous-titres en texte (srt, vtt, mov_text…) — l'imposer aux .ass demande `sub-ass-override=force`, qui casse leur
+  mise en forme (karaoké, positions) : écarté, dit sous la ligne. Testé : `SubtitleStyleTest`, étape
+  `preferences_et_raccourcis` d'ui_smoke.
 - Fenêtre fermée maximisée : rouverte maximisée (`window_maximized`, `maximize()` avant l'affichage, comme
   Odysseus / Calypso) ; taille = `get_default_size()` (celle d'avant la maximisation ; `get_width()` perdait
   ~10 px à chaque ouverture sous openbox), aussi pour `_pip_saved`.

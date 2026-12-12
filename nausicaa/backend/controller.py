@@ -9,6 +9,7 @@ title, resumed (position de reprise), ended (fin de la file), error (élément, 
 from __future__ import annotations
 
 import os
+import re
 import threading
 import time
 from typing import Callable, Optional
@@ -27,6 +28,25 @@ from .positions import Positions
 RESTART_AFTER = 3.0          # « Précédent » après 3 s : retour au début de la vidéo
 SAVE_EVERY_MS = 10000
 
+
+
+SUB_SCALES = (70, 85, 100, 120, 150, 200)          # taille des sous-titres (%), Préférences → Sous-titres
+SUB_COLORS = ("#FFFFFF", "#FFFF00", "#80FFFF", "#80FF80", "#D0D0D0")   # blanc, jaune, cyan, vert, gris clair
+
+
+def sub_scale(value) -> float:
+    """Réglage « sub_scale » (%) → sub-scale de mpv ; valeur retouchée à la main : ramenée entre 50 et 300 %."""
+    try:
+        return max(50, min(300, int(value))) / 100
+    except (TypeError, ValueError):
+        return 1.0
+
+
+def sub_color(value) -> str:
+    """Réglage « sub_color » → sub-color de mpv (« #RRGGBB ») ; autre chose : blanc."""
+    if isinstance(value, str) and re.fullmatch(r"#[0-9A-Fa-f]{6}", value):
+        return value.upper()
+    return "#FFFFFF"
 
 class Controller:
     def __init__(self, player: Optional[Player] = None, queue_file: str = "",
@@ -70,6 +90,8 @@ class Controller:
             opts["alang"] = settings["audio_language"]
         if settings["subtitle_language"]:
             opts["slang"] = settings["subtitle_language"]
+        opts["sub_scale"] = sub_scale(settings["sub_scale"])
+        opts["sub_color"] = sub_color(settings["sub_color"])
         return opts
 
     # -- écouteurs --------------------------------------------------------------------------
@@ -471,6 +493,10 @@ class Controller:
             self.player.set_property("alang", value)
         elif key == "subtitle_language":
             self.player.set_property("slang", value)
+        elif key == "sub_scale":
+            self.player.set_property("sub-scale", sub_scale(value))
+        elif key == "sub_color":
+            self.player.set_property("sub-color", sub_color(value))
 
     def _on_queue(self, what: str):
         if what == "items":

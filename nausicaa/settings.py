@@ -29,6 +29,8 @@ DEFAULTS: dict[str, Any] = {
     "credits_countdown": 10,        # secondes avant l'épisode suivant (bouton « Épisode suivant dans N s ») ; 0 = non
     "audio_language": "",           # langues préférées pour mpv (alang / slang), ex. « fr,fre,fra »
     "subtitle_language": "",
+    "sub_scale": 100,               # taille des sous-titres, en % (sub-scale de mpv : texte ET stylés .ass)
+    "sub_color": "#FFFFFF",         # couleur du texte des sous-titres (sub-color : texte seulement, pas les .ass)
     # Fenêtre
     "window_width": 960,
     "window_height": 600,

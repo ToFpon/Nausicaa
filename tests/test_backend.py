@@ -23,7 +23,7 @@ from gi.repository import GLib  # noqa: E402
 import media as testmedia  # noqa: E402
 from nausicaa import features  # noqa: E402
 from nausicaa.backend import media, playlists, positions  # noqa: E402
-from nausicaa.backend.controller import Controller  # noqa: E402
+from nausicaa.backend.controller import Controller, sub_color, sub_scale  # noqa: E402
 from nausicaa.backend.media import Item  # noqa: E402
 from nausicaa.backend.player import Player  # noqa: E402
 from nausicaa.backend.playqueue import PlayQueue  # noqa: E402
@@ -415,6 +415,36 @@ class NextEpisodePlaysTest(unittest.TestCase):
             self.assertFalse(c.player.paused)
         finally:
             c.shutdown()
+
+
+class SubtitleStyleTest(unittest.TestCase):
+    """Taille et couleur des sous-titres (Préférences → Sous-titres) : au démarrage et en direct."""
+
+    def test_values_checked(self):
+        self.assertEqual(sub_scale(150), 1.5)
+        self.assertEqual(sub_scale("x"), 1.0)
+        self.assertEqual(sub_scale(1000), 3.0)
+        self.assertEqual(sub_color("#ffff00"), "#FFFF00")
+        self.assertEqual(sub_color("jaune"), "#FFFFFF")
+        self.assertEqual(sub_color(None), "#FFFFFF")
+
+    def test_startup_and_live(self):
+        settings.data.clear()
+        settings.data.update({"sub_scale": 150, "sub_color": "#FFFF00"})
+        opts = Controller._mpv_options()
+        self.assertEqual((opts["sub_scale"], opts["sub_color"]), (1.5, "#FFFF00"))
+        c = Controller(Player(video=False, audio_output="null", sub_scale=opts["sub_scale"],
+                              sub_color=opts["sub_color"]),
+                       os.path.join(TMP, "q-subs.json"), positions.Positions(os.path.join(TMP, "pos-subs.json")))
+        try:
+            self.assertAlmostEqual(c.player.mpv.sub_scale, 1.5, places=3)
+            settings["sub_scale"] = 200
+            settings["sub_color"] = "#80FFFF"
+            self.assertAlmostEqual(c.player.mpv.sub_scale, 2.0, places=3)
+            self.assertEqual(c.player.mpv.sub_color.upper(), "#FF80FFFF")     # mpv l'écrit #AARRGGBB
+        finally:
+            c.shutdown()
+            settings.data.clear()
 
 
 class TagTitleTest(unittest.TestCase):

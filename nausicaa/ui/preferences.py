@@ -95,6 +95,7 @@ class PreferencesWindow(Adw.PreferencesWindow):
         settings.connect(self._on_trust_setting)
         self.connect("close-request", lambda *_: settings.disconnect(self._on_trust_setting) or False)
         page.add(play)
+        page.add(self._subtitles_group())
         langs = Adw.PreferencesGroup(title=tr("Langues préférées"),
                                      description=tr("Codes de langue séparés par des virgules, dans l'ordre de "
                                                     "préférence (par exemple « fr,fre,fra,en »). Vide : le choix "
@@ -107,6 +108,23 @@ class PreferencesWindow(Adw.PreferencesWindow):
         page.add(self._library_group())
         page.add(self._tmdb_group())
         return page
+
+    def _subtitles_group(self) -> Adw.PreferencesGroup:
+        """Taille et couleur des sous-titres (demande de Tof), appliquées tout de suite à la vidéo en cours."""
+        from ..backend.controller import SUB_COLORS, SUB_SCALES
+        group = Adw.PreferencesGroup(title=tr("Sous-titres"))
+        group.add(_choice(tr("Taille"), "sub_scale",
+                          [tr("{0} % (normale)").format(n) if n == 100 else f"{n} %" for n in SUB_SCALES],
+                          list(SUB_SCALES)))
+        names = {"#FFFFFF": tr("Blanc"), "#FFFF00": tr("Jaune"), "#80FFFF": tr("Cyan"), "#80FF80": tr("Vert"),
+                 "#D0D0D0": tr("Gris clair")}
+        cur = str(settings["sub_color"]).upper()
+        colors = list(SUB_COLORS) + ([cur] if cur not in SUB_COLORS else [])   # couleur retouchée à la main : gardée
+        row = _choice(tr("Couleur"), "sub_color", [names.get(c, c) for c in colors], colors,
+                      tr("Sous-titres en texte (.srt, .vtt…) ; les sous-titres stylés (.ass) gardent leurs couleurs"))
+        row.set_subtitle_lines(0)
+        group.add(row)
+        return group
 
     def _on_trust_setting(self, key, _value):
         if key == "cast_trusted":

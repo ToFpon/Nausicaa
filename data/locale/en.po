@@ -16,23 +16,23 @@ msgstr "Show the version"
 msgid "Ajouter à la file au lieu de la remplacer"
 msgstr "Add to the queue instead of replacing it"
 
-#: nausicaa/app.py:196
+#: nausicaa/app.py:205
 msgid "Inspiré de"
 msgstr "Inspired by"
 
-#: nausicaa/app.py:197
+#: nausicaa/app.py:206
 msgid "Moteurs"
 msgstr "Engines"
 
-#: nausicaa/app.py:199
+#: nausicaa/app.py:208
 msgid "Affiches"
 msgstr "Posters"
 
-#: nausicaa/app.py:200
+#: nausicaa/app.py:209
 msgid "Remerciements"
 msgstr "Special thanks"
 
-#: nausicaa/app.py:203
+#: nausicaa/app.py:212
 msgid ""
 "Affiches (en option) : ce produit utilise l'API de TMDB mais n'est ni "
 "approuvé ni certifié par TMDB. https://www.themoviedb.org"
@@ -40,11 +40,11 @@ msgstr ""
 "Posters (optional): this product uses the TMDB API but is not endorsed or "
 "certified by TMDB. https://www.themoviedb.org"
 
-#: nausicaa/app.py:175
+#: nausicaa/app.py:184
 msgid "Lecture d'une vidéo"
 msgstr "Playing a video"
 
-#: nausicaa/app.py:191
+#: nausicaa/app.py:200
 msgid "Un petit lecteur vidéo pour GNOME, qui lit vos vidéos et rien d'autre."
 msgstr ""
 "A small video player for GNOME that plays your videos, and nothing else."
@@ -57,19 +57,19 @@ msgstr "The TV did not open its video player."
 msgid "« {0} » ne répond pas (TV éteinte, autre réseau ou pare-feu)"
 msgstr "“{0}” does not answer (TV switched off, another network or a firewall)"
 
-#: nausicaa/backend/controller.py:551
+#: nausicaa/backend/controller.py:580
 msgid "Ce fichier ne peut pas être lu."
 msgstr "This file cannot be played."
 
-#: nausicaa/backend/controller.py:553
+#: nausicaa/backend/controller.py:582
 msgid "Le fichier n'existe plus."
 msgstr "The file no longer exists."
 
-#: nausicaa/backend/controller.py:414
+#: nausicaa/backend/controller.py:439
 msgid "La diffusion a échoué : {0}"
 msgstr "Casting failed: {0}"
 
-#: nausicaa/backend/controller.py:445
+#: nausicaa/backend/controller.py:470
 msgid "La TV ne peut pas lire ce fichier."
 msgstr "The TV cannot play this file."
 
@@ -140,7 +140,7 @@ msgstr ""
 "to the queue, in name order (“Episode 2” before “Episode 10”); a film is "
 "opened alone"
 
-#: nausicaa/features.py:45 nausicaa/ui/window.py:331
+#: nausicaa/features.py:45 nausicaa/ui/window.py:334
 msgid "Passer le générique"
 msgstr "Skip credits"
 
@@ -208,7 +208,7 @@ msgstr ""
 "→ General; posters found next to the videos or taken from the videos "
 "themselves, without the Internet"
 
-#: nausicaa/features.py:66 nausicaa/ui/preferences.py:140
+#: nausicaa/features.py:66 nausicaa/ui/preferences.py:158
 msgid "Affiches de TMDB"
 msgstr "TMDB Posters"
 
@@ -294,8 +294,8 @@ msgstr "Audio {0}"
 msgid "Image {0}"
 msgstr "Video {0}"
 
-#: nausicaa/ui/cast_ui.py:93 nausicaa/ui/window.py:1452
-#: nausicaa/ui/window.py:1378
+#: nausicaa/ui/cast_ui.py:93 nausicaa/ui/window.py:1476
+#: nausicaa/ui/window.py:1402
 msgid "Lecture sur « {0} »"
 msgstr "Playing on “{0}”"
 
@@ -329,7 +329,7 @@ msgid "Ne plus prévenir pour « {0} »"
 msgstr "Don't warn again for “{0}”"
 
 #: nausicaa/ui/cast_ui.py:195 nausicaa/ui/library.py:353
-#: nausicaa/ui/window.py:406 nausicaa/ui/window.py:421
+#: nausicaa/ui/window.py:409 nausicaa/ui/window.py:424
 msgid "Annuler"
 msgstr "Cancel"
 
@@ -337,26 +337,26 @@ msgstr "Cancel"
 msgid "Caster quand même"
 msgstr "Cast anyway"
 
-#: nausicaa/ui/controls.py:39 nausicaa/ui/window.py:225
+#: nausicaa/ui/controls.py:39 nausicaa/ui/window.py:228
 msgid "Précédent"
 msgstr "Previous"
 
 #: nausicaa/ui/controls.py:40 nausicaa/ui/controls.py:175
-#: nausicaa/ui/playlist_panel.py:197 nausicaa/ui/window.py:226
+#: nausicaa/ui/playlist_panel.py:198 nausicaa/ui/window.py:229
 msgid "Lire"
 msgstr "Play"
 
-#: nausicaa/ui/controls.py:42 nausicaa/ui/window.py:228
+#: nausicaa/ui/controls.py:42 nausicaa/ui/window.py:231
 msgid "Suivant"
 msgstr "Next"
 
 #: nausicaa/ui/controls.py:104 nausicaa/ui/shortcuts.py:36
-#: nausicaa/ui/window.py:483 nausicaa/ui/window.py:847
+#: nausicaa/ui/window.py:486 nausicaa/ui/window.py:850
 msgid "Image dans l'image"
 msgstr "Picture in picture"
 
 #: nausicaa/ui/controls.py:106 nausicaa/ui/shortcuts.py:33
-#: nausicaa/ui/window.py:1213 nausicaa/ui/window.py:1084
+#: nausicaa/ui/window.py:1237 nausicaa/ui/window.py:1105
 msgid "Plein écran"
 msgstr "Full screen"
 
@@ -381,8 +381,8 @@ msgstr "Audio tracks and subtitles"
 msgid "File de lecture"
 msgstr "Play queue"
 
-#: nausicaa/ui/controls.py:175 nausicaa/ui/window.py:1082
-#: nausicaa/ui/window.py:1484
+#: nausicaa/ui/controls.py:175 nausicaa/ui/window.py:1103
+#: nausicaa/ui/window.py:1508
 msgid "Pause"
 msgstr "Pause"
 
@@ -390,11 +390,11 @@ msgstr "Pause"
 msgid "presque fini"
 msgstr "almost done"
 
-#: nausicaa/ui/library.py:501
+#: nausicaa/ui/library.py:497
 msgid "Choisir une image…"
 msgstr "Choose an Image…"
 
-#: nausicaa/ui/library.py:579
+#: nausicaa/ui/library.py:576
 msgid "Choisir une image"
 msgstr "Choose an Image"
 
@@ -402,12 +402,12 @@ msgstr "Choose an Image"
 msgid "reste {0}"
 msgstr "{0} left"
 
-#: nausicaa/ui/library.py:154 nausicaa/ui/preferences.py:123
+#: nausicaa/ui/library.py:154 nausicaa/ui/preferences.py:141
 msgid "Bibliothèque"
 msgstr "Library"
 
-#: nausicaa/ui/library.py:159 nausicaa/ui/window.py:478
-#: nausicaa/ui/window.py:1098 nausicaa/ui/window.py:465
+#: nausicaa/ui/library.py:159 nausicaa/ui/window.py:481
+#: nausicaa/ui/window.py:1119 nausicaa/ui/window.py:468
 msgid "Ouvrir des vidéos…"
 msgstr "Open videos…"
 
@@ -431,7 +431,7 @@ msgstr "TV Shows"
 msgid "Films"
 msgstr "Movies"
 
-#: nausicaa/ui/library.py:325 nausicaa/ui/library.py:510
+#: nausicaa/ui/library.py:325 nausicaa/ui/library.py:506
 msgid "Retirer de « Reprendre »"
 msgstr "Remove from “Continue Watching”"
 
@@ -445,15 +445,15 @@ msgstr "TMDB refuses the API key: check it in Preferences → General → Librar
 msgid "Retour"
 msgstr "Back"
 
-#: nausicaa/ui/library.py:503
+#: nausicaa/ui/library.py:499
 msgid "Image d'origine"
 msgstr "Original Image"
 
-#: nausicaa/ui/library.py:522
+#: nausicaa/ui/library.py:518
 msgid "Marquer comme non vu"
 msgstr "Mark as Unwatched"
 
-#: nausicaa/ui/library.py:524
+#: nausicaa/ui/library.py:520
 msgid "Marquer comme vu"
 msgstr "Mark as Watched"
 
@@ -491,7 +491,7 @@ msgstr "Play {0}"
 msgid "Saison {0}"
 msgstr "Season {0}"
 
-#: nausicaa/ui/library.py:580
+#: nausicaa/ui/library.py:577
 msgid "Images"
 msgstr "Images"
 
@@ -531,57 +531,57 @@ msgstr "Save the queue…"
 msgid "Vider la file"
 msgstr "Clear the queue"
 
-#: nausicaa/ui/playlist_panel.py:198
+#: nausicaa/ui/playlist_panel.py:199
 msgid "Retirer de la file"
 msgstr "Remove from the queue"
 
-#: nausicaa/ui/playlist_panel.py:246 nausicaa/ui/playlist_panel.py:68
+#: nausicaa/ui/playlist_panel.py:247 nausicaa/ui/playlist_panel.py:68
 msgid "Ajouter des vidéos à la file"
 msgstr "Add videos to the queue"
 
-#: nausicaa/ui/playlist_panel.py:256
+#: nausicaa/ui/playlist_panel.py:257
 msgid "Liste de lecture"
 msgstr "Playlist"
 
-#: nausicaa/ui/playlist_panel.py:265 nausicaa/ui/shortcuts.py:40
+#: nausicaa/ui/playlist_panel.py:266 nausicaa/ui/shortcuts.py:40
 msgid "Enregistrer la file"
 msgstr "Save the queue"
 
-#: nausicaa/ui/playlist_panel.py:81
+#: nausicaa/ui/playlist_panel.py:74
+msgid "Menu de la file"
+msgstr "Queue menu"
+
+#: nausicaa/ui/playlist_panel.py:82
 msgid "File vide"
 msgstr "Empty queue"
 
-#: nausicaa/ui/playlist_panel.py:82
+#: nausicaa/ui/playlist_panel.py:83
 msgid "Déposez des vidéos ici pour les ajouter"
 msgstr "Drop videos here to add them"
 
-#: nausicaa/ui/playlist_panel.py:92
+#: nausicaa/ui/playlist_panel.py:93
 msgid "Mélanger"
 msgstr "Shuffle"
 
-#: nausicaa/ui/playlist_panel.py:147
+#: nausicaa/ui/playlist_panel.py:148
 msgid "{0} vidéo"
 msgid_plural "{0} vidéos"
 msgstr[0] "{0} video"
 msgstr[1] "{0} videos"
 
-#: nausicaa/ui/playlist_panel.py:200
+#: nausicaa/ui/playlist_panel.py:201
 msgid "Afficher dans le dossier"
 msgstr "Show in folder"
 
-#: nausicaa/ui/playlist_panel.py:75
-msgid "Menu de la file"
-msgstr "Queue menu"
-
-#: nausicaa/ui/playlist_panel.py:262
+#: nausicaa/ui/playlist_panel.py:263
 msgid "Liste de lecture non enregistrée"
 msgstr "Playlist not saved"
 
-#: nausicaa/ui/playlist_panel.py:264
+#: nausicaa/ui/playlist_panel.py:265
 msgid "Liste enregistrée : {0}"
 msgstr "Playlist saved: {0}"
 
-#: nausicaa/ui/playlist_panel.py:239
+#: nausicaa/ui/playlist_panel.py:240
 msgid "{0} vidéo ajoutée à la file"
 msgid_plural "{0} vidéos ajoutées à la file"
 msgstr[0] "{0} video added to the queue"
@@ -591,12 +591,42 @@ msgstr[1] "{0} videos added to the queue"
 msgid "Style"
 msgstr "Style"
 
-#: nausicaa/ui/preferences.py:180
+#: nausicaa/ui/preferences.py:119
+msgid "Blanc"
+msgstr "White"
+
+#: nausicaa/ui/preferences.py:119
+msgid "Jaune"
+msgstr "Yellow"
+
+#: nausicaa/ui/preferences.py:119
+msgid "Cyan"
+msgstr "Cyan"
+
+#: nausicaa/ui/preferences.py:119
+msgid "Vert"
+msgstr "Green"
+
+#: nausicaa/ui/preferences.py:120
+msgid "Gris clair"
+msgstr "Light grey"
+
+#: nausicaa/ui/preferences.py:123
+msgid "Couleur"
+msgstr "Colour"
+
+#: nausicaa/ui/preferences.py:124
+msgid ""
+"Sous-titres en texte (.srt, .vtt…) ; les sous-titres stylés (.ass) gardent "
+"leurs couleurs"
+msgstr "Text subtitles (.srt, .vtt…); styled subtitles (.ass) keep their own colours"
+
+#: nausicaa/ui/preferences.py:198
 msgid "Ajouter un dossier à la bibliothèque"
 msgstr "Add a Folder to the Library"
 
 #: nausicaa/ui/preferences.py:52 nausicaa/ui/shortcuts.py:41
-#: nausicaa/ui/window.py:488
+#: nausicaa/ui/window.py:491
 msgid "Préférences"
 msgstr "Preferences"
 
@@ -700,11 +730,11 @@ msgstr "Format warnings for TVs"
 msgid "Réactiver"
 msgstr "Turn back on"
 
-#: nausicaa/ui/preferences.py:98
+#: nausicaa/ui/preferences.py:99
 msgid "Langues préférées"
 msgstr "Preferred languages"
 
-#: nausicaa/ui/preferences.py:99
+#: nausicaa/ui/preferences.py:100
 msgid ""
 "Codes de langue séparés par des virgules, dans l'ordre de préférence (par "
 "exemple « fr,fre,fra,en »). Vide : le choix du fichier."
@@ -712,16 +742,20 @@ msgstr ""
 "Language codes separated by commas, in order of preference (for instance “en,"
 "eng,fr”). Empty: the file's choice."
 
-#: nausicaa/ui/preferences.py:102 nausicaa/ui/window.py:1286
+#: nausicaa/ui/preferences.py:103 nausicaa/ui/window.py:1310
 msgid "Piste audio"
 msgstr "Audio track"
 
-#: nausicaa/ui/preferences.py:102 nausicaa/ui/window.py:1294
-#: nausicaa/ui/window.py:735
+#: nausicaa/ui/preferences.py:103 nausicaa/ui/preferences.py:115
+#: nausicaa/ui/window.py:1318 nausicaa/ui/window.py:738
 msgid "Sous-titres"
 msgstr "Subtitles"
 
-#: nausicaa/ui/preferences.py:124
+#: nausicaa/ui/preferences.py:116
+msgid "Taille"
+msgstr "Size"
+
+#: nausicaa/ui/preferences.py:142
 msgid ""
 "Dossiers montrés sur l'accueil quand la fonctionnalité « Bibliothèque sur "
 "l'accueil » est active. Séries : un dossier par saison (« Série saison 1 »…) "
@@ -730,11 +764,11 @@ msgstr ""
 "Folders shown on the start page when the “Library on the Start Page” feature "
 "is on. TV shows: one folder per season (“Show season 1”…) or per show."
 
-#: nausicaa/ui/preferences.py:127
+#: nausicaa/ui/preferences.py:145
 msgid "Ajouter un dossier…"
 msgstr "Add a Folder…"
 
-#: nausicaa/ui/preferences.py:141
+#: nausicaa/ui/preferences.py:159
 msgid ""
 "Avec la fonctionnalité « Affiches de TMDB » : créez un compte gratuit sur "
 "themoviedb.org, puis copiez ici votre clé d'API (ou votre jeton de lecture). "
@@ -744,19 +778,19 @@ msgstr ""
 "then paste your API key (or your read access token) here. This product uses "
 "the TMDB API but is not endorsed or certified by TMDB."
 
-#: nausicaa/ui/preferences.py:144
+#: nausicaa/ui/preferences.py:162
 msgid "Obtenir une clé"
 msgstr "Get a Key"
 
-#: nausicaa/ui/preferences.py:146
+#: nausicaa/ui/preferences.py:164
 msgid "Clé d'API TMDB"
 msgstr "TMDB API Key"
 
-#: nausicaa/ui/preferences.py:187
+#: nausicaa/ui/preferences.py:205
 msgid "Fonctionnalités"
 msgstr "Features"
 
-#: nausicaa/ui/preferences.py:189
+#: nausicaa/ui/preferences.py:207
 msgid ""
 "Chaque fonctionnalité s'active ou se coupe tout de suite, sans redémarrer "
 "Nausicaa"
@@ -779,13 +813,13 @@ msgstr "Offer “Next episode”"
 msgid "Passer tout seul"
 msgstr "Skip automatically"
 
-#: nausicaa/ui/preferences.py:118
+#: nausicaa/ui/preferences.py:136
 msgid "Coupés pour {0} TV (« Ne plus prévenir »)"
 msgid_plural "Coupés pour {0} TV (« Ne plus prévenir »)"
 msgstr[0] "Off for {0} TV (“Don't warn again”)"
 msgstr[1] "Off for {0} TVs (“Don't warn again”)"
 
-#: nausicaa/ui/preferences.py:167
+#: nausicaa/ui/preferences.py:185
 msgid "Par défaut"
 msgstr "Default"
 
@@ -797,7 +831,7 @@ msgstr "{0} is not installed (running from the source code)"
 msgid "Désactivé"
 msgstr "Off"
 
-#: nausicaa/ui/preferences.py:162
+#: nausicaa/ui/preferences.py:180
 msgid "Retirer de la bibliothèque"
 msgstr "Remove from the Library"
 
@@ -806,6 +840,10 @@ msgid "{0} seconde"
 msgid_plural "{0} secondes"
 msgstr[0] "{0} second"
 msgstr[1] "{0} seconds"
+
+#: nausicaa/ui/preferences.py:117
+msgid "{0} % (normale)"
+msgstr "{0} % (normal)"
 
 #: nausicaa/ui/shortcuts.py:26
 msgid "Son et image"
@@ -839,7 +877,7 @@ msgstr "Next / previous frame (when paused)"
 msgid "Vidéo suivante / précédente"
 msgstr "Next / previous video"
 
-#: nausicaa/ui/shortcuts.py:24 nausicaa/ui/window.py:1092
+#: nausicaa/ui/shortcuts.py:24 nausicaa/ui/window.py:1113
 msgid "Le générique commence ici"
 msgstr "The credits start here"
 
@@ -851,40 +889,40 @@ msgstr "Volume up / down"
 msgid "Afficher / masquer les sous-titres"
 msgstr "Show / hide subtitles"
 
-#: nausicaa/ui/shortcuts.py:30 nausicaa/ui/window.py:484
-#: nausicaa/ui/window.py:1099
+#: nausicaa/ui/shortcuts.py:30 nausicaa/ui/window.py:487
+#: nausicaa/ui/window.py:1120
 msgid "Capture de l'image"
 msgstr "Picture capture"
 
-#: nausicaa/ui/shortcuts.py:34 nausicaa/ui/window.py:1213
-#: nausicaa/ui/window.py:1084
+#: nausicaa/ui/shortcuts.py:34 nausicaa/ui/window.py:1237
+#: nausicaa/ui/window.py:1105
 msgid "Quitter le plein écran"
 msgstr "Leave full screen"
 
-#: nausicaa/ui/shortcuts.py:35 nausicaa/ui/window.py:485
-#: nausicaa/ui/window.py:1100
+#: nausicaa/ui/shortcuts.py:35 nausicaa/ui/window.py:488
+#: nausicaa/ui/window.py:1121
 msgid "Afficher la file de lecture"
 msgstr "Show the play queue"
 
-#: nausicaa/ui/shortcuts.py:37 nausicaa/ui/window.py:701
-#: nausicaa/ui/window.py:161
+#: nausicaa/ui/shortcuts.py:37 nausicaa/ui/window.py:704
+#: nausicaa/ui/window.py:162
 msgid "Ouvrir des vidéos"
 msgstr "Open videos"
 
-#: nausicaa/ui/shortcuts.py:38 nausicaa/ui/window.py:1097
-#: nausicaa/ui/window.py:164
+#: nausicaa/ui/shortcuts.py:38 nausicaa/ui/window.py:1118
+#: nausicaa/ui/window.py:165
 msgid "Revenir à l'accueil"
 msgstr "Back to the home page"
 
-#: nausicaa/ui/shortcuts.py:39 nausicaa/ui/window.py:725
+#: nausicaa/ui/shortcuts.py:39 nausicaa/ui/window.py:728
 msgid "Ouvrir une adresse"
 msgstr "Open an address"
 
-#: nausicaa/ui/shortcuts.py:42 nausicaa/ui/window.py:489
+#: nausicaa/ui/shortcuts.py:42 nausicaa/ui/window.py:492
 msgid "Raccourcis clavier"
 msgstr "Keyboard shortcuts"
 
-#: nausicaa/ui/shortcuts.py:43 nausicaa/ui/window.py:491
+#: nausicaa/ui/shortcuts.py:43 nausicaa/ui/window.py:494
 msgid "Quitter"
 msgstr "Quit"
 
@@ -912,173 +950,173 @@ msgstr "Videos and sounds"
 msgid "Listes de lecture"
 msgstr "Playlists"
 
-#: nausicaa/ui/window.py:54 nausicaa/ui/window.py:735
+#: nausicaa/ui/window.py:54 nausicaa/ui/window.py:738
 msgid "Tous les fichiers"
 msgstr "All files"
 
-#: nausicaa/ui/window.py:233 nausicaa/ui/window.py:1086
+#: nausicaa/ui/window.py:236 nausicaa/ui/window.py:1107
 msgid "Quitter l'image dans l'image"
 msgstr "Leave picture in picture"
 
-#: nausicaa/ui/window.py:479
+#: nausicaa/ui/window.py:482
 msgid "Ouvrir un dossier…"
 msgstr "Open a folder…"
 
-#: nausicaa/ui/window.py:480
+#: nausicaa/ui/window.py:483
 msgid "Ouvrir une adresse…"
 msgstr "Open an address…"
 
-#: nausicaa/ui/window.py:490
+#: nausicaa/ui/window.py:493
 msgid "À propos de Nausicaa"
 msgstr "About Nausicaa"
 
-#: nausicaa/ui/window.py:705
+#: nausicaa/ui/window.py:708
 msgid "Ouvrir un dossier"
 msgstr "Open a folder"
 
-#: nausicaa/ui/window.py:725
+#: nausicaa/ui/window.py:728
 msgid "Adresse d'une vidéo, d'un flux ou d'une liste de lecture"
 msgstr "Address of a video, a stream or a playlist"
 
-#: nausicaa/ui/window.py:733
+#: nausicaa/ui/window.py:736
 msgid "Ajouter des sous-titres"
 msgstr "Add subtitles"
 
-#: nausicaa/ui/window.py:949
+#: nausicaa/ui/window.py:952
 msgid "Muet"
 msgstr "Muted"
 
-#: nausicaa/ui/window.py:980
+#: nausicaa/ui/window.py:983
 msgid "Image enregistrée"
 msgstr "Picture saved"
 
-#: nausicaa/ui/window.py:1288
+#: nausicaa/ui/window.py:1312
 msgid "Aucun"
 msgstr "None"
 
-#: nausicaa/ui/window.py:1292
+#: nausicaa/ui/window.py:1316
 msgid "Ajouter des sous-titres…"
 msgstr "Add subtitles…"
 
-#: nausicaa/ui/window.py:1298
+#: nausicaa/ui/window.py:1322
 msgid "Vitesse"
 msgstr "Speed"
 
-#: nausicaa/ui/window.py:144
+#: nausicaa/ui/window.py:145
 msgid "Déposez pour lire"
 msgstr "Drop to play"
 
-#: nausicaa/ui/window.py:169
+#: nausicaa/ui/window.py:170
 msgid "Menu principal"
 msgstr "Main menu"
 
-#: nausicaa/ui/window.py:252 nausicaa/ui/window.py:335
+#: nausicaa/ui/window.py:255 nausicaa/ui/window.py:338
 msgid "Épisode suivant"
 msgstr "Next episode"
 
-#: nausicaa/ui/window.py:262
+#: nausicaa/ui/window.py:265
 msgid "Continuer à regarder"
 msgstr "Keep watching"
 
-#: nausicaa/ui/window.py:396
+#: nausicaa/ui/window.py:399
 msgid ""
 "Placez-vous au début du générique de fin, dans la seconde moitié de l'épisode"
 msgstr "Go to the start of the end credits, in the second half of the episode"
 
-#: nausicaa/ui/window.py:462
+#: nausicaa/ui/window.py:465
 msgid "Déposez des vidéos ici, ou ouvrez-les"
 msgstr "Drop videos here, or open them"
 
-#: nausicaa/ui/window.py:689
+#: nausicaa/ui/window.py:692
 msgid "Affichage vidéo impossible"
 msgstr "Video display unavailable"
 
-#: nausicaa/ui/window.py:960
+#: nausicaa/ui/window.py:963
 msgid "Sous-titres affichés"
 msgstr "Subtitles shown"
 
-#: nausicaa/ui/window.py:960
+#: nausicaa/ui/window.py:963
 msgid "Sous-titres masqués"
 msgstr "Subtitles hidden"
 
-#: nausicaa/ui/window.py:1275
+#: nausicaa/ui/window.py:1299
 msgid "fichier"
 msgstr "file"
 
-#: nausicaa/ui/window.py:1324
+#: nausicaa/ui/window.py:1348
 msgid "Vitesse normale"
 msgstr "Normal speed"
 
-#: nausicaa/ui/window.py:405
+#: nausicaa/ui/window.py:408
 msgid "Générique retenu pour « {0} » : {1} avant la fin"
 msgstr "Credits remembered for “{0}”: {1} before the end"
 
-#: nausicaa/ui/window.py:420
+#: nausicaa/ui/window.py:423
 msgid "Générique oublié pour « {0} »"
 msgstr "Credits forgotten for “{0}”"
 
-#: nausicaa/ui/window.py:653
+#: nausicaa/ui/window.py:656
 msgid "Aucune vidéo trouvée"
 msgstr "No video found"
 
-#: nausicaa/ui/window.py:949
+#: nausicaa/ui/window.py:952
 msgid "Volume {0} %"
 msgstr "Volume {0} %"
 
-#: nausicaa/ui/window.py:978
+#: nausicaa/ui/window.py:981
 msgid "Capture impossible"
 msgstr "Capture failed"
 
-#: nausicaa/ui/window.py:981
+#: nausicaa/ui/window.py:984
 msgid "Image enregistrée : {0}"
 msgstr "Picture saved: {0}"
 
-#: nausicaa/ui/window.py:1094
+#: nausicaa/ui/window.py:1115
 msgid "Oublier le générique de cette série"
 msgstr "Forget this series' credits"
 
-#: nausicaa/ui/window.py:1276
+#: nausicaa/ui/window.py:1300
 msgid "Piste {0}"
 msgstr "Track {0}"
 
-#: nausicaa/ui/window.py:1297
+#: nausicaa/ui/window.py:1321
 msgid "Normale"
 msgstr "Normal"
 
-#: nausicaa/ui/window.py:1419
+#: nausicaa/ui/window.py:1443
 msgid "Reprendre « {0} »"
 msgstr "Resume “{0}”"
 
-#: nausicaa/ui/window.py:333
+#: nausicaa/ui/window.py:336
 msgid "Épisode suivant dans {n} s"
 msgstr "Next episode in {n} s"
 
-#: nausicaa/ui/window.py:690
+#: nausicaa/ui/window.py:693
 msgid "OpenGL n'est pas disponible sur cet ordinateur : {0}"
 msgstr "OpenGL is not available on this computer: {0}"
 
-#: nausicaa/ui/window.py:726
+#: nausicaa/ui/window.py:729
 msgid "Ouvrir"
 msgstr "Open"
 
-#: nausicaa/ui/window.py:1324
+#: nausicaa/ui/window.py:1348
 msgid "Vitesse {0}"
 msgstr "Speed {0}"
 
-#: nausicaa/ui/window.py:1421
+#: nausicaa/ui/window.py:1445
 msgid "(+ {0} autre)"
 msgid_plural "(+ {0} autres)"
 msgstr[0] "(+ {0} more)"
 msgstr[1] "(+ {0} more)"
 
-#: nausicaa/ui/window.py:1367
+#: nausicaa/ui/window.py:1391
 msgid "Depuis le début"
 msgstr "From the start"
 
-#: nausicaa/ui/window.py:1367
+#: nausicaa/ui/window.py:1391
 msgid "Reprise à {0}"
 msgstr "Resumed at {0}"
 
-#: nausicaa/ui/window.py:1371
+#: nausicaa/ui/window.py:1395
 msgid "« {0} » : {1}"
 msgstr "“{0}”: {1}"
