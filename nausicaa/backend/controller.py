@@ -90,6 +90,8 @@ class Controller:
             opts["alang"] = settings["audio_language"]
         if settings["subtitle_language"]:
             opts["slang"] = settings["subtitle_language"]
+        from . import ytdl
+        opts.update(ytdl.mpv_options())                 # YouTube et sites de vidéos : yt-dlp (Phémios d'abord)
         opts["sub_scale"] = sub_scale(settings["sub_scale"])
         opts["sub_color"] = sub_color(settings["sub_color"])
         return opts
@@ -533,6 +535,18 @@ class Controller:
         elif name in ("vid", "dwidth", "dheight"):
             self._emit("video")
         elif name == "media-title":
+            # flux / page web (YouTube…) : le titre annoncé (yt-dlp) devient celui de l'élément — retenu dans
+            # la file, montré par « Reprendre » (avant : « Reprendre « https://www.youtube.com/wat… » »)
+            # (mpv annonce d'abord la fin de l'adresse, « watch », puis le vrai titre : on suit, sauf un titre
+            # donné par une liste de lecture)
+            item = self.item
+            if (item is not None and item.stream and (not item.title or getattr(item, "auto_title", False))
+                    and isinstance(value, str) and value.strip() and "://" not in value
+                    and value != item.path.split("?", 1)[0].rstrip("/").rsplit("/", 1)[-1]
+                    and self.player.path == item.path):
+                item.title = value.strip()
+                item.auto_title = True
+                self.save_soon()
             self._emit("title")
         elif name == "metadata":
             # titre enregistré dans le fichier : gardé sur l'élément (la file le montre ensuite aussi)
@@ -580,6 +594,17 @@ class Controller:
         message = tr("Ce fichier ne peut pas être lu.")
         if item is not None and not item.stream and not os.path.exists(item.path):
             message = tr("Le fichier n'existe plus.")
+        elif item is not None and item.stream:
+            from . import ytdl
+            message = tr("Cette adresse ne peut pas être lue.")
+            if ytdl.is_web_page(item.path):
+                yt = ytdl.program()
+                if yt is None:
+                    message = tr("Pour lire YouTube et les sites de vidéos, Nausicaa a besoin de yt-dlp : installez "
+                                 "Phémios (il le tient à jour) ou le paquet yt-dlp.")
+                elif not ytdl.from_phemios(yt):
+                    message = tr("Cette page ne peut pas être lue. Le yt-dlp du système est peut-être trop "
+                                 "ancien : Phémios en installe un à jour, que Nausicaa utilise ensuite.")
         self.player.path = None
         self._emit("error", item, message)
         self._errors += 1

@@ -821,6 +821,22 @@ def reprendre_la_file(win):
     check(win.resume_button.get_visible() and "Long film" in win.resume_button.get_label(),
           "accueil : « Reprendre » la dernière vidéo")
 
+    def actions(menu):
+        found = []
+        for i in range(menu.get_n_items()):
+            a = menu.get_item_attribute_value(i, "action", None)
+            if a is not None:
+                found.append(a.get_string())
+            for link in ("section", "submenu"):
+                sub = menu.get_item_link(i, link)
+                if sub is not None:
+                    found += actions(sub)
+        return found
+    home = actions(win._welcome_menu())
+    check("win.open-location" in home and "win.toggle" not in home,
+          "clic droit de l'accueil : « Ouvrir une adresse… », pas de « Pause »")
+    check("win.open-location" in actions(win._video_menu()), "clic droit de l'image : « Ouvrir une adresse… »")
+
 
 @step
 def bibliotheque(win):

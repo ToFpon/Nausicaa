@@ -257,6 +257,21 @@ tests, paquet.
   sous-titres en texte (srt, vtt, mov_text…) — l'imposer aux .ass demande `sub-ass-override=force`, qui casse leur
   mise en forme (karaoké, positions) : écarté, dit sous la ligne. Testé : `SubtitleStyleTest`, étape
   `preferences_et_raccourcis` d'ui_smoke.
+- YouTube et sites de vidéos (« Ouvrir une adresse », Ctrl+U ; demande de Tof : YouTube refusé, « Ce fichier ne
+  peut pas être lu ») : mpv lit ces pages par son script intégré ytdl_hook (marche avec la libmpv), que Nausicaa
+  coupait (`ytdl=False`). `backend/ytdl.py` : `mpv_options` rallume `ytdl` avec le meilleur yt-dlp —
+  la copie de PHÉMIOS (`$XDG_DATA_HOME/phemios/bin/yt-dlp`, zipapp exécutable, tenue à jour par Phémios) d'abord,
+  sinon celui du système (Ubuntu 24.04 : 2024.04, souvent cassé par YouTube) — par `script-opts=ytdl_hook-ytdl_path=`,
+  `ytdl-format` plafonné à 1080p, `ytdl-raw-options` : `no-playlist` (la file, c'est Nausicaa) et, pour la copie de
+  Phémios SEULEMENT, `js-runtimes=deno:…` (moteur JavaScript exigé par YouTube : deno de Phémios, sinon deno / node
+  ≥ 20 / bun ; l'option n'existe que depuis yt-dlp 2025.11 — l'ancien refuserait de démarrer). Titre annoncé
+  (media-title, après « watch ») → `Item.title` (`auto_title`, retenu dans la file : « Reprendre » montre le titre,
+  plus l'adresse). Échec : « Cette adresse ne peut pas être lue », et pour une page web sans yt-dlp → installer
+  Phémios ou yt-dlp ; avec celui du système → peut-être trop ancien, Phémios en installe un à jour. Clic droit de
+  l'ACCUEIL : son propre menu (`_welcome_menu` : ouvrir des vidéos / un dossier / une adresse, file), plus « Pause »
+  ni les pistes ; « Ouvrir une adresse… » aussi dans celui de l'image. Testé : `test_ytdl` (vrai mpv + yt-dlp du
+  système sur une page servie en local, extracteur « generic » ; YouTube refuse le bac à sable), étape
+  `reprendre_la_file` d'ui_smoke (menus). Essai YouTube réel : chez Tof.
 - Fenêtre fermée maximisée : rouverte maximisée (`window_maximized`, `maximize()` avant l'affichage, comme
   Odysseus / Calypso) ; taille = `get_default_size()` (celle d'avant la maximisation ; `get_width()` perdait
   ~10 px à chaque ouverture sous openbox), aussi pour `_pip_saved`.

@@ -1098,6 +1098,30 @@ class MainWindow(Adw.ApplicationWindow):
         surface.begin_move(device, Gdk.BUTTON_PRIMARY, coords[0], coords[1], gesture.get_current_event_time())
 
     def _on_right_click(self, gesture, _n, x, y):
+        if self.picture.get_visible_child_name() == "welcome":
+            menu = self._welcome_menu()                  # accueil : ouvrir, pas « Pause » ni les pistes
+        else:
+            menu = self._video_menu()
+        pop = popup_menu(self.picture, menu, x, y)
+        if not getattr(pop, "_nausicaa_closed_watch", False):
+            pop._nausicaa_closed_watch = True
+            pop.connect("closed", self._on_picture_menu_closed)
+        gesture.set_state(Gtk.EventSequenceState.CLAIMED)
+
+    def _welcome_menu(self) -> Gio.Menu:
+        """Clic droit sur l'accueil (demande de Tof : « Ouvrir une adresse » n'y était pas)."""
+        menu = Gio.Menu()
+        files = Gio.Menu()
+        files.append(tr("Ouvrir des vidéos…"), "win.open")
+        files.append(tr("Ouvrir un dossier…"), "win.open-folder")
+        files.append(tr("Ouvrir une adresse…"), "win.open-location")
+        menu.append_section(None, files)
+        more = Gio.Menu()
+        more.append(tr("Afficher la file de lecture"), "win.playlist")
+        menu.append_section(None, more)
+        return menu
+
+    def _video_menu(self) -> Gio.Menu:
         menu = Gio.Menu()
         play = Gio.Menu()
         play.append(tr("Pause") if self.c.playing else tr("Lire"), "win.toggle")
@@ -1117,14 +1141,11 @@ class MainWindow(Adw.ApplicationWindow):
         more = Gio.Menu()
         more.append(tr("Revenir à l'accueil"), "win.home")
         more.append(tr("Ouvrir des vidéos…"), "win.open")
+        more.append(tr("Ouvrir une adresse…"), "win.open-location")
         more.append(tr("Capture de l'image"), "win.screenshot")
         more.append(tr("Afficher la file de lecture"), "win.playlist")
         menu.append_section(None, more)
-        pop = popup_menu(self.picture, menu, x, y)
-        if not getattr(pop, "_nausicaa_closed_watch", False):
-            pop._nausicaa_closed_watch = True
-            pop.connect("closed", self._on_picture_menu_closed)
-        gesture.set_state(Gtk.EventSequenceState.CLAIMED)
+        return menu
 
     def _on_wheel(self, _ctl, _dx, dy):
         if not features.enabled("wheel_volume"):
