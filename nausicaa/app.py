@@ -168,13 +168,8 @@ class NausicaaApp(Adw.Application):
                 ctx.iteration(False)
 
     def _quit(self):
-        from .settings import settings
-        if self.window is not None and self.window.pip:          # quitté en image dans l'image
-            self.window.remember_pip()
-            settings["window_width"], settings["window_height"] = self.window._pip_saved[:2]
-        elif self.window is not None and not self.window.is_fullscreen() and not self.window.is_maximized():
-            settings["window_width"] = self.window.get_width()
-            settings["window_height"] = self.window.get_height()
+        if self.window is not None and self.window.get_visible():
+            self.window.remember_size()          # Ctrl+Q comme la croix (avant : 10 px perdus, « maximisée » oublié)
         self.sync_inhibit(False)
         self._close_window()
         self.quit()

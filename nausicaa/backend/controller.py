@@ -73,6 +73,8 @@ class Controller:
         self.cast = None                       # CastSession : la TV lit, mpv reste chargé et en pause
         self._cast_tick = 0
         self._cast_finished_path: Optional[str] = None
+        self._cast_seq = 0                     # dernière vidéo envoyée à la TV
+        self._cast_lock = threading.Lock()
         self._apply_volume()
         self._autosave = GLib.timeout_add(SAVE_EVERY_MS, self._periodic_save)
         settings.connect(self._on_setting)
@@ -215,13 +217,20 @@ class Controller:
                 self._errors = 0                   # compte des illisibles : celui de la nouvelle file
             new = self.queue.add(items)
             start = next((i for i in new if i.path == first), new[0] if new else None)
+            known = 0
+            if enqueue and start is None:
+                # déjà dans la file : lue quand même si rien ne joue (avant : « Aucune vidéo trouvée », rien)
+                start = next((i for i in self.queue.items if i.path == first), None)
+                known = 1 if start is not None else 0
             go = (not self.playing) if enqueue else play     # enqueue : pendant une lecture, rien n'est coupé
-            if start is not None and (go or self.queue.current is None):
+            if known and go and start is self.item and self.player.path is not None:
+                self.set_paused(False)               # c'est elle, en pause : reprise où elle en est
+            elif start is not None and (go or self.queue.current is None):
                 self.play_item(start, play=go)
             self._emit("loading")
             self.save_soon()
             if on_done:
-                on_done(len(new))
+                on_done(len(new) or known)
         threading.Thread(target=work, daemon=True).start()
 
     def restore_saved(self, play: bool = True) -> bool:
@@ -337,11 +346,13 @@ class Controller:
 
     def remove(self, items: list[Item]):
         was_current = self.queue.current
+        loaded = self.player.path is not None        # rien d'ouvert (accueil) : retirer ne lance rien
         self.queue.remove(items)
         if was_current is not None and was_current in items:
             self._remember_position(save=True, item=was_current)
             if self.queue.current is not None:
-                self.play_item(self.queue.current, play=not self.paused)
+                if loaded:
+                    self.play_item(self.queue.current, play=not self.paused)
             else:
                 self.stop()
         self.save_soon()
@@ -430,14 +441,22 @@ class Controller:
         session = self.cast
         sub = None if item.stream else cast_mod.subtitle_beside(item.path)
         self._cast_finished_path = None
+        session.expect(start)                 # position de la vidéo d'avant : plus prise pour celle-ci
+        self._cast_seq += 1
+        seq = self._cast_seq
 
         def work():
-            try:
-                session.load(item.path, item.display_title, start, sub)
-                if not play:
-                    session.pause()
-            except Exception as e:           # noqa: BLE001 — TV injoignable, refus
-                GLib.idle_add(self._cast_failed, session, str(e))
+            # une vidéo à la fois, seulement la dernière demandée : « Suivant » deux fois de suite envoyait les
+            # deux dans un ordre au hasard (la TV pouvait garder la première)
+            with self._cast_lock:
+                if seq != self._cast_seq or session is not self.cast:
+                    return
+                try:
+                    session.load(item.path, item.display_title, start, sub)
+                    if not play:
+                        session.pause()
+                except Exception as e:       # noqa: BLE001 — TV injoignable, refus
+                    GLib.idle_add(self._cast_failed, session, str(e))
         threading.Thread(target=work, daemon=True).start()
 
     def _cast_failed(self, session, message: str):
@@ -609,6 +628,14 @@ class Controller:
             return
         self.play_item(self.queue.items[i])
 
+    def mark_finished(self):
+        """Générique de fin passé (« Épisode suivant ») : l'épisode est vu. Avant, un générique long le laissait
+        « commencé » dans « Reprendre »."""
+        if self.item is not None and self.player.path == self.item.path and not self.player.loading:
+            self._ended_path = self.item.path
+            self.positions.finished(self.item.path, self.duration())
+            self.positions.save()
+
     def _yt_retry(self, item) -> bool:
         """Vidéo YouTube refusée (403 sur les adresses du client par défaut) : relancée une fois par client de
         secours (ytdl.FALLBACK_CLIENTS), sans rien dire. True = relancée."""
@@ -658,6 +685,8 @@ class Controller:
         item = item or self.item
         if item is None or self.player.path != item.path or self._ended_path == item.path:
             return
+        if self.player.loading:
+            return                                   # pas encore ouverte : ni position ni durée à elle
         if not features.enabled("resume"):
             return
         changed = self.positions.remember(item.path, self.position(), self.duration())

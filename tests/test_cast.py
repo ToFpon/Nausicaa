@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 import urllib.error
+import urllib.parse
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -227,6 +228,37 @@ class ControllerCastTest(unittest.TestCase):
         self.assertEqual(self.c.item.path, LIB["e2"])
         self.assertIn("%C3%89pisode%202.mp4", mc.calls[1][1])
         self.assertTrue(self.c.player.paused)
+
+    def test_quick_next_sends_last_only(self):
+        """« Suivant » deux fois pendant que la TV ouvre son lecteur : seule la dernière vidéo part, et une annonce
+        de la TV sur la vidéo d'avant ne donne pas sa position à la nouvelle."""
+        import threading
+        from types import SimpleNamespace
+        self.c.start_cast(self.session)
+        mc = self.tv.media_controller
+        self.assertTrue(tb.run_until(lambda: any(x[0] == "play_media" for x in mc.calls) and self.c.playing))
+        tb.run_until(lambda: False, 0.3)
+        mc.calls.clear()
+        gate = threading.Event()
+        self.session.ready_media_app = lambda *a, **k: gate.wait(5)
+        self.c.next()
+        self.session.new_media_status(SimpleNamespace(player_state="IDLE", idle_reason="FINISHED", current_time=29.0,
+                                                      duration=30.0))
+        self.assertLess(self.c.position(), 5)
+        self.c.next()
+        last = os.path.basename(self.c.item.path)
+        gate.set()
+        self.assertTrue(tb.run_until(lambda: any(x[0] == "play_media" for x in mc.calls)))
+        tb.run_until(lambda: False, 0.5)
+        sent = [urllib.parse.unquote(x[1].rsplit("/", 1)[-1]) for x in mc.calls if x[0] == "play_media"]
+        self.assertEqual(sent[-1], last)
+        self.assertEqual(os.path.basename(self.c.item.path), last)
+
+    def test_utf16_subtitles(self):
+        p = os.path.join(TMP, "u.srt")
+        with open(p, "wb") as f:
+            f.write("1\n00:00:01,000 --> 00:00:02,000\nété\n".encode("utf-16"))
+        self.assertIn("été", cast.read_text(p))
 
     def test_tv_refuses(self):
         self.tv.refuse = True

@@ -148,7 +148,7 @@ def _parse_xspf(path: str, folder: str) -> list[Entry]:
     root = ET.parse(path).getroot()
     ns = {"x": XSPF_NS} if root.tag.startswith("{") else {}
     q = (lambda tag: f"x:{tag}") if ns else (lambda tag: tag)
-    base = "file://" + urllib.parse.quote(folder.rstrip("/") + "/")
+    base = "file://" + urllib.parse.quote(os.fsencode(folder.rstrip("/") + "/"))
     out = []
     for track in root.iterfind(f"{q('trackList')}/{q('track')}", ns):
         loc = track.findtext(q("location"), default="", namespaces=ns).strip()
@@ -194,12 +194,18 @@ def _m3u_lines(songs, folder: str) -> list[str]:
     return out
 
 
+def _xml(text: str) -> str:
+    """Texte permis dans du XML : ni octets non UTF-8, ni caractères de contrôle."""
+    text = text.encode("utf-8", "surrogateescape").decode("utf-8", "replace")
+    return re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]", "", text)
+
+
 def _xspf_track(s, folder: str) -> ET.Element:
     t = ET.Element("track")
-    loc = s.path if is_stream(s.path) else urllib.parse.quote(_entry_path(s.path, folder))
+    loc = s.path if is_stream(s.path) else urllib.parse.quote(os.fsencode(_entry_path(s.path, folder)))
     ET.SubElement(t, "location").text = loc
     if s.title or s.stream:
-        ET.SubElement(t, "title").text = s.title or s.display_title
+        ET.SubElement(t, "title").text = _xml(s.title or s.display_title)
     if getattr(s, "artist", ""):
         ET.SubElement(t, "creator").text = s.artist
     if getattr(s, "album", ""):
@@ -277,7 +283,8 @@ def save(songs, path: str) -> str:
     full = with_extension(path)
     if full != path:
         full = free_name(full)
-    _write_safely(full, render(songs, full))
+    target = os.path.realpath(full)                 # lien symbolique : la vraie liste, pas le lien
+    _write_safely(target, render(songs, target))
     return full
 
 
@@ -288,6 +295,7 @@ def _key(location: str) -> str:
 def append(songs, path: str) -> tuple[int, int]:
     """Ajoute à la fin de la liste les morceaux qui n'y sont pas déjà ; renvoie (ajoutés, déjà là).
     Le contenu existant est gardé tel quel (commentaires, flux, chemins absolus)."""
+    path = os.path.realpath(path)
     present = {_key(e.location) for e in parse(path)}
     new = [s for s in songs if _key(s.path) not in present]
     if not new:

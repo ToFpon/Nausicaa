@@ -84,6 +84,19 @@ class StoreTest(unittest.TestCase):
             fh.write('{"toto": "x", "titi": true, "tata": 1e9, "ok": 60}')
         self.assertEqual(cr.CreditsStore(self.store.path).data, {"ok": 60.0})
 
+    def test_mixed_folder(self):
+        """Épisodes de deux séries et un film dans « Vidéos » : chacun son générique. Durée apprise avant, sous le
+        nom du dossier de la série : toujours trouvée."""
+        self.assertEqual(self.store.learn("/v/Videos/Dark S01E02.mkv", 3000, 3300), 300)
+        self.assertEqual(self.store.get("/v/Videos/Dark S01E03.mkv"), 300)
+        self.assertEqual(self.store.get("/v/Dark saison 2/Dark.S02E01.1080p.mkv"), 300)
+        self.assertIsNone(self.store.get("/v/Videos/Elsbeth S01E01.mkv"))
+        self.assertIsNone(self.store.get("/v/Videos/Alien (1979).mkv"))
+        self.store.data["toto le grand"] = 60.0
+        self.assertEqual(self.store.get("/v/Toto le grand saison 1/Toto S01E01.mkv"), 60)
+        self.assertEqual(self.store.forget("/v/Toto le grand saison 1/Toto S01E01.mkv"), 60)
+        self.assertIsNone(self.store.get("/v/Toto le grand saison 1/Toto S01E01.mkv"))
+
 
 if __name__ == "__main__":
     unittest.main()

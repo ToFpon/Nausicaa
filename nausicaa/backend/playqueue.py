@@ -196,7 +196,15 @@ def load_saved(path: str = QUEUE_FILE) -> Optional[dict]:
         return None
     if not isinstance(data, dict) or not data.get("songs"):
         return None
-    data["songs"] = [p for p in data["songs"] if isinstance(p, str) and ("://" in p or os.path.isfile(p))]
+    songs, order = data["songs"], data.get("order")
+    if not isinstance(songs, list):
+        return None
+    keep = [i for i, p in enumerate(songs) if isinstance(p, str) and ("://" in p or os.path.isfile(p))]
+    data["songs"] = [songs[i] for i in keep]
+    if isinstance(order, list):
+        # ordre mélangé : un seul fichier supprimé entre-temps le faisait perdre en entier
+        new = {old: i for i, old in enumerate(keep)}
+        data["order"] = [new[i] for i in order if isinstance(i, int) and i in new]
     return data if data["songs"] else None
 
 
