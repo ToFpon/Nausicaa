@@ -473,6 +473,19 @@ def avance_et_file(win):
     panel._on_key(None, Gdk.KEY_Delete, 0, 0)
     yield pump(0.3)
     check(len(c().queue) == 2 and basename() == "Épisode 2.mp4", "Suppr : retiré de la file, lecture inchangée")
+    # glisser une ligne de la file (translate_coordinates rend 2 ou 3 valeurs selon PyGObject : ValueError, rien ne
+    # bougeait sur Zorin)
+    first = c().queue.items[0]
+    panel = win.panel
+    panel._drag_item = first
+    row = panel._rows[1]
+    from nausicaa.ui.common import translate
+    y = translate(row, panel, 0, row.get_height() / 2)[1]
+    check(panel._on_drop(None, "nausicaa-row", 0, y) and c().queue.items[1] is first,
+          "ligne de la file déposée sur la suivante : elles changent de place")
+    c().move(first, 0)
+    win.add_subtitles([os.path.join(TMP, "absent.srt")])
+    check(True, "sous-titres illisibles : message, pas d'exception")
     c().move(c().queue.items[1], 0)
     yield pump(0.2)
     check(os.path.basename(c().queue.items[0].path) == "Épisode 10.mp4", "déplacer dans la file")
@@ -661,6 +674,8 @@ def passer_le_generique(win):
     win.credits_button.emit("clicked")
     yield Wait(8, until=lambda: basename() == "Show S01E02.mkv")
     check(basename() == "Show S01E02.mkv" and not win.credits_showing(), "clic : épisode suivant")
+    from nausicaa.backend import positions as pos_mod
+    check(c().positions.entry(pos_mod.key_for(e1)).get("seen"), "générique passé : épisode noté vu")
 
     # sans chapitres : rien, jusqu'à ce qu'on l'apprenne
     yield Wait(6, until=lambda: c().player.duration() > 0)

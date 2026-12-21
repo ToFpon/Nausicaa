@@ -398,6 +398,105 @@ class ControllerTest(unittest.TestCase):
             media.expand = real
 
 
+class HuntTest(unittest.TestCase):
+    """Chasse de décembre 2026 : chacun échoue sur l'ancien code."""
+
+    def setUp(self):
+        settings.data.clear()
+        self.d = tempfile.mkdtemp(dir=TMP)
+        self.pos = positions.Positions(os.path.join(self.d, "pos.json"))
+        self.c = Controller(Player(video=False, audio_output="null"), os.path.join(self.d, "q.json"), self.pos)
+
+    def tearDown(self):
+        self.c.shutdown()
+
+    def test_quick_next_keeps_resume(self):
+        """« Suivant » deux fois de suite : la vidéo du milieu prenait la durée (ou la position) de la précédente ;
+        plus courte que sa position de reprise, elle était notée VUE et sa reprise perdue."""
+        a = testmedia.long_video(os.path.join(self.d, "a.mkv"), 100)
+        b = testmedia.long_video(os.path.join(self.d, "b.mkv"), 300)
+        c3 = testmedia.long_video(os.path.join(self.d, "c.mkv"), 100)
+        self.pos.remember(b, 150, 300)
+        self.c.open_paths([a, b, c3])
+        self.assertTrue(run_until(lambda: self.c.duration() > 99))
+        self.c.next()
+        self.c.next()
+        self.assertTrue(run_until(lambda: self.c.duration() > 99 and not getattr(self.c.player, "loading", False)))
+        self.assertEqual(self.pos.get(b), 150)
+        self.assertFalse(self.pos.entry(positions.key_for(b)).get("seen"))
+
+    def test_old_file_properties_ignored(self):
+        """Propriétés de l'ancien fichier encore en file au moment du changement."""
+        self.c.open_paths([LIB["film"], LIB["e2"]])
+        self.assertTrue(run_until(lambda: self.c.duration() > 80))
+        film = self.c.item
+        self.c.next()
+        item = self.c.item
+        self.assertIsNot(item, film)
+        for name, value in (("time-pos", 85.0), ("duration", 90.0), ("eof-reached", True)):
+            self.c.player._post(name, value)
+        self.c.player._flush()
+        self.assertEqual((self.c.position(), self.c.duration()), (0.0, 0.0))
+        self.assertIs(self.c.item, item)                          # pas « finie » : pas sautée
+        self.assertEqual(self.pos.entry(positions.key_for(item.path)), {})
+
+    def test_remove_current_while_stopped(self):
+        self.c.open_paths([LIB["film"], LIB["e2"]])
+        self.assertTrue(run_until(lambda: self.c.playing and not getattr(self.c.player, "loading", False)))
+        self.c.stop()
+        run_until(lambda: False, 0.3)
+        self.c.remove([self.c.item])
+        self.assertIsNone(self.c.player.path)                     # accueil : rien ne se lance
+
+    def test_enqueue_already_there(self):
+        self.c.open_paths([LIB["film"], LIB["e2"]])
+        self.assertTrue(run_until(lambda: self.c.playing and not getattr(self.c.player, "loading", False)))
+        self.c.stop()
+        got = []
+        self.c.open_paths([LIB["e2"]], replace=False, enqueue=True, on_done=got.append)
+        self.assertTrue(run_until(lambda: got and self.c.playing))
+        self.assertEqual((got, self.c.item.path, len(self.c.queue)), ([1], LIB["e2"], 2))
+
+    def test_shuffled_order_survives_missing_file(self):
+        from nausicaa.backend import playqueue
+        items = []
+        for n in "abcdef":
+            open(os.path.join(self.d, n + ".mkv"), "w").close()
+            items.append(Item(os.path.join(self.d, n + ".mkv")))
+        q = PlayQueue()
+        q.add(items)
+        q.items = [items[i] for i in (4, 0, 3, 5, 1, 2)]
+        q.shuffled, q.pos = True, 0
+        q.save(0, self.c.queue_file)
+        os.remove(items[3].path)
+        data = playqueue.load_saved(self.c.queue_file)
+        r = PlayQueue()
+        playqueue.restore(r, data, [Item(p) for p in data["songs"]])
+        self.assertEqual("".join(os.path.basename(i.path)[0] for i in r.items), "eafbc")
+
+    def test_non_utf8_folder_in_settings(self):
+        path = os.path.join(self.d, "settings.json")
+        s = Settings(path)
+        s["library_dirs"] = ["/x/caf\udce9"]
+        self.assertEqual(Settings(path)["library_dirs"], ["/x/caf\udce9"])
+
+    def test_xspf_non_utf8(self):
+        out = playlists.save([Item("/x/caf\udce9.mkv", "Caf\udce9")], os.path.join(self.d, "l.xspf"))
+        self.assertEqual([e.location for e in playlists.parse(out)], ["/x/caf\udce9.mkv"])
+
+    def test_mark_finished(self):
+        """Générique long passé : l'épisode est vu, pas « commencé »."""
+        a = testmedia.long_video(os.path.join(self.d, "a.mkv"), 600)
+        self.c.open_paths([a])
+        self.assertTrue(run_until(lambda: self.c.duration() > 599))
+        self.c.seek_to(400)
+        self.assertTrue(run_until(lambda: self.c.position() > 399))
+        self.c.mark_finished()
+        self.c.stop()
+        self.assertTrue(self.pos.entry(positions.key_for(a)).get("seen"))
+        self.assertEqual(self.pos.get(a), 0)
+
+
 class NextEpisodePlaysTest(unittest.TestCase):
     """Fin d'une vidéo → la suivante JOUE. mpv (keep-open) se met en pause à la fin ; remis en lecture puis
     « loadfile », il repassait parfois sur la fin de l'ancien fichier et se remettait en pause : l'épisode

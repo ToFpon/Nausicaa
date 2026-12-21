@@ -98,7 +98,8 @@ def srt_to_vtt(text: str) -> str:
 def read_text(path: str) -> str:
     with open(path, "rb") as f:
         raw = f.read(8 * 1024 * 1024)
-    for enc in ("utf-8-sig", "cp1252"):
+    utf16 = raw[:2] in (b"\xff\xfe", b"\xfe\xff")            # sous-titres enregistrés par le Bloc-notes
+    for enc in (("utf-16",) if utf16 else ()) + ("utf-8-sig", "cp1252"):
         try:
             return raw.decode(enc)
         except UnicodeDecodeError:
@@ -307,6 +308,7 @@ class CastSession:
         self.own_server = server is None
         self.status = CastState()
         self.base = ""
+        self._waiting = False
         cast = connect(device)
         cast.wait(timeout=15)
         if getattr(cast, "status", True) is None:            # pas de réponse : TV éteinte, autre réseau, pare-feu
@@ -326,6 +328,8 @@ class CastSession:
             debug("TV", getattr(s, "player_state", None), getattr(s, "idle_reason", None),
                   getattr(s, "current_time", None), getattr(s, "duration", None),
                   getattr(s, "content_type", None), getattr(s, "media_custom_data", None))
+        if self._waiting:                    # la TV parle encore de la vidéo d'avant
+            return
         st = CastState(str(getattr(s, "player_state", "") or "IDLE"),
                        float(getattr(s, "current_time", 0) or 0.0), float(getattr(s, "duration", 0) or 0.0),
                        str(getattr(s, "idle_reason", "") or ""), time.monotonic())
@@ -346,6 +350,11 @@ class CastSession:
     def playing(self) -> bool:
         return self.status.state in ("PLAYING", "BUFFERING")
 
+    def expect(self, start: float):
+        """Une nouvelle vidéo va être envoyée : ce que la TV dit d'ici là concerne l'ancienne."""
+        self._waiting = True
+        self.status = CastState("BUFFERING", start, 0.0, "", time.monotonic())
+
     def load(self, path: str, title: str = "", start: float = 0.0, subtitles: Optional[str] = None):
         self.server.clear()
         url = self.base + self.server.add_file(path)
@@ -363,6 +372,7 @@ class CastSession:
         self.ready_media_app()
         if DEBUG:
             debug("LOAD", url, mime_of(path), kwargs)
+        self._waiting = False
         self.mc.play_media(url, mime_of(path), **kwargs)
 
     def ready_media_app(self, timeout: float = 20.0, force_after: float = 3.0):

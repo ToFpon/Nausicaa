@@ -147,6 +147,12 @@ def _split_episodes(videos: list, folder_name: str = "") -> tuple[list, dict]:
     return films, eps
 
 
+def show_of_file(path: str) -> str:
+    """Nom de la série dans un nom de fichier (« Dark.S01E02.mkv » → « Dark »), "" sinon."""
+    m = _SHOW_EPISODE.match(os.path.splitext(os.path.basename(path))[0])
+    return _tidy(_JUNK.sub("", m.group("name"))) if m else ""
+
+
 def same_show(path: str, videos: list) -> list:
     """« Épisodes suivants » d'une vidéo ouverte seule (demande de Tof : « 14 / 14 » pour un film rangé avec ses
     13 voisins) : vidéo nommée comme un épisode (« Série S01E02 », « Série 1x02 ») → les épisodes de LA MÊME série du

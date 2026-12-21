@@ -381,6 +381,7 @@ class MainWindow(Adw.ApplicationWindow):
         if target == "seek":
             self.c.seek_to(self._credits.resume)
         elif target == "next":
+            self.c.mark_finished()
             self.c.next()
 
     def _dismiss_credits(self):
@@ -653,6 +654,7 @@ class MainWindow(Adw.ApplicationWindow):
             self._opening -= 1
             self._sync_page()
             if not n:
+                self._fs_pending = False         # rien ouvert : pas de plein écran sur la vidéo d'avant
                 toast(self, tr("Aucune vidéo trouvée"))
 
         def start_open():
@@ -765,8 +767,16 @@ class MainWindow(Adw.ApplicationWindow):
         if self.c.item is None:
             return
         choose_files(self, tr("Ajouter des sous-titres"), self._start_folder(),
-                     lambda paths: self.c.player.add_subtitle(paths[0]), multiple=False,
+                     lambda paths: self.add_subtitles(paths[:1]), multiple=False,
                      filters=[(tr("Sous-titres"), ["*" + e for e in SUBTITLE_EXTS]), (tr("Tous les fichiers"), ["*"])])
+
+    def add_subtitles(self, paths):
+        for p in paths:
+            try:
+                self.c.player.add_subtitle(p)
+            except SystemError:                  # fichier abîmé, format inconnu : dit, et la suite continue
+                toast(self, tr("« {0} » : {1}").format(shown(os.path.basename(p)),
+                                                       tr("Ce fichier ne peut pas être lu.")))
 
     def _on_drop(self, _target, value, _x, _y):
         self.drop_hint.set_visible(False)
@@ -776,11 +786,13 @@ class MainWindow(Adw.ApplicationWindow):
             return False
         from ..backend.media import is_subtitle
         subs = [p for p in paths if is_subtitle(p)]
-        if subs and self.c.item is not None:
+        if subs and self.c.player.path is None and len(subs) == len(paths):
+            toast(self, tr("Ouvrez d'abord une vidéo."))
+            return True
+        if subs and self.c.player.path is not None:
             # sous-titres déposés sur le film (geste de VLC, mpv, Celluloid) : ajoutés à la vidéo en cours —
             # avant, ils REMPLAÇAIENT la file (« Ce fichier ne peut pas être lu », film arrêté)
-            for p in subs:
-                self.c.player.add_subtitle(p)
+            self.add_subtitles(subs)
             paths = [p for p in paths if not is_subtitle(p)]
             if not paths:
                 return True
@@ -961,8 +973,8 @@ class MainWindow(Adw.ApplicationWindow):
     def seek(self, seconds: float):
         if self.c.player.path is None:
             return
+        target = max(0.0, self.c.position() + seconds)       # avant le saut (sur la TV, la position change aussitôt)
         self.c.seek(seconds)
-        target = max(0.0, self.c.position() + seconds)
         if self.c.duration():
             target = min(target, self.c.duration())
         icon = "media-seek-forward-symbolic" if seconds > 0 else "media-seek-backward-symbolic"
@@ -999,7 +1011,8 @@ class MainWindow(Adw.ApplicationWindow):
             return
         folder = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_PICTURES) or os.path.expanduser("~")
         os.makedirs(folder, exist_ok=True)
-        stem = item.display_title.replace("/", "-")[:120]
+        # 255 OCTETS au plus pour un nom : 120 caractères chinois ou russes les dépassaient
+        stem = os.fsencode(item.display_title.replace("/", "-"))[:180].decode("utf-8", "ignore")
         pos = fmt(self.c.position()).replace(":", ".")
         path = os.path.join(folder, f"{stem} {pos}.png")
         n = 2
@@ -1608,6 +1621,10 @@ class MainWindow(Adw.ApplicationWindow):
 
     # -- fermeture -----------------------------------------------------------------------------
     def _on_close_request(self, *_):
+        self.remember_size()
+        return False
+
+    def remember_size(self):
         if self.pip:                             # fermée en image dans l'image : la taille d'avant
             self.remember_pip()
             settings["window_width"], settings["window_height"] = self._pip_saved[:2]
@@ -1617,7 +1634,6 @@ class MainWindow(Adw.ApplicationWindow):
             settings["window_width"], settings["window_height"] = self.get_default_size()
         if self.get_visible():
             settings["window_maximized"] = self._pip_saved[2] if self.pip else self.is_maximized()
-        return False
 
     def teardown(self):
         """Avant la destruction : plus d'écouteurs (le lecteur peut encore prévenir)."""

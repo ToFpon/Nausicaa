@@ -26,6 +26,8 @@ import mpv
 OBSERVED = ("pause", "time-pos", "duration", "eof-reached", "volume", "mute", "track-list",
             "media-title", "vid", "dwidth", "dheight", "seekable", "paused-for-cache", "chapter-list",
             "sub-visibility", "speed", "audio-out-params", "metadata", "cache-buffering-state")
+# propriétés qui parlent encore de l'ANCIEN fichier tant que le nouveau n'est pas ouvert
+OF_FILE = ("time-pos", "duration", "eof-reached", "metadata")
 CLIENT_NAME = "Nausicaa"          # nom du flux dans PipeWire / PulseAudio (sinon « mpv »)
 STREAM_CHECKS_MS = (150, 1000, 2500)   # après l'ouverture de la sortie son (PipeWire restaure tard)
 DEBUG = bool(os.environ.get("NAUSICAA_DEBUG"))
@@ -77,6 +79,8 @@ class Player:
         self._scheduled = False
         self._listeners: list[Callable] = []
         self.path: Optional[str] = None          # fichier chargé (None : rien)
+        self.loading = False                     # fichier demandé, pas encore ouvert par mpv
+        self._started_id = None                  # numéro du fichier que mpv est en train d'ouvrir (son fil)
         self._stream_gen = 0
         self._closed = False
         self._pause_on_load: Optional[bool] = None   # pause voulue pour le fichier en cours d'ouverture
@@ -102,6 +106,7 @@ class Player:
             pending, self._pending, self._scheduled = self._pending, {}, False
         if self._closed:
             return False
+        self._drop_stale(pending)
         # ordre stable : fin de fichier après les propriétés qui l'accompagnent
         for name in sorted(pending, key=lambda n: n in ("end-file", "file-loaded")):
             value = pending[name]
@@ -121,6 +126,25 @@ class Player:
             for cb in list(self._listeners):
                 cb(name, value)
         return False
+
+    def _drop_stale(self, pending: dict):
+        """« Suivant » deux fois de suite, ou pile à la fin : la position, la durée et la fin de l'ANCIEN fichier
+        arrivaient après le changement et passaient pour celles du nouveau — vidéo jamais ouverte notée vue, sa
+        reprise perdue. Elles sont ignorées jusqu'à l'ouverture du bon fichier, puis lues à neuf."""
+        started = pending.get("file-loaded")
+        if (started is not None and started is not True and self.entry_id is not None and started < self.entry_id):
+            del pending["file-loaded"]                # ouverture d'un fichier déjà remplacé
+        if not self.loading:
+            return
+        for name in OF_FILE:
+            pending.pop(name, None)
+        if "file-loaded" in pending:
+            self.loading = False
+            for name in OF_FILE:
+                try:
+                    pending[name] = getattr(self.mpv, name.replace("-", "_"))
+                except Exception:  # noqa: BLE001 — pas encore connue : mpv l'annoncera
+                    pass
 
     # -- volume du flux côté système ------------------------------------------------------------
     def _schedule_stream_checks(self):
@@ -165,8 +189,10 @@ class Player:
         if eid == mpv.MpvEventID.END_FILE:
             data = event.data
             self._post("end-file", (data.reason, data.error, data.playlist_entry_id))
+        elif eid == mpv.MpvEventID.START_FILE:
+            self._started_id = getattr(event.data, "playlist_entry_id", None)
         elif eid == mpv.MpvEventID.FILE_LOADED:
-            self._post("file-loaded", True)
+            self._post("file-loaded", self._started_id or True)
 
     # -- état ---------------------------------------------------------------------------------
     def get(self, name, default=None):
@@ -196,6 +222,8 @@ class Player:
         self.path = path
         self.values["eof-reached"] = False
         self.values["time-pos"] = start
+        self.values["duration"] = 0.0
+        self.loading = True
         self.values["pause"] = not play
         self.mpv.pause = not play
         self._pause_on_load = not play
@@ -211,6 +239,7 @@ class Player:
 
     def stop(self):
         self.path = None
+        self.loading = False
         self.mpv.command("stop")
 
     def set_paused(self, value: bool):

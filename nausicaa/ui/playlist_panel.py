@@ -18,7 +18,7 @@ from gi.repository import Adw, Gdk, Gio, GObject, Gtk  # noqa: E402
 from ..backend import playlists  # noqa: E402
 from ..format import duration as fmt, long_duration  # noqa: E402
 from ..i18n import ntr, tr  # noqa: E402
-from .common import choose_files, choose_save, error, popup_menu, settle_menu_button, shown, show_in_folder, toast  # noqa: E402
+from .common import choose_files, choose_save, error, popup_menu, settle_menu_button, shown, show_in_folder, toast, translate  # noqa: E402
 
 REPEAT_ICONS = {"consecutive": "media-playlist-consecutive-symbolic", "all": "media-playlist-repeat-symbolic",
                 "one": "media-playlist-repeat-song-symbolic"}
@@ -227,8 +227,8 @@ class PlaylistPanel(Gtk.Box):
             if value != "nausicaa-row" or self._drag_item is None:
                 return False
             # point visé, en coordonnées de la liste
-            ok, _px, ly = self.translate_coordinates(self.list, 0, y)
-            row = self.list.get_row_at_y(int(ly)) if ok else None
+            point = translate(self, self.list, 0, y)
+            row = self.list.get_row_at_y(int(point[1])) if point else None
             index = row.get_index() if row is not None else len(self._rows) - 1
             item, self._drag_item = self._drag_item, None
             self.controller.move(item, index)

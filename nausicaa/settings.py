@@ -100,7 +100,8 @@ class Settings:
             os.makedirs(os.path.dirname(self.path), exist_ok=True)
             tmp = self.path + ".tmp"
             with open(tmp, "w", encoding="utf-8") as fh:
-                json.dump(self.data, fh, indent=2, ensure_ascii=False)
+                # ensure_ascii : un dossier au nom non UTF-8 bloquait TOUT enregistrement des réglages
+                json.dump(self.data, fh, indent=2, ensure_ascii=True)
             os.replace(tmp, self.path)
         except OSError:
             pass

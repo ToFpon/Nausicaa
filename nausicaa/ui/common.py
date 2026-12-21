@@ -408,6 +408,16 @@ def settle_menu_button(button: Gtk.MenuButton):
     button.connect("notify::menu-model", sync)
     sync()
 
+def translate(widget, dest, x: float, y: float):
+    """translate_coordinates → (x, y) ou None. PyGObject rend (x, y) seuls ou (ok, x, y) selon la version."""
+    coords = widget.translate_coordinates(dest, x, y)
+    if not coords:
+        return None
+    if len(coords) == 3:
+        return tuple(coords[1:]) if coords[0] else None
+    return tuple(coords)
+
+
 def popup_menu(parent: Gtk.Widget, model, x: float, y: float) -> Gtk.PopoverMenu:
     """Menu contextuel. Un seul menu par widget, gardé et réutilisé (comme Nautilus), jamais détruit à
     la fermeture : fermé par Échap, la souris encore dessus, GTK 4.14 gardait une entrée du menu

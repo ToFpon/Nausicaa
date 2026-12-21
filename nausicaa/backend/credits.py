@@ -22,7 +22,7 @@ from dataclasses import dataclass
 from typing import Optional
 
 from ..settings import DATA_DIR
-from .library import name_key, season_of
+from .library import name_key, season_of, show_of_file
 
 CREDITS_FILE = os.path.join(DATA_DIR, "credits.json")
 MIN_CREDITS = 5.0            # secondes : en deçà, ce n'est pas un générique (clic trop tard)
@@ -68,9 +68,24 @@ def from_chapters(chapters, duration: float) -> Optional[Credits]:
 
 
 def series_key(path: str) -> Optional[str]:
-    """Clé de la série d'une vidéo : son dossier, ou la série entière si c'est un dossier de saison."""
+    """Clé de la série d'une vidéo : son nom de fichier (« Dark S01E02 »), sinon son dossier (la série entière si
+    c'est un dossier de saison). Avant, le dossier seul : le générique d'un épisode posé dans « Vidéos » valait
+    pour toutes les autres séries et les films du dossier."""
     if not path or "://" in path:
         return None
+    return name_key(show_of_file(path)) or _folder_key(path)
+
+
+def _old_key(path: str) -> Optional[str]:
+    """Durée apprise par une version d'avant sous le nom du dossier, si c'est bien celui de la série."""
+    key, old = series_key(path), _folder_key(path)
+    if not key or not old or key == old:
+        return None
+    season = season_of(os.path.basename(os.path.dirname(os.path.abspath(path))))[1] is not None
+    return old if season or old in key or key in old else None
+
+
+def _folder_key(path: str) -> Optional[str]:
     folder = os.path.dirname(os.path.abspath(path))
     name = os.path.basename(folder)
     show, number = season_of(name)
@@ -82,6 +97,8 @@ def series_key(path: str) -> Optional[str]:
 
 def series_name(path: str) -> str:
     """Nom lisible de la série (pour les messages)."""
+    if show_of_file(path):
+        return show_of_file(path)
     folder = os.path.dirname(os.path.abspath(path))
     name = os.path.basename(folder)
     show, number = season_of(name)
@@ -108,7 +125,9 @@ class CreditsStore:
 
     def get(self, path: str) -> Optional[float]:
         key = series_key(path)
-        return self.data.get(key) if key else None
+        if not key:
+            return None
+        return self.data[key] if key in self.data else self.data.get(_old_key(path))
 
     def learn(self, path: str, position: float, duration: float) -> Optional[float]:
         """« Le générique commence ici » : retient la durée qui reste. None si ça n'a pas de sens (début de la
@@ -123,7 +142,10 @@ class CreditsStore:
 
     def forget(self, path: str) -> Optional[float]:
         key = series_key(path)
-        old = self.data.pop(key, None) if key else None
+        old = self.get(path)
+        if key:
+            self.data.pop(key, None)
+            self.data.pop(_old_key(path), None)
         if old is not None:
             self.save()
         return old

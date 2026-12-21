@@ -371,6 +371,16 @@ tests, paquet.
   - MPRIS : `Seeked` pour tout saut (événement « seeked » du contrôleur, reprise comprise), SetPosition hors
     [0, durée] ignoré, Fullscreen depuis l'image dans l'image par `toggle_fullscreen`, coche de vitesse suivie.
   - Laissé : file de plusieurs milliers d'éléments reconstruite d'un bloc (Gtk.ListBox, ~1,4 s pour 5000).
+- Chasse de décembre 2026 (tests `HuntTest`, `test_mixed_folder`, `test_quick_next_sends_last_only`) :
+  - Changement de fichier : position, durée, fin et métadonnées encore en file parlent de l'ANCIEN fichier.
+    `Player.loading` (de `load` au « file-loaded » du bon numéro d'entrée) les écarte (`_drop_stale`) puis les relit ;
+    `_remember_position` ne note rien pendant ce temps. Avant : « Suivant » deux fois → la vidéo du milieu notée vue,
+    reprise perdue. Diffusion : `CastSession.expect`, un envoi à la fois et seulement le dernier (`_cast_seq`).
+  - Générique passé = `Controller.mark_finished` (épisode vu, même avec un générique de plus de 5 %).
+  - Durée de générique apprise : clé = série du NOM DE FICHIER (`library.show_of_file`), sinon le dossier.
+  - `common.translate` : translate_coordinates rend (x, y) ou (ok, x, y) selon PyGObject — glisser une ligne de la file
+    ne marchait pas sur Zorin. Ne jamais dépaqueter son résultat directement.
+  - Ctrl+Q : `MainWindow.remember_size`, comme la croix.
 - Application par défaut (Préférences → Général, demande de Tof, comme l'interrupteur d'Odysseus) : `defaultapp.py`
   (même module dans Calypso, Nausicaa et Télémaque, seuls `TYPES` changent) — activé : `set_default_app` sur
   chaque type (alias de mimeapps.list compris, lignes de « <bureau>-mimeapps.list » retirées, repris
