@@ -1,3 +1,21 @@
+nausicaa (1.6.1~noble1) noble; urgency=medium
+
+  * Reprise : « Suivant » plusieurs fois de suite ne fait plus oublier la
+    position d'une vidéo commencée ; « Depuis le début » marche aussi pendant
+    l'ouverture.
+  * File de lecture : les vidéos se déplacent de nouveau en les glissant ;
+    l'ordre mélangé reste si un fichier a disparu ; retirer une vidéo depuis
+    l'accueil ne lance plus la suivante ; ajouter une vidéo déjà présente la
+    lit si rien ne joue.
+  * Générique de fin : l'épisode est noté vu quand on passe au suivant ; la
+    durée est retenue par série, plus par dossier.
+  * Caster : seule la dernière vidéo demandée part vers la TV ; sous-titres
+    en UTF-16 lisibles.
+  * Sous-titres illisibles : un message. Ctrl+Q retient la fenêtre comme la
+    croix. Noms de fichiers mal encodés mieux acceptés.
+
+ -- Tof <nourpon@gmail.com>  Mon, 21 Dec 2026 23:32:05 +0000
+
 nausicaa (1.6.0~noble1) noble; urgency=medium
 
   * YouTube et sites de vidéos dans « Ouvrir une adresse » (Ctrl+U), par

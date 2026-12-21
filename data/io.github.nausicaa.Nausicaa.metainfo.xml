@@ -73,6 +73,17 @@
   </requires>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.6.1" date="2026-12-21">
+      <description>
+        <ul>
+          <li>Pressing Next several times no longer forgets where you were in a started video</li>
+          <li>Playlist: videos can be dragged to reorder them again, the shuffled order is kept when a file is gone, and removing a video from the home page no longer starts the next one</li>
+          <li>Closing credits: skipping them marks the episode as watched, and their length is remembered per show instead of per folder</li>
+          <li>Casting: only the last requested video is sent to the TV</li>
+          <li>Unreadable subtitles now show a message, and Ctrl+Q remembers the window like the close button</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.6.0" date="2026-12-12">
       <description>
         <ul>
