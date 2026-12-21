@@ -80,6 +80,7 @@ class Player:
         self._listeners: list[Callable] = []
         self.path: Optional[str] = None          # fichier chargé (None : rien)
         self.loading = False                     # fichier demandé, pas encore ouvert par mpv
+        self._seek_on_load: Optional[float] = None   # saut demandé avant l'ouverture : fait dès qu'elle est finie
         self._started_id = None                  # numéro du fichier que mpv est en train d'ouvrir (son fil)
         self._stream_gen = 0
         self._closed = False
@@ -140,11 +141,16 @@ class Player:
             pending.pop(name, None)
         if "file-loaded" in pending:
             self.loading = False
+            target, self._seek_on_load = self._seek_on_load, None
+            if target is not None:
+                self.seek(target, "absolute")
             for name in OF_FILE:
                 try:
                     pending[name] = getattr(self.mpv, name.replace("-", "_"))
                 except Exception:  # noqa: BLE001 — pas encore connue : mpv l'annoncera
                     pass
+            if target is not None:
+                pending["time-pos"] = target             # mpv y arrive : pas l'ancienne position un instant
 
     # -- volume du flux côté système ------------------------------------------------------------
     def _schedule_stream_checks(self):
@@ -223,6 +229,7 @@ class Player:
         self.values["eof-reached"] = False
         self.values["time-pos"] = start
         self.values["duration"] = 0.0
+        self._seek_on_load = None
         self.loading = True
         self.values["pause"] = not play
         self.mpv.pause = not play
@@ -262,6 +269,12 @@ class Player:
         """exact=False : à l'image clé la plus proche (glisser la barre sur un flux : sinon chaque pixel relançait
         le réseau)."""
         if self.path is None:
+            return
+        if self.loading:
+            # mpv refuse un saut tant que le fichier n'est pas ouvert : « Depuis le début » cliqué tout de suite
+            # (NAS, YouTube) était perdu, la vidéo restait à la position de reprise
+            base = self.position() if reference == "relative" else 0.0
+            self._seek_on_load = self.values["time-pos"] = max(0.0, base + float(seconds))
             return
         try:
             self.mpv.command("seek", str(seconds), reference + ("+exact" if exact else "+keyframes"))

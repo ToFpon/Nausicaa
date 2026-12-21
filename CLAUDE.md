@@ -375,7 +375,7 @@ tests, paquet.
   - Changement de fichier : position, durée, fin et métadonnées encore en file parlent de l'ANCIEN fichier.
     `Player.loading` (de `load` au « file-loaded » du bon numéro d'entrée) les écarte (`_drop_stale`) puis les relit ;
     `_remember_position` ne note rien pendant ce temps. Avant : « Suivant » deux fois → la vidéo du milieu notée vue,
-    reprise perdue. Diffusion : `CastSession.expect`, un envoi à la fois et seulement le dernier (`_cast_seq`).
+    reprise perdue. Saut demandé pendant l'ouverture : mpv le refuse → retenu (`_seek_on_load`). Diffusion : `CastSession.expect`, un envoi à la fois et seulement le dernier (`_cast_seq`).
   - Générique passé = `Controller.mark_finished` (épisode vu, même avec un générique de plus de 5 %).
   - Durée de générique apprise : clé = série du NOM DE FICHIER (`library.show_of_file`), sinon le dossier.
   - `common.translate` : translate_coordinates rend (x, y) ou (ok, x, y) selon PyGObject — glisser une ligne de la file

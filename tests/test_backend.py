@@ -440,6 +440,20 @@ class HuntTest(unittest.TestCase):
         self.assertIs(self.c.item, item)                          # pas « finie » : pas sautée
         self.assertEqual(self.pos.entry(positions.key_for(item.path)), {})
 
+    def test_seek_while_opening(self):
+        """« Depuis le début » (ou → deux fois) avant que mpv ait ouvert le fichier : le saut était perdu."""
+        for jump, low, high in ((lambda: self.c.seek_to(0), 0, 5), (lambda: self.c.seek(20), 60, 66)):
+            self.pos.remember(LIB["film"], 40, 90)
+            self.c.open_paths([LIB["film"]])
+            self.assertTrue(run_until(lambda: self.c.item is not None and self.c.player.path is not None))
+            self.c.play_item(self.c.item)
+            jump()
+            self.assertTrue(run_until(lambda: self.c.duration() > 80))
+            run_until(lambda: False, 1)
+            real = self.c.player.mpv.time_pos
+            self.assertTrue(low <= real <= high, real)
+            self.c.stop()
+
     def test_remove_current_while_stopped(self):
         self.c.open_paths([LIB["film"], LIB["e2"]])
         self.assertTrue(run_until(lambda: self.c.playing and not getattr(self.c.player, "loading", False)))
