@@ -148,7 +148,7 @@ class MainWindow(Adw.ApplicationWindow):
         overlay.add_overlay(self.drop_hint)
         self.picture_overlay = overlay
         # plein écran : la barre de commandes vient ici, flottante, centrée en bas de l'image
-        self.float_revealer = Gtk.Revealer(transition_type=Gtk.RevealerTransitionType.CROSSFADE,
+        self.float_revealer = Gtk.Revealer(overflow=Gtk.Overflow.VISIBLE, transition_type=Gtk.RevealerTransitionType.CROSSFADE,
                                            transition_duration=200, valign=Gtk.Align.END,
                                            halign=Gtk.Align.CENTER, margin_bottom=32, reveal_child=False)
         overlay.add_overlay(self.float_revealer)
@@ -229,14 +229,14 @@ class MainWindow(Adw.ApplicationWindow):
         self.pip_play = button("media-playback-start-symbolic", tr("Lire"), "win.toggle")
         box.append(self.pip_play)
         box.append(button("media-skip-forward-symbolic", tr("Suivant"), "win.next"))
-        self.pip_controls = Gtk.Revealer(transition_type=Gtk.RevealerTransitionType.CROSSFADE,
+        self.pip_controls = Gtk.Revealer(overflow=Gtk.Overflow.VISIBLE, transition_type=Gtk.RevealerTransitionType.CROSSFADE,
                                          transition_duration=150, valign=Gtk.Align.END,
                                          halign=Gtk.Align.CENTER, margin_bottom=10, reveal_child=False,
                                          child=box)
         leave = button("nausicaa-pip-symbolic", tr("Quitter l'image dans l'image"), "win.pip")
         for cls in ("nausicaa-controls", "floating-controls", "pip-controls"):
             leave.add_css_class(cls)
-        self.pip_leave = Gtk.Revealer(transition_type=Gtk.RevealerTransitionType.CROSSFADE,
+        self.pip_leave = Gtk.Revealer(overflow=Gtk.Overflow.VISIBLE, transition_type=Gtk.RevealerTransitionType.CROSSFADE,
                                       transition_duration=150, valign=Gtk.Align.START,
                                       halign=Gtk.Align.START, margin_top=8, margin_start=8,
                                       reveal_child=False, child=leave)
@@ -272,7 +272,7 @@ class MainWindow(Adw.ApplicationWindow):
             box.add_css_class(cls)
         box.append(self.credits_button)
         box.append(close)
-        self.credits_revealer = Gtk.Revealer(transition_type=Gtk.RevealerTransitionType.CROSSFADE,
+        self.credits_revealer = Gtk.Revealer(overflow=Gtk.Overflow.VISIBLE, transition_type=Gtk.RevealerTransitionType.CROSSFADE,
                                              transition_duration=200, valign=Gtk.Align.END, halign=Gtk.Align.END,
                                              margin_bottom=24, margin_end=24, reveal_child=False, child=box)
         hover = Gtk.EventControllerMotion()

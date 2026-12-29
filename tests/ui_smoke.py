@@ -266,6 +266,45 @@ def clic_pause_double_clic(win):
 
 
 @step
+def ombre_sans_carre(win):
+    """Capture de Tof (29/12/2026) : un carré derrière le rond ⏸ / ▶. Le Gtk.Revealer coupait l'ombre aux bords de sa
+    boîte. Sur fond blanc, elle doit continuer dehors, sans marche."""
+    from gi.repository import GdkPixbuf
+    from nausicaa.ui.osd import Osd, PlayFlash
+    for cls in (PlayFlash, Osd):
+        sign, side = cls(), 300
+        css = Gtk.CssProvider()
+        css.load_from_string(".essai-blanc { background: white; box-shadow: none; border-radius: 0; }")
+        Gtk.StyleContext.add_provider_for_display(win.get_display(), css, 900)
+        back = Gtk.Box(css_classes=["essai-blanc"], width_request=side, height_request=side)
+        over = Gtk.Overlay(child=back)
+        sign.set_valign(Gtk.Align.CENTER)
+        over.add_overlay(sign)
+        w = Gtk.Window(child=over, decorated=False, resizable=False)
+        w.present()
+        (sign.flash(False) if cls is PlayFlash else sign.show("audio-volume-high-symbolic", "50 %", 0.5))
+        yield pump(0.4)
+        _ok, r = sign.compute_bounds(over)
+        snap = Gtk.Snapshot()
+        Gtk.WidgetPaintable.new(over).snapshot(snap, over.get_width(), over.get_height())
+        loader = GdkPixbuf.PixbufLoader.new_with_type("png")
+        loader.write(w.get_renderer().render_texture(snap.to_node(), None).save_to_png_bytes().get_data())
+        loader.close()
+        pix = loader.get_pixbuf()
+        px, x = pix.get_pixels(), int(r.get_x() + r.get_width() / 2)
+        bottom = int(r.get_y() + r.get_height())
+        column = [px[y * pix.get_rowstride() + x * pix.get_n_channels()] for y in range(bottom + 1, bottom + 24)]
+        check(column[0] < 235 and column == sorted(column) and column[-1] > 250,
+              f"{cls.__name__} : l'ombre s'efface doucement hors de sa boîte, pas de carré ({column})")
+        w.destroy()
+        sign.dispose_timer()
+        Gtk.StyleContext.remove_provider_for_display(win.get_display(), css)
+    cut = [n for n in ("osd", "play_flash", "float_revealer", "pip_controls", "pip_leave", "credits_revealer")
+           if getattr(win, n).get_overflow() != Gtk.Overflow.VISIBLE]
+    check(not cut, f"aucun encart de l'image ne coupe son ombre ({cut})")
+
+
+@step
 def plein_ecran_barres(win):
     check(win.toolbar.get_extend_content_to_bottom_edge(), "plein écran : l'image va jusqu'en bas")
     check(win.float_revealer.get_child() is win.controls

@@ -310,6 +310,10 @@ tests, paquet.
   l'événement « loaded »), ni à la pause de fin de vidéo (eof-reached), ni en image dans l'image, ni hors de la page
   vidéo. Double-clic (plein écran) : la pause du 1er clic est annulée → signe retiré, rien pendant 0,4 s.
   Testé : `clic_pause_double_clic` d'ui_smoke.
+- PIÈGE GTK (capture de Tof, 29/12/2026 : « un carré qui se dessine derrière play ou pause ») : un Gtk.Revealer coupe ce qui
+  dépasse de sa boîte, donc l'OMBRE de son contenu, qui restait dans les quatre coins. `overflow=Gtk.Overflow.VISIBLE` sur tout
+  Revealer d'un encart à ombre (signe ⏸ / ▶, volume, capsule du plein écran, image dans l'image, générique). Testé sur les pixels :
+  `ombre_sans_carre` d'ui_smoke.
 - Revenir à l'accueil (demande de Tof : en lecture, rien ne ramenait à la bibliothèque) : bouton ← en tête de
   l'en-tête (`home_button`, visible hors accueil), Alt+Début, clic droit ; `go_home` = image dans l'image / plein
   écran quittés, `c.save()` PUIS `c.stop()` (stop remet la position du lecteur à 0 : la file enregistrée après

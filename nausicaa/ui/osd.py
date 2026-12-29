@@ -4,6 +4,9 @@ Un seul encart, au milieu en haut de l'image : icône, texte et, pour le volume,
 s'efface tout seul après DELAY ms ; chaque nouvel affichage relance le délai. Couleurs : fond et texte
 de la fenêtre du thème (transparence comprise), jauge en couleur d'accent, comme la capsule de commandes
 du plein écran (demande de Tof) ; aucune couleur fixe.
+
+PIÈGE : un Gtk.Revealer coupe ce qui dépasse de sa boîte, donc l'ombre : un carré derrière un rond (vu chez Tof).
+`overflow=VISIBLE` sur tout Revealer dont le contenu a une ombre.
 """
 
 from __future__ import annotations
@@ -20,7 +23,8 @@ DELAY = 1300
 
 class Osd(Gtk.Revealer):
     def __init__(self):
-        super().__init__(transition_type=Gtk.RevealerTransitionType.CROSSFADE, transition_duration=150,
+        super().__init__(overflow=Gtk.Overflow.VISIBLE, transition_type=Gtk.RevealerTransitionType.CROSSFADE,
+                         transition_duration=150,
                          halign=Gtk.Align.CENTER, valign=Gtk.Align.START, margin_top=24,
                          can_target=False, reveal_child=False)
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
@@ -76,7 +80,8 @@ class PlayFlash(Gtk.Revealer):
     SHOWN_MS = 550
 
     def __init__(self):
-        super().__init__(transition_type=Gtk.RevealerTransitionType.CROSSFADE, transition_duration=180,
+        super().__init__(overflow=Gtk.Overflow.VISIBLE, transition_type=Gtk.RevealerTransitionType.CROSSFADE,
+                         transition_duration=180,
                          halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER, can_target=False, reveal_child=False)
         self.icon = Gtk.Image(pixel_size=40)
         box = Gtk.Box(halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
